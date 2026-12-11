@@ -2,6 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/action_component_relations"
+        android:title="@string/component_relations" />
+
+    <item
         android:id="@+id/action_ifw_and_disable"
         android:title="@string/intent_firewall_and_disable" />
 

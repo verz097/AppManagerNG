@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package io.github.muntashirakon.AppManager.details.components;
+
+import android.content.pm.ActivityInfo;
+import android.content.pm.ComponentInfo;
+import android.content.pm.ProviderInfo;
+import android.content.pm.ServiceInfo;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import io.github.muntashirakon.AppManager.details.AppDetailsFragment;
+import io.github.muntashirakon.AppManager.details.AppDetailsViewModel;
+import io.github.muntashirakon.AppManager.details.struct.AppDetailsComponentItem;
+import io.github.muntashirakon.AppManager.details.struct.AppDetailsItem;
+
+/**
+ * Turns the components of one app into a flat, drawable tree rooted at a single component. Edges are taken from the
+ * data the component tabs already have: the process a component runs in, the intent actions and categories it declares,
+ * and the authorities/hosts its manifest data uses. Nothing here starts or changes a component; the tree is only an
+ * explanation of what would be affected when the root component is frozen or blocked.
+ */
+public final class ComponentRelationGraph {
+    public static final int KIND_GROUP = 0;
+    public static final int KIND_ACTIVITY = 1;
+    public static final int KIND_SERVICE = 2;
+    public static final int KIND_RECEIVER = 3;
+    public static final int KIND_PROVIDER = 4;
+
+    /** How many components one branch may show, and how many leaves the whole tree may contain. */
+    private static final int MAX_PER_GROUP = 40;
+    private static final int MAX_LEAVES = 120;
+
+    public static final class Node {
+        @NonNull public final String title;
+        @NonNull public final String subtitle;
+        public final int depth;
+        /** Index of the node this one hangs from, or -1 for the root. */
+        public final int parent;
+        public final int kind;
+        @AppDetailsFragment.Property public final int property;
+        public final boolean blocked;
+        @Nullable public final AppDetailsComponentItem item;
+
+        Node(@NonNull String title, @NonNull String subtitle, int depth, int parent, int kind,
+             @AppDetailsFragment.Property int property, boolean blocked,
+             @Nullable AppDetailsComponentItem item) {
+            this.title = title;
+            this.subtitle = subtitle;
+            this.depth = depth;
+            this.parent = parent;
+            this.kind = kind;
+            this.property = property;
+            this.blocked = blocked;
+            this.item = item;
+        }
+
+        public boolean isComponent() {
+            return item != null;
+        }
+    }
+
+    private static final class Candidate {
+        @NonNull final AppDetailsComponentItem item;
+        @AppDetailsFragment.Property final int property;
+        final int kind;
+        @NonNull final Set<String> actions;
+        @NonNull final Set<String> categories;
+        @NonNull final Set<String> hosts;
+        @Nullable final String process;
+
+        Candidate(@NonNull AppDetailsComponentItem item, @AppDetailsFragment.Property int property,
+                  @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details) {
+            this.item = item;
+            this.property = property;
+            this.kind = kindOf(item, property);
+            AppDetailsViewModel.ComponentIntentDetails intentDetails = lookup(details, item.name);
+            actions = intentDetails == null ? Collections.emptySet() : intentDetails.actions;
+            categories = intentDetails == null ? Collections.emptySet() : intentDetails.categories;
+            hosts = intentDetails == null ? Collections.emptySet() : intentDetails.hosts;
+            process = item.item.processName;
+        }
+
+        @NonNull String authorities() {
+            if (!(item.item instanceof ProviderInfo)) return "";
+            String authority = ((ProviderInfo) item.item).authority;
+            return authority == null ? "" : authority;
+        }
+    }
+
+    private ComponentRelationGraph() {
+    }
+
+    /**
+     * Builds the tree. kindLabels holds four entries, from {@link #KIND_ACTIVITY} to {@link #KIND_PROVIDER}; the
+     * relation labels are passed in so this stays a plain data transformation that can be unit-tested without a theme.
+     */
+    @NonNull
+    public static List<Node> build(@NonNull AppDetailsComponentItem root,
+                                   @AppDetailsFragment.Property int rootProperty,
+                                   @NonNull List<AppDetailsItem<?>> activities,
+                                   @NonNull List<AppDetailsItem<?>> services,
+                                   @NonNull List<AppDetailsItem<?>> receivers,
+                                   @NonNull List<AppDetailsItem<?>> providers,
+                                   @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details,
+                                   @NonNull String[] kindLabels,
+                                   @NonNull String processLabel, @NonNull String actionLabel,
+                                   @NonNull String categoryLabel, @NonNull String authorityLabel,
+                                   @NonNull String componentsLabel) {
+        List<Node> nodes = new ArrayList<>();
+        Candidate rootCandidate = new Candidate(root, rootProperty, details);
+        nodes.add(new Node(simpleName(root.name), rootKindLabel(rootCandidate, kindLabels), 0, -1,
+                rootCandidate.kind, rootProperty, root.isBlocked(), root));
+
+        List<Candidate> all = new ArrayList<>();
+        addCandidates(all, activities, AppDetailsFragment.ACTIVITIES, details);
+        addCandidates(all, services, AppDetailsFragment.SERVICES, details);
+        addCandidates(all, receivers, AppDetailsFragment.RECEIVERS, details);
+        addCandidates(all, providers, AppDetailsFragment.PROVIDERS, details);
+
+        Map<String, List<Candidate>> byProcess = new LinkedHashMap<>();
+        Map<String, List<Candidate>> byAction = new LinkedHashMap<>();
+        Map<String, List<Candidate>> byCategory = new LinkedHashMap<>();
+        Map<String, List<Candidate>> byAuthority = new LinkedHashMap<>();
+        for (Candidate candidate : all) {
+            if (candidate.item == root || candidate.item.name.equals(root.name)) continue;
+            if (candidate.process != null && !candidate.process.isEmpty()
+                    && candidate.process.equals(rootCandidate.process)) {
+                add(byProcess, candidate.process, candidate);
+            }
+            for (String action : intersection(rootCandidate.actions, candidate.actions)) {
+                add(byAction, action, candidate);
+            }
+            for (String category : intersection(rootCandidate.categories, candidate.categories)) {
+                add(byCategory, category, candidate);
+            }
+            for (String authority : authorities(rootCandidate, candidate)) {
+                add(byAuthority, authority, candidate);
+            }
+        }
+
+        addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel);
+        addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel);
+        addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel);
+        addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel);
+        return nodes;
+    }
+
+    private static void addCandidates(@NonNull List<Candidate> out, @NonNull List<AppDetailsItem<?>> items,
+                                      @AppDetailsFragment.Property int property,
+                                      @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details) {
+        for (AppDetailsItem<?> item : items) {
+            if (item instanceof AppDetailsComponentItem) {
+                out.add(new Candidate((AppDetailsComponentItem) item, property, details));
+            }
+        }
+    }
+
+    private static void add(@NonNull Map<String, List<Candidate>> target, @NonNull String key,
+                            @NonNull Candidate candidate) {
+        List<Candidate> list = target.get(key);
+        if (list == null) {
+            list = new ArrayList<>();
+            target.put(key, list);
+        }
+        list.add(candidate);
+    }
+
+    private static void addGroup(@NonNull List<Node> nodes, @NonNull String label,
+                                 @NonNull Map<String, List<Candidate>> group, @NonNull String[] kindLabels,
+                                 @NonNull String componentsLabel) {
+        if (group.isEmpty()) return;
+        for (Map.Entry<String, List<Candidate>> entry : group.entrySet()) {
+            if (nodes.size() >= MAX_LEAVES) return;
+            List<Candidate> candidates = entry.getValue();
+            int parent = nodes.size();
+            nodes.add(new Node(label + ": " + entry.getKey(),
+                    componentsLabel,
+                    1, 0, KIND_GROUP, AppDetailsFragment.ACTIVITIES, false, null));
+            int shown = 0;
+            for (Candidate candidate : candidates) {
+                if (shown++ >= MAX_PER_GROUP || nodes.size() >= MAX_LEAVES) break;
+                nodes.add(new Node(simpleName(candidate.item.name),
+                        kindLabels[candidate.kind - KIND_ACTIVITY] + " · " + entry.getKey()
+                                + (candidate.item.isBlocked() ? " · blocked" : ""),
+                        2, parent, candidate.kind, candidate.property,
+                        candidate.item.isBlocked(), candidate.item));
+            }
+        }
+    }
+
+    @NonNull
+    private static Set<String> intersection(@NonNull Set<String> left, @NonNull Set<String> right) {
+        if (left.isEmpty() || right.isEmpty()) return Collections.emptySet();
+        Set<String> result = new LinkedHashSet<>();
+        for (String value : left) {
+            if (right.contains(value)) result.add(value);
+        }
+        return result;
+    }
+
+    @NonNull
+    private static Set<String> authorities(@NonNull Candidate root, @NonNull Candidate candidate) {
+        Set<String> result = new LinkedHashSet<>();
+        String rootAuthority = root.authorities();
+        String candidateAuthority = candidate.authorities();
+        for (String host : candidate.hosts) {
+            if (!host.isEmpty() && (host.equals(rootAuthority) || root.hosts.contains(host))) {
+                result.add(host);
+            }
+        }
+        if (!candidateAuthority.isEmpty() && (candidateAuthority.equals(rootAuthority)
+                || root.hosts.contains(candidateAuthority))) {
+            result.add(candidateAuthority);
+        }
+        return result;
+    }
+
+    @Nullable
+    private static AppDetailsViewModel.ComponentIntentDetails lookup(
+            @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details, @NonNull String name) {
+        AppDetailsViewModel.ComponentIntentDetails value = details.get(name);
+        if (value != null) return value;
+        return details.get(simpleName(name));
+    }
+
+    @NonNull
+    private static String simpleName(@NonNull String name) {
+        int dot = name.lastIndexOf('.');
+        return dot < 0 || dot == name.length() - 1 ? name : name.substring(dot + 1);
+    }
+
+    private static int kindOf(@NonNull AppDetailsComponentItem item, int property) {
+        switch (property) {
+            case AppDetailsFragment.ACTIVITIES:
+                return KIND_ACTIVITY;
+            case AppDetailsFragment.SERVICES:
+                return KIND_SERVICE;
+            case AppDetailsFragment.RECEIVERS:
+                return KIND_RECEIVER;
+            case AppDetailsFragment.PROVIDERS:
+                return KIND_PROVIDER;
+            default:
+                return item.item instanceof ServiceInfo ? KIND_SERVICE
+                        : item.item instanceof ProviderInfo ? KIND_PROVIDER
+                        : item.item instanceof ActivityInfo ? KIND_ACTIVITY : KIND_RECEIVER;
+        }
+    }
+
+    @NonNull
+    private static String rootKindLabel(@NonNull Candidate root, @NonNull String[] kindLabels) {
+        return kindLabels[root.kind - KIND_ACTIVITY] + " · root";
+    }
+}

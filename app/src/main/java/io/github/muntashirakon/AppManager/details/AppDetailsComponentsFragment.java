@@ -60,6 +60,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.compat.ActivityManagerCompat;
 import io.github.muntashirakon.AppManager.compat.ManifestCompat;
 import io.github.muntashirakon.AppManager.details.components.BroadcastSendDialogFragment;
+import io.github.muntashirakon.AppManager.details.components.ComponentRelationDialogFragment;
 import io.github.muntashirakon.AppManager.details.components.ProviderQueryDialogFragment;
 import io.github.muntashirakon.AppManager.details.components.ServiceActionUtils;
 import io.github.muntashirakon.AppManager.details.struct.AppDetailsActivityItem;
@@ -840,6 +841,7 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
             ImageView imageView;
             MaterialButton shortcutBtn;
             MaterialButton launchBtn;
+            MaterialButton relationsBtn;
             MaterialSwitch toggleSwitch;
             TextView blockingMethod;
             Chip chipType;
@@ -862,6 +864,7 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
                 blockingMethod = itemView.findViewById(R.id.method);
                 chipType = itemView.findViewById(R.id.type);
                 launchBtn = itemView.findViewById(R.id.launch);
+                relationsBtn = itemView.findViewById(R.id.relations_btn);
                 detailsContainer = itemView.findViewById(R.id.details_container);
                 detailsToggle = itemView.findViewById(R.id.details_toggle);
 
@@ -932,6 +935,16 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
                 holder.launchBtn.setVisibility(View.GONE);
                 holder.shortcutBtn.setVisibility(View.GONE);
             }
+            holder.relationsBtn.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            holder.relationsBtn.setOnClickListener(v -> {
+                int currentPosition = holder.getBindingAdapterPosition();
+                if (currentPosition == RecyclerView.NO_POSITION) return;
+                final String componentName;
+                synchronized (mAdapterList) {
+                    componentName = mAdapterList.get(currentPosition).name;
+                }
+                ComponentRelationDialogFragment.show(getParentFragmentManager(), componentName, mNeededProperty);
+            });
             holder.detailsToggle.setIconResource(expanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
             holder.detailsToggle.setContentDescription(getString(expanded
                     ? R.string.hide_component_details
@@ -998,6 +1011,10 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
                 menu.findItem(R.id.action_ifw).setEnabled(canBlockByIfw);
                 popupMenu.setOnMenuItemClickListener(item1 -> {
                     int id = item1.getItemId();
+                    if (id == R.id.action_component_relations) {
+                        ComponentRelationDialogFragment.show(getParentFragmentManager(), item.name, mNeededProperty);
+                        return true;
+                    }
                     String componentStatus;
                     if (id == R.id.action_ifw_and_disable) {
                         componentStatus = ComponentRule.COMPONENT_TO_BE_BLOCKED_IFW_DISABLE;

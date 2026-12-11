@@ -2335,6 +2335,11 @@ public class AppDetailsViewModel extends AndroidViewModel {
                 for (ManifestIntentFilter filter : component.intentFilters) {
                     details.actions.addAll(filter.actions);
                     details.categories.addAll(filter.categories);
+                    for (ManifestIntentFilter.ManifestData data : filter.data) {
+                        if (data.host != null && !data.host.isEmpty()) {
+                            details.hosts.add(data.host);
+                        }
+                    }
                 }
             }
         } catch (Throwable e) {
@@ -2346,9 +2351,22 @@ public class AppDetailsViewModel extends AndroidViewModel {
         return mCachedIntentDetails;
     }
 
-    private static class ComponentIntentDetails {
-        final Set<String> actions = new LinkedHashSet<>();
-        final Set<String> categories = new LinkedHashSet<>();
+    /**
+     * Intent-filter details of every component in this package, including the hosts declared in their data tags.
+     * The component relation graph uses the hosts to tell which activities, receivers and content providers share an
+     * authority. The map is cached by the component loaders, so reading it here is cheap after they have run.
+     */
+    @AnyThread
+    @NonNull
+    public Map<String, ComponentIntentDetails> getComponentIntentDetails() {
+        PackageInfo packageInfo = getPackageInfo();
+        return packageInfo == null ? Collections.emptyMap() : collectAllIntentDetails(packageInfo);
+    }
+
+    public static class ComponentIntentDetails {
+        @NonNull public final Set<String> actions = new LinkedHashSet<>();
+        @NonNull public final Set<String> categories = new LinkedHashSet<>();
+        @NonNull public final Set<String> hosts = new LinkedHashSet<>();
     }
 
     @NonNull

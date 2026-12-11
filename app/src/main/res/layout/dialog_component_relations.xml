@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/padding_medium"
+    android:paddingEnd="@dimen/padding_medium"
+    android:paddingTop="@dimen/padding_small"
+    android:paddingBottom="@dimen/padding_small">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/component_relations_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/component_relations_tap_to_toggle"
+        android:textAppearance="?attr/textAppearanceBodySmall" />
+
+    <android.widget.ScrollView
+        android:id="@+id/component_relations_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="false">
+
+        <io.github.muntashirakon.AppManager.details.components.ComponentRelationTreeView
+            android:id="@+id/component_relations_tree"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/padding_small" />
+
+    </android.widget.ScrollView>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/component_relations_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/component_relations_no_links"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:visibility="gone" />
+
+</LinearLayout>

@@ -100,6 +100,7 @@ The access chooser reports what is ready on the current device. If a feature nee
 - Install APK, APKS, APKM, XAPK, split APK, and OBB packages
 - Freeze, unfreeze, force-stop, clear data, clear cache, uninstall, and archive supported apps
 - Debloater classifications, component rules, network policy controls, and battery optimization tools
+- Component relation tree: long-press a component's rule switch (or expand its row and tap **Component relations**) to see the other activities, services, receivers and providers linked to it by shared process, intent action/category or provider authority; tap any node in the tree to freeze or unfreeze it
 - Batch actions, scheduled profiles, package-event triggers, and Tasker-compatible intents
 
 ### Back up and recover

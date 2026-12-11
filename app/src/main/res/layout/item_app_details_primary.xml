@@ -211,6 +211,19 @@
                 app:icon="@drawable/ic_shortcut_record"
                 app:iconGravity="textStart"
                 app:iconPadding="@dimen/padding_very_small" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/relations_btn"
+                style="@style/Widget.AppTheme.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/premium_button_min_height"
+                android:text="@string/component_relations"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:visibility="gone"
+                tools:visibility="visible" />
         </androidx.appcompat.widget.LinearLayoutCompat>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
