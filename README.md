@@ -6,6 +6,8 @@
 
 <h1 align="center">AppManagerNG</h1>
 
+<p align="center"><a href="README.ru.md">Русский</a></p>
+
 <p align="center">
   <strong>Understand every installed package. Take back control when you need it.</strong>
 </p>
