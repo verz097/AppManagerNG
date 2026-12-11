@@ -16,7 +16,9 @@ android {
     ndkVersion = ndk_version
 
     defaultConfig {
-        applicationId = 'io.github.sysadmindoc.AppManagerNG'
+        // The relations build installs side by side with the published AppManagerNG: a different id also keeps its
+        // permissions, providers, shortcuts and notification channels from colliding with the original app.
+        applicationId = 'io.github.verz097.AppManagerNG'
         minSdk = min_sdk
         targetSdk = target_sdk
         versionCode = 36

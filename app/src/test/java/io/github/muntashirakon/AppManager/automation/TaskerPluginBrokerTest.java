@@ -56,7 +56,7 @@ public class TaskerPluginBrokerTest {
         Context context = ApplicationProvider.getApplicationContext();
         Bundle bundle = TaskerPluginBroker.buildPluginBundle(
                 "am://freeze/com.example.app", SECRET);
-        bundle.putString("io.github.sysadmindoc.AppManagerNG.tasker.URI", "am://unfreeze/com.example.app");
+        bundle.putString("io.github.verz097.AppManagerNG.tasker.URI", "am://unfreeze/com.example.app");
 
         assertNull(TaskerPluginBroker.getSignedAutomationIntent(context, bundle, SECRET));
     }

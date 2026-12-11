@@ -62,6 +62,9 @@ public final class CriticalPackageGuard {
         s.add("io.github.muntashirakon.AppManager");
         s.add("io.github.sysadmindoc.AppManagerNG");
         s.add("io.github.sysadmindoc.AppManagerNG.debug");
+        // This fork's ids, so it also guards itself rather than only the published app
+        s.add("io.github.verz097.AppManagerNG");
+        s.add("io.github.verz097.AppManagerNG.debug");
         CRITICAL_PACKAGES = Collections.unmodifiableSet(s);
     }
 

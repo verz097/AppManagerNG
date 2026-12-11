@@ -16,7 +16,7 @@ import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 
 final class SmokeTestUtils {
-    static final String TARGET_PACKAGE = "io.github.sysadmindoc.AppManagerNG.debug";
+    static final String TARGET_PACKAGE = "io.github.verz097.AppManagerNG.debug";
 
     private static final long LAUNCH_TIMEOUT_MILLIS = 15_000L;
     private static final long POLL_INTERVAL_MILLIS = 250L;

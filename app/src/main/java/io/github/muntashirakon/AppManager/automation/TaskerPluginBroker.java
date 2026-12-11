@@ -43,8 +43,8 @@ final class TaskerPluginBroker {
     static final String EXTRA_BUNDLE = "com.twofortyfouram.locale.intent.extra.BUNDLE";
     static final String EXTRA_STRING_BLURB = "com.twofortyfouram.locale.intent.extra.BLURB";
 
-    private static final String BUNDLE_EXTRA_URI = "io.github.sysadmindoc.AppManagerNG.tasker.URI";
-    private static final String BUNDLE_EXTRA_SIGNATURE = "io.github.sysadmindoc.AppManagerNG.tasker.SIGNATURE";
+    private static final String BUNDLE_EXTRA_URI = "io.github.verz097.AppManagerNG.tasker.URI";
+    private static final String BUNDLE_EXTRA_SIGNATURE = "io.github.verz097.AppManagerNG.tasker.SIGNATURE";
     private static final int MAX_URI_LENGTH = 8192;
 
     private TaskerPluginBroker() {
