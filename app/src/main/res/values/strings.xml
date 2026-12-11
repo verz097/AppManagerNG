@@ -2721,7 +2721,8 @@
     <string name="component_relations_receiver">Receiver</string>
     <string name="component_relations_provider">Provider</string>
     <string name="component_relations_components">components</string>
-    <string name="component_relations_blocked">Blocked</string>
+    <string name="component_relations_blocked">blocked</string>
+    <string name="component_relations_root">root</string>
     <string name="pause_unpause">Play/pause</string>
     <string name="audio_player_play">Play</string>
     <string name="audio_player_pause">Pause</string>

@@ -115,10 +115,11 @@ public final class ComponentRelationGraph {
                                    @NonNull String[] kindLabels,
                                    @NonNull String processLabel, @NonNull String actionLabel,
                                    @NonNull String categoryLabel, @NonNull String authorityLabel,
-                                   @NonNull String componentsLabel) {
+                                   @NonNull String componentsLabel, @NonNull String blockedLabel,
+                                   @NonNull String rootLabel) {
         List<Node> nodes = new ArrayList<>();
         Candidate rootCandidate = new Candidate(root, rootProperty, details);
-        nodes.add(new Node(simpleName(root.name), rootKindLabel(rootCandidate, kindLabels), 0, -1,
+        nodes.add(new Node(simpleName(root.name), rootKindLabel(rootCandidate, kindLabels, rootLabel), 0, -1,
                 rootCandidate.kind, rootProperty, root.isBlocked(), root));
 
         List<Candidate> all = new ArrayList<>();
@@ -148,10 +149,10 @@ public final class ComponentRelationGraph {
             }
         }
 
-        addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel);
-        addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel);
-        addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel);
-        addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel);
+        addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel, blockedLabel);
+        addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel, blockedLabel);
+        addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel, blockedLabel);
+        addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel);
         return nodes;
     }
 
@@ -177,7 +178,7 @@ public final class ComponentRelationGraph {
 
     private static void addGroup(@NonNull List<Node> nodes, @NonNull String label,
                                  @NonNull Map<String, List<Candidate>> group, @NonNull String[] kindLabels,
-                                 @NonNull String componentsLabel) {
+                                 @NonNull String componentsLabel, @NonNull String blockedLabel) {
         if (group.isEmpty()) return;
         for (Map.Entry<String, List<Candidate>> entry : group.entrySet()) {
             if (nodes.size() >= MAX_LEAVES) return;
@@ -191,7 +192,7 @@ public final class ComponentRelationGraph {
                 if (shown++ >= MAX_PER_GROUP || nodes.size() >= MAX_LEAVES) break;
                 nodes.add(new Node(simpleName(candidate.item.name),
                         kindLabels[candidate.kind - KIND_ACTIVITY] + " · " + entry.getKey()
-                                + (candidate.item.isBlocked() ? " · blocked" : ""),
+                                + (candidate.item.isBlocked() ? " · " + blockedLabel : ""),
                         2, parent, candidate.kind, candidate.property,
                         candidate.item.isBlocked(), candidate.item));
             }
@@ -257,7 +258,8 @@ public final class ComponentRelationGraph {
     }
 
     @NonNull
-    private static String rootKindLabel(@NonNull Candidate root, @NonNull String[] kindLabels) {
-        return kindLabels[root.kind - KIND_ACTIVITY] + " · root";
+    private static String rootKindLabel(@NonNull Candidate root, @NonNull String[] kindLabels,
+                                        @NonNull String rootLabel) {
+        return kindLabels[root.kind - KIND_ACTIVITY] + " · " + rootLabel;
     }
 }

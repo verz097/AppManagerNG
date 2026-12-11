@@ -54,7 +54,7 @@ public class ComponentRelationGraphTest {
                 Collections.singletonList(root), Collections.singletonList(service),
                 Collections.singletonList(receiver), Collections.singletonList(provider),
                 details, KIND_LABELS, "Same process", "Shared action", "Shared category", "Shared authority",
-                "components");
+                "components", "blocked", "root");
 
         assertTrue(nodes.size() > 4);
         assertEquals("Main", nodes.get(0).title);
@@ -77,7 +77,7 @@ public class ComponentRelationGraphTest {
         List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
                 Collections.singletonList(root), Collections.emptyList(), Collections.emptyList(),
                 Collections.emptyList(), detailsOf(root), KIND_LABELS,
-                "Same process", "Shared action", "Shared category", "Shared authority", "components");
+                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root");
         assertEquals(1, nodes.size());
     }
 
@@ -92,7 +92,7 @@ public class ComponentRelationGraphTest {
         List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
                 Collections.singletonList(root), Collections.singletonList(service),
                 Collections.emptyList(), Collections.emptyList(), detailsOf(root, service), KIND_LABELS,
-                "Same process", "Shared action", "Shared category", "Shared authority", "components");
+                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root");
         Node leaf = findLeaf(nodes, "SyncService");
         assertTrue(leaf.blocked);
         assertTrue(leaf.subtitle.contains("blocked"));

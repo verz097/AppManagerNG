@@ -126,7 +126,9 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                     context.getString(R.string.component_relations_shared_action),
                     context.getString(R.string.component_relations_shared_category),
                     context.getString(R.string.component_relations_shared_authority),
-                    context.getString(R.string.component_relations_components));
+                    context.getString(R.string.component_relations_components),
+                    context.getString(R.string.component_relations_blocked),
+                    context.getString(R.string.component_relations_root));
             ThreadUtils.postOnMainThread(() -> {
                 if (isAdded()) showNodes(nodes);
             });
