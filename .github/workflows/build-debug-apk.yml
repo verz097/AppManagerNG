@@ -25,7 +25,11 @@ jobs:
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-37" "build-tools;36.1.0"
+          "$SDKMANAGER" "build-tools;36.1.0"
+          # API 37 ships as a preview package. AGP looks for platforms/android-37, so link the preview revision to it.
+          "$SDKMANAGER" --channel=3 "platforms;android-37.2"
+          rm -rf "${ANDROID_HOME}/platforms/android-37"
+          ln -s "${ANDROID_HOME}/platforms/android-37.2" "${ANDROID_HOME}/platforms/android-37"
 
       - name: Build Floss debug APK
         shell: bash
