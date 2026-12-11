@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+  <!-- Source for 07-component-relations.png. Illustrates the fork's component relation dialog: its layout, colours and
+       labels match ComponentRelationTreeView and ComponentRelationDialogFragment. -->
+  <defs>
+    <style>
+      .bg { fill: #0e151c; }
+      .panel { fill: #16212b; }
+      .card { fill: #1b2833; }
+      .title { fill: #e8eef4; font-family: sans-serif; font-size: 30px; font-weight: 600; }
+      .section { fill: #8fa3b3; font-family: sans-serif; font-size: 18px; }
+      .body { fill: #c7d4de; font-family: sans-serif; font-size: 20px; }
+      .nodeTitle { fill: #e8eef4; font-family: sans-serif; font-size: 19px; font-weight: 600; }
+      .nodeSub { fill: #a8b8c6; font-family: sans-serif; font-size: 15px; }
+      .blocked { fill: #f44336; }
+      .line { stroke: #90a4ae; stroke-width: 2.5; fill: none; }
+      .tab { fill: #9ad1e6; font-family: sans-serif; font-size: 19px; }
+      .mutedTab { fill: #8496a5; font-family: sans-serif; font-size: 19px; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="720" height="1280"/>
+  <!-- status bar -->
+  <text x="28" y="38" fill="#e8eef4" font-family="sans-serif" font-size="17">09:04</text>
+  <text x="620" y="38" fill="#e8eef4" font-family="sans-serif" font-size="17">90 %</text>
+
+  <!-- app bar -->
+  <text x="28" y="94" fill="#9ad1e6" font-family="sans-serif" font-size="30">←</text>
+  <text x="86" y="94" class="title">Shroudly</text>
+  <text x="650" y="94" fill="#8496a5" font-family="sans-serif" font-size="26">⋮</text>
+
+  <!-- tabs -->
+  <text x="30" y="142" class="mutedTab">About</text>
+  <text x="196" y="142" class="tab">Activities</text>
+  <text x="374" y="142" class="mutedTab">Services</text>
+  <text x="530" y="142" class="mutedTab">Receivers</text>
+  <line x1="190" y1="154" x2="326" y2="154" stroke="#9ad1e6" stroke-width="4"/>
+
+  <!-- dimmed details behind the dialog -->
+  <rect x="0" y="170" width="720" height="1110" fill="#000000" opacity="0.45"/>
+  <rect x="20" y="188" width="680" height="220" rx="14" class="panel" opacity="0.75"/>
+  <text x="46" y="236" class="body">Home Activity</text>
+  <rect x="44" y="330" width="632" height="48" rx="10" fill="#2a3c4a"/>
+  <text x="60" y="361" fill="#9ad1e6" font-family="sans-serif" font-size="19">Component relations</text>
+
+  <!-- dialog -->
+  <rect x="16" y="104" width="688" height="1080" rx="20" class="panel" stroke="#334654" stroke-width="2"/>
+  <text x="44" y="166" class="title">Component relations</text>
+  <text x="44" y="210" class="section">Tap a component to freeze or unfreeze it.</text>
+  <text x="44" y="238" class="section">Lines show why it is linked to the root.</text>
+
+  <!-- root node -->
+  <rect x="44" y="268" width="632" height="64" rx="9" fill="#3f51b5" fill-opacity="0.13" stroke="#3f51b5" stroke-width="2"/>
+  <text x="60" y="296" class="nodeTitle">MainActivity</text>
+  <text x="60" y="320" class="nodeSub">Activity · root</text>
+
+  <!-- group 1 -->
+  <path class="line" d="M44 300 H 76 V 382 H 100"/>
+  <rect x="100" y="356" width="576" height="52" rx="9" fill="#607d8b" fill-opacity="0.2" stroke="#607d8b" stroke-width="2"/>
+  <text x="116" y="378" class="nodeTitle">Same process: com.shroudly:remote</text>
+  <text x="116" y="399" class="nodeSub">components</text>
+  <path class="line" d="M116 382 V 448 H 156"/>
+  <rect x="156" y="424" width="520" height="52" rx="9" fill="#2e7d32" fill-opacity="0.13" stroke="#2e7d32" stroke-width="2"/>
+  <text x="172" y="446" class="nodeTitle">SyncService</text>
+  <text x="172" y="467" class="nodeSub">Service · com.shroudly:remote</text>
+
+  <!-- group 2 -->
+  <path class="line" d="M44 300 H 76 V 536 H 100"/>
+  <rect x="100" y="510" width="576" height="52" rx="9" fill="#607d8b" fill-opacity="0.2" stroke="#607d8b" stroke-width="2"/>
+  <text x="116" y="532" class="nodeTitle">Shared action: android.intent.action.MAIN</text>
+  <text x="116" y="553" class="nodeSub">components</text>
+  <path class="line" d="M116 536 V 602 H 156"/>
+  <rect x="156" y="578" width="520" height="52" rx="9" fill="#3f51b5" fill-opacity="0.13" stroke="#3f51b5" stroke-width="2"/>
+  <text x="172" y="600" class="nodeTitle">HomeActivity</text>
+  <text x="172" y="621" class="nodeSub">Activity · android.intent.action.MAIN</text>
+  <path class="line" d="M116 536 V 660 H 156"/>
+  <rect x="156" y="636" width="520" height="52" rx="9" fill="#ef6c00" fill-opacity="0.13" stroke="#ef6c00" stroke-width="2"/>
+  <text x="172" y="658" class="nodeTitle">BootReceiver</text>
+  <text x="172" y="679" class="nodeSub">Receiver · android.intent.action.MAIN</text>
+
+  <!-- group 3 -->
+  <path class="line" d="M44 300 H 76 V 748 H 100"/>
+  <rect x="100" y="722" width="576" height="52" rx="9" fill="#607d8b" fill-opacity="0.2" stroke="#607d8b" stroke-width="2"/>
+  <text x="116" y="744" class="nodeTitle">Shared authority: com.shroudly.data</text>
+  <text x="116" y="765" class="nodeSub">components</text>
+  <path class="line" d="M116 748 V 814 H 156"/>
+  <rect x="156" y="790" width="520" height="52" rx="9" fill="#6a1b9a" fill-opacity="0.13" stroke="#f44336" stroke-width="2.5"/>
+  <text x="172" y="812" class="nodeTitle">DataProvider</text>
+  <text x="172" y="833" class="nodeSub blocked">Provider · com.shroudly.data · blocked</text>
+
+  <!-- footer -->
+  <text x="44" y="923" class="section">Groups: process · intent action · category · provider authority</text>
+  <text x="44" y="956" class="section">Red outline = frozen component</text>
+  <rect x="470" y="1060" width="190" height="52" rx="12" fill="#2a3c4a" stroke="#3f5060" stroke-width="1"/>
+  <text x="524" y="1093" fill="#9ad1e6" font-family="sans-serif" font-size="19">Close</text>
+</svg>

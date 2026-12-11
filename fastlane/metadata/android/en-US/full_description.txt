@@ -4,6 +4,7 @@
 
 <ul>
 <li>Inspect activities, services, receivers, providers, permissions, AppOps, signatures, trackers, libraries, storage, usage, and manifests</li>
+<li>See a visual tree of the services, receivers and providers linked to an activity by process, intent action or provider authority, and freeze them from the tree</li>
 <li>Build reusable Finder queries for package state, sensitive access, installer, SDK level, size, backups, bloatware classification, and native-library readiness</li>
 <li>Review Camera, Location, Contacts, Notifications, and other sensitive permission groups across every installed app</li>
 <li>See evidence labels in tracker scans and useful explanations when Android blocks an action</li>

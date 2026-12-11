@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  AppManagerNG brings package inspection, debloating, backups, permissions, and advanced Android tools into one app. Start without root, then choose a privileged mode when you need deeper access.
+  AppManagerNG brings package inspection, debloating, backups, permissions, and advanced Android tools into one app. Start without root, then choose a privileged mode when you need deeper access. This fork adds a visual component relation tree: see the services, receivers and providers linked to an activity before freezing it.
 </p>
 
 <p align="center">
@@ -65,6 +65,14 @@ It is built for people who maintain their own devices, troubleshoot apps, or wan
   <img src="docs/marketing/screenshots/05-one-click-ops.png" alt="Reviewed one-click package operations" width="31%">
   <img src="docs/marketing/screenshots/06-finder.png" alt="Finder query builder for installed packages" width="31%">
 </p>
+
+## Component relation tree
+
+<p align="center">
+  <img src="docs/marketing/screenshots/07-component-relations.png" alt="Tree of components linked to an activity by shared process, intent action or provider authority" width="48%">
+</p>
+
+Open an app's **Activities** tab, expand a component (or long-press its rule switch) and choose **Component relations**. The tree groups the other activities, services, receivers and providers by shared process, intent action/category, or content-provider authority; a red outline marks a frozen component. Tap any node to freeze or unfreeze it. The image is an interface illustration of the fork's view; the source of the PNG is `07-component-relations.svg` beside it.
 
 ## Why people use it
 

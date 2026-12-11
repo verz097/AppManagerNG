@@ -1,1 +1,1 @@
-Inspect, debloat, back up, and control Android apps
+Inspect Android apps and see component links before freezing
