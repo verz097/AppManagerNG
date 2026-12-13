@@ -181,9 +181,9 @@ public class ComponentRelationTreeView extends View {
     }
 
     @Override
-    public boolean onKeyEvent(@NonNull KeyEvent event) {
+    public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
         if (mAccessibilityHelper.dispatchKeyEvent(event)) return true;
-        return super.onKeyEvent(event);
+        return super.dispatchKeyEvent(event);
     }
 
     public void setOnNodeClickListener(@Nullable OnNodeClickListener listener) {

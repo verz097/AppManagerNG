@@ -91,7 +91,19 @@ public final class ComponentRelationGraph {
             hosts = intentDetails == null ? Collections.emptySet() : intentDetails.hosts;
             process = item.item.processName;
             exported = item.item.exported;
-            permission = item.item.permission;
+            permission = permissionOf(item.item);
+        }
+
+        // ComponentInfo itself carries no permission; services name a required permission and
+        // providers name read/write permissions.
+        @Nullable
+        private static String permissionOf(@NonNull ComponentInfo info) {
+            if (info instanceof ServiceInfo) return ((ServiceInfo) info).permission;
+            if (info instanceof ProviderInfo) {
+                ProviderInfo provider = (ProviderInfo) info;
+                return provider.writePermission != null ? provider.writePermission : provider.readPermission;
+            }
+            return null;
         }
 
         @NonNull String authorities() {
