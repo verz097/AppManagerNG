@@ -17,7 +17,7 @@ public class AndroidBackupBoundaryContractTest {
     private static final String[] DEVICE_LOCAL_SHARED_PREFS = {
             "device_local_secrets.xml",
             "keystore.xml",
-            "io.github.sysadmindoc.AppManagerNG.batch_ops_journal.xml",
+            "io.github.verz097.AppManagerNG.batch_ops_journal.xml",
             "installer_state.xml",
             "server_secrets.xml",
             "lan_sync_trust.xml",

@@ -62,11 +62,11 @@ public class ComponentRelationGraphTest {
         assertEquals(-1, nodes.get(0).parent);
         assertEquals(ComponentRelationGraph.KIND_ACTIVITY, nodes.get(0).kind);
 
-        assertHasLeaf(nodes, "SyncService", 1, ComponentRelationGraph.KIND_SERVICE,
+        assertHasLeaf(nodes, "SyncService", 2, ComponentRelationGraph.KIND_SERVICE,
                 AppDetailsFragment.SERVICES);
-        assertHasLeaf(nodes, "BootReceiver", 1, ComponentRelationGraph.KIND_RECEIVER,
+        assertHasLeaf(nodes, "BootReceiver", 2, ComponentRelationGraph.KIND_RECEIVER,
                 AppDetailsFragment.RECEIVERS);
-        assertHasLeaf(nodes, "DataProvider", 1, ComponentRelationGraph.KIND_PROVIDER,
+        assertHasLeaf(nodes, "DataProvider", 2, ComponentRelationGraph.KIND_PROVIDER,
                 AppDetailsFragment.PROVIDERS);
         assertFalse(hasLeaf(nodes, "UnrelatedService"));
     }
