@@ -18,8 +18,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import androidx.lifecycle.Observer;
+
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
@@ -46,6 +52,13 @@ public class ComponentRelationDialogFragment extends DialogFragment {
     @Nullable private TextView mEmptyView;
     @Nullable private Context mAppContext;
     @NonNull private List<ComponentRelationGraph.Node> mNodes = Collections.emptyList();
+    @Nullable private AppDetailsViewModel mViewModel;
+    // Properties whose tab is expected to reload after a freeze toggle from the tree. The toggle
+    // itself is applied asynchronously by the view model (executor + load() in its finally block),
+    // so rebuilding immediately after the call would repaint the old blocked state until the next
+    // toggle or dialog visit. Instead, the observer below rebuilds once the tab emits fresh values.
+    @NonNull private final Map<Integer, Observer<List<AppDetailsItem<?>>>> mTabObservers = new HashMap<>();
+    @NonNull private final Set<Integer> mPendingToggleProperties = new HashSet<>();
     private String mComponentName = "";
     @AppDetailsFragment.Property private int mProperty = AppDetailsFragment.ACTIVITIES;
 
@@ -75,6 +88,16 @@ public class ComponentRelationDialogFragment extends DialogFragment {
         mEmptyView = view.findViewById(R.id.component_relations_empty);
 
         AppDetailsViewModel viewModel = new ViewModelProvider(requireActivity()).get(AppDetailsViewModel.class);
+        mViewModel = viewModel;
+        int[] allProperties = {AppDetailsFragment.ACTIVITIES, AppDetailsFragment.SERVICES,
+                AppDetailsFragment.RECEIVERS, AppDetailsFragment.PROVIDERS};
+        for (int property : allProperties) {
+            Observer<List<AppDetailsItem<?>>> observer = values -> {
+                if (mPendingToggleProperties.remove(property)) reload(viewModel);
+            };
+            mTabObservers.put(property, observer);
+            viewModel.get(property).observeForever(observer);
+        }
         mTreeView.setOnNodeClickListener(node -> {
             if (viewModel.isExternalApk() || node.item == null) return;
             // A tap must not freeze on the spot: offer re-rooting into the tapped component's own relations,
@@ -118,10 +141,12 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                     RuleType type = ruleTypeFor(node.property);
                     String status = node.blocked ? ComponentRule.COMPONENT_TO_BE_DEFAULTED
                             : Prefs.Blocking.getDefaultBlockingMethod();
+                    // Mark this tab pending BEFORE submitting: the view model applies the rule on its
+                    // executor and reloads the tab in a finally block, and the observer registered in
+                    // onCreateDialog rebuilds the tree from those fresh values (blocked badge follows
+                    // at once, no second tap needed).
+                    mPendingToggleProperties.add(node.property);
                     viewModel.updateRulesForComponent(node.item, type, status);
-                    // The rows reload asynchronously; rebuild from whatever the tabs hold now, so the badge in
-                    // the tree follows the component state the user just changed.
-                    reload(viewModel);
                 })
                 .setNegativeButton(R.string.close, null)
                 .show();
@@ -142,6 +167,18 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                 .putExtra(Intent.EXTRA_TEXT, text.toString());
         context.startActivity(Intent.createChooser(intent,
                 context.getString(R.string.component_relations)));
+    }
+
+    @Override
+    public void onDestroy() {
+        if (mViewModel != null) {
+            for (Map.Entry<Integer, Observer<List<AppDetailsItem<?>>>> entry : mTabObservers.entrySet()) {
+                mViewModel.get(entry.getKey()).removeObserver(entry.getValue());
+            }
+        }
+        mTabObservers.clear();
+        mPendingToggleProperties.clear();
+        super.onDestroy();
     }
 
     private void reload(@NonNull AppDetailsViewModel viewModel) {
