@@ -58,7 +58,7 @@ It is built for people who maintain their own devices, troubleshoot apps, or wan
 
 <p align="center">
   <img src="docs/marketing/screenshots/01-access-modes.png" alt="Choose No root, Root, Shizuku, Wireless ADB, or ADB over TCP" width="31%">
-  <img src="docs/marketing/screenshots/02-app-list.png" alt="Filterable installed app list in the dark theme" width="31%">
+  <img src="docs/marketing/screenshots/02-app-list.png" alt="Installed app list in the dark theme, from the fork on a real device" width="31%">
   <img src="docs/marketing/screenshots/03-app-details.png" alt="Package details with permissions, signing, and native library checks" width="31%">
 </p>
 
@@ -71,10 +71,11 @@ It is built for people who maintain their own devices, troubleshoot apps, or wan
 ## Component relation tree
 
 <p align="center">
+  <img src="docs/marketing/screenshots/08-component-relations-entry.png" alt="Expanded activity row with the Component relations action" width="48%">
   <img src="docs/marketing/screenshots/07-component-relations.png" alt="Tree of components linked to an activity by shared process, intent action or provider authority" width="48%">
 </p>
 
-Open an app's **Activities** tab, expand a component (or long-press its rule switch) and choose **Component relations**. The tree groups the other activities, services, receivers and providers by shared process, intent action/category, or content-provider authority; a red outline marks a frozen component, and each leaf notes whether it is exported, which permission guards it, and how many link reasons it matched. Tap a node to re-root the tree at that component or — after confirmation — to freeze or unfreeze it; the tree can also be shared as text. Large groups are truncated visibly (`+N`) instead of silently. The image is an interface illustration of the fork's view; the source of the PNG is `07-component-relations.svg` beside it.
+Open an app's **Activities** tab, expand a component (or long-press its rule switch) and choose **Component relations**. The tree groups the other activities, services, receivers and providers by shared process, intent action/category, or content-provider authority; a red outline marks a frozen component, and each leaf notes whether it is exported, which permission guards it, and how many link reasons it matched. Tap a node to re-root the tree at that component or — after confirmation — to freeze or unfreeze it; the tree can also be shared as text. Large groups are truncated visibly (`+N`) instead of silently. The screenshots are the fork's real UI on a device (dark theme): the entry point on an expanded activity row, and the tree itself with a frozen component outlined in red.
 
 ## Why people use it
 
