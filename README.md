@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.10.0" src="https://img.shields.io/badge/version-0.10.0-7c6ff2.svg" />
+  <img alt="Latest fork release" src="https://img.shields.io/github/v/release/verz097/AppManagerNG?label=fork%20release&color=7c6ff2" />
   <img alt="GPL 3.0 or later license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-31c48d.svg" />
   <img alt="Android 5.0 and later" src="https://img.shields.io/badge/Android-5.0%2B-3ddc84.svg" />
   <img alt="Minimum SDK 21" src="https://img.shields.io/badge/minSdk-21-f2994a.svg" />
   <img alt="Target SDK 36" src="https://img.shields.io/badge/targetSdk-36-f2994a.svg" />
-  <img alt="GitHub stars" src="https://img.shields.io/github/stars/SysAdminDoc/AppManagerNG?style=flat&color=f5c451" />
-  <img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/SysAdminDoc/AppManagerNG/total?style=flat&color=4ea1ff" />
+  <img alt="GitHub stars" src="https://img.shields.io/github/stars/verz097/AppManagerNG?style=flat&color=f5c451" />
+  <img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/verz097/AppManagerNG/total?style=flat&color=4ea1ff" />
 </p>
 
 <p align="center">
@@ -37,11 +37,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SysAdminDoc/AppManagerNG/releases/latest/download/AppManagerNG-reproducible-full-release.apk"><strong>Download the full APK</strong></a>
+  <a href="https://github.com/verz097/AppManagerNG/releases/latest/download/AppManagerNG-floss-release.apk"><strong>Download the fork FLOSS APK</strong></a>
   &nbsp;•&nbsp;
-  <a href="https://github.com/SysAdminDoc/AppManagerNG/releases/latest">All release files</a>
+  <a href="https://github.com/verz097/AppManagerNG/releases/latest">All fork release files</a>
   &nbsp;•&nbsp;
-  <a href="https://github.com/SysAdminDoc/AppManagerNG/issues">Report a problem</a>
+  <a href="https://github.com/verz097/AppManagerNG/issues">Report a problem</a>
 </p>
 
 <p align="center">
@@ -74,7 +74,7 @@ It is built for people who maintain their own devices, troubleshoot apps, or wan
   <img src="docs/marketing/screenshots/07-component-relations.png" alt="Tree of components linked to an activity by shared process, intent action or provider authority" width="48%">
 </p>
 
-Open an app's **Activities** tab, expand a component (or long-press its rule switch) and choose **Component relations**. The tree groups the other activities, services, receivers and providers by shared process, intent action/category, or content-provider authority; a red outline marks a frozen component. Tap any node to freeze or unfreeze it. The image is an interface illustration of the fork's view; the source of the PNG is `07-component-relations.svg` beside it.
+Open an app's **Activities** tab, expand a component (or long-press its rule switch) and choose **Component relations**. The tree groups the other activities, services, receivers and providers by shared process, intent action/category, or content-provider authority; a red outline marks a frozen component, and each leaf notes whether it is exported, which permission guards it, and how many link reasons it matched. Tap a node to re-root the tree at that component or — after confirmation — to freeze or unfreeze it; the tree can also be shared as text. Large groups are truncated visibly (`+N`) instead of silently. The image is an interface illustration of the fork's view; the source of the PNG is `07-component-relations.svg` beside it.
 
 ## Why people use it
 
@@ -126,51 +126,51 @@ AppManagerNG also includes a file manager, code editor, shared-preferences edito
 
 ## Install
 
-Every release includes two signed universal APKs. Both support `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64` on Android 5.0 and later.
+This fork publishes one signed universal FLOSS APK per release (`AppManagerNG-floss-release.apk`, all ABIs, Android 5.0+),
+installable side by side with the upstream build because of its different `applicationId`.
 
-| Build | Choose it when | Network posture |
-|---|---|---|
-| **Full** | You install from GitHub or Obtainium and want optional VirusTotal reports or debloat-list updates | Optional online features are available but remain off until enabled |
-| **FLOSS** | You want the smallest network surface or use an F-Droid-style distribution | Third-party online report features are removed at compile time |
+Download the [fork FLOSS APK](https://github.com/verz097/AppManagerNG/releases/latest/download/AppManagerNG-floss-release.apk)
+or browse [all fork releases](https://github.com/verz097/AppManagerNG/releases). Each release also carries `SHA256SUMS`,
+the signing-certificate printout (`AppManagerNG-floss-release-cert.txt`, from `apksigner verify --print-certs`), and the
+R8 mapping when the release build produced one.
 
-Download the [full APK](https://github.com/SysAdminDoc/AppManagerNG/releases/latest/download/AppManagerNG-reproducible-full-release.apk) or the [FLOSS APK](https://github.com/SysAdminDoc/AppManagerNG/releases/latest/download/AppManagerNG-reproducible-floss-release.apk).
+The upstream project additionally publishes reproducible full and FLOSS APKs; those are upstream artifacts, without this
+fork's component relation tree: [upstream releases](https://github.com/SysAdminDoc/AppManagerNG/releases).
 
 ### Automatic updates with Obtainium
 
-Add `https://github.com/SysAdminDoc/AppManagerNG` to [Obtainium](https://github.com/ImranR98/Obtainium). The optional [preconfigured Obtainium file](docs/distribution/obtainium-config.json) pins the release pattern and skips prereleases.
+Add `https://github.com/verz097/AppManagerNG` to [Obtainium](https://github.com/ImranR98/Obtainium). The optional
+[preconfigured Obtainium file](docs/distribution/obtainium-config.json) pins the fork release pattern and skips prereleases.
 
 ## Privacy and release trust
 
-The default FLOSS build has no ads, analytics, telemetry upload, or optional third-party report traffic. Broad package visibility is necessary for an on-device package manager and is documented in the [package visibility note](docs/distribution/package-visibility.md).
+The default FLOSS build has no ads, analytics, telemetry upload, or optional third-party report traffic. Broad package
+visibility is necessary for an on-device package manager and is documented in the [package visibility note](docs/distribution/package-visibility.md).
 
-Releases are built twice from clean checkouts. Publication stops unless the APKs are byte-identical. Each release includes checksums, a CycloneDX SBOM, dependency review evidence, and a receipt tying the artifacts to the source commit.
+Upstream releases are built twice from clean checkouts and must be byte-identical; this fork's releases are built once
+by GitHub Actions and published with checksums and the signing-certificate printout listed above, so verify the digest
+of the APK you downloaded against `SHA256SUMS`.
 
 ### Reading a stack trace from a release build
 
-Release builds are minified, so a crash report from one shows names like `nf0` instead of real classes. Every release publishes the R8 mapping that decodes them, as `AppManagerNG-reproducible-<flavor>-release-mapping.txt` with a matching `.sha256`. Both mappings are verified byte-identical across the two clean builds, and the gate refuses to publish an APK whose mapping is missing.
-
-To turn an obfuscated trace back into source names, save the trace to a file and run `retrace` from the Android build tools that match the release:
+Release builds are minified, so a crash report from one shows names like `nf0` instead of real classes. Fork releases
+publish the R8 mapping produced by the build as `AppManagerNG-floss-release-mapping.txt` when available:
 
 ```bash
-retrace AppManagerNG-reproducible-floss-release-mapping.txt trace.txt
+retrace AppManagerNG-floss-release-mapping.txt trace.txt
 ```
 
-Pick the mapping for the flavor you installed. Trace lines from `android.*`, `java.*`, and AppManagerNG's own classes are already readable in a support bundle; the mapping is what recovers everything else.
-
-The signing certificate SHA-256 fingerprint is:
-
-```text
-21:5F:B4:70:63:2E:A6:CD:59:A4:BA:AB:35:0A:9E:0B:99:AD:11:0F:DD:FA:F5:A9:EA:64:61:E5:D0:C2:38:6C
-```
-
-Compare it with the stable record in [docs/fingerprints.txt](docs/fingerprints.txt) or verify the APK with [AppVerifier](https://github.com/soupslurpr/AppVerifier). The [reproducible build guide](docs/distribution/reproducible-builds.md) explains the local release gate.
+The fork is signed with its own release key, **not** the upstream key. The upstream signing certificate SHA-256
+fingerprint (`21:5F:B4:…:38:6C`, see [docs/fingerprints.txt](docs/fingerprints.txt)) applies only to upstream APKs.
+For a fork APK, compare `apksigner verify --print-certs` output with the `AppManagerNG-floss-release-cert.txt`
+asset attached to the same release, or verify with [AppVerifier](https://github.com/soupslurpr/AppVerifier).
 
 ## Build from source
 
 The project uses Java, Android Views, Gradle 9.9, and AGP 9.3.3. Android SDK 37 and NDK 28.2.13676358 are the current pins.
 
 ```bash
-git clone --recurse-submodules https://github.com/SysAdminDoc/AppManagerNG.git
+git clone --recurse-submodules https://github.com/verz097/AppManagerNG.git
 cd AppManagerNG
 ./gradlew assembleFlossDebug
 ```

@@ -19,3 +19,10 @@ sha256:  21:5F:B4:70:63:2E:A6:CD:59:A4:BA:AB:35:0A:9E:0B:99:AD:11:0F:DD:FA:F5:A9
 
 # Debug builds use upstream's checked-in shared debug keystore (app/dev_keystore.jks)
 # and are NOT covered by this fingerprint list. Only release builds are.
+#
+# Fork releases (package io.github.verz097.AppManagerNG, repo verz097/AppManagerNG) are signed
+# with the fork's own release key, NOT the certificate above. Their fingerprint is not listed
+# here because it is generated at build time by the fork's release workflow and attached to
+# each GitHub release as AppManagerNG-floss-release-cert.txt (apksigner --print-certs output),
+# alongside SHA256SUMS for the APK itself. Verify a fork APK against its own release assets,
+# never against the upstream record above.

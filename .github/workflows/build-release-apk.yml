@@ -1,6 +1,8 @@
 name: Build signed release APK
 
-# Manual: builds a signed FLOSS release APK of the fork for publication on 4PDA.
+# Manual: builds a signed FLOSS release APK of the fork. When a tag is given, the APK is
+# published as a GitHub Release together with SHA256SUMS, the signing-certificate printout
+# and (when the build produced one) the R8 mapping — the assets README.md links to.
 # Requires repository secrets:
 #   RELEASE_KEYSTORE_BASE64 - base64 of the release .jks keystore
 #   RELEASE_STORE_PASSWORD  - keystore password
@@ -9,6 +11,20 @@ name: Build signed release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create (leave empty to only upload workflow artifacts)'
+        required: false
+        default: ''
+        type: string
+      prerelease:
+        description: 'Mark the GitHub release as a prerelease'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -57,9 +73,45 @@ jobs:
         shell: bash
         run: bash gradlew :app:assembleFlossRelease --stacktrace
 
-      - name: Upload APK
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          apk=$(ls app/build/outputs/apk/floss/release/*.apk | head -1)
+          cp "$apk" release-assets/AppManagerNG-floss-release.apk
+          APKSIGNER="${ANDROID_HOME}/build-tools/36.1.0/apksigner"
+          "$APKSIGNER" verify --verbose --print-certs release-assets/AppManagerNG-floss-release.apk \
+            > release-assets/AppManagerNG-floss-release-cert.txt
+          (cd release-assets && sha256sum AppManagerNG-floss-release.apk > SHA256SUMS)
+          mapping=$(find app/build/outputs/mapping -name mapping.txt 2>/dev/null | head -1 || true)
+          if [ -n "$mapping" ]; then
+            cp "$mapping" release-assets/AppManagerNG-floss-release-mapping.txt
+            (cd release-assets && sha256sum AppManagerNG-floss-release-mapping.txt >> SHA256SUMS)
+          fi
+          ls -l release-assets
+          cat release-assets/SHA256SUMS
+
+      - name: Upload APK assets as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: AppManagerNG-floss-release
-          path: app/build/outputs/apk/floss/release/*.apk
+          path: release-assets/
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          args=(--title "$TAG" --generate-notes)
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* "${args[@]}"
+          fi

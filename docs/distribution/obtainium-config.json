@@ -1,12 +1,12 @@
 {
   "apps": [
     {
-      "id": "io.github.sysadmindoc.AppManagerNG",
-      "url": "https://github.com/SysAdminDoc/AppManagerNG",
-      "author": "SysAdminDoc",
+      "id": "io.github.verz097.AppManagerNG",
+      "url": "https://github.com/verz097/AppManagerNG",
+      "author": "verz097",
       "name": "AppManagerNG",
       "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"dontSortReleasesList\":false,\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"v?([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\",\"matchGroupToUse\":\"1\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"AppManagerNG-.*-full-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"appName\":\"AppManagerNG\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"AppManagerNG \u2014 power-user Android package manager. Continuation of MuntashirAkon/AppManager with progressive disclosure for casual users behind a Pro Mode toggle.\"}",
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"dontSortReleasesList\": false, \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"v?([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"matchGroupToUse\": \"1\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"AppManagerNG-floss-release\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"appName\": \"AppManagerNG\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"Форк AppManagerNG (verz097): визуальное дерево связей компонентов перед заморозкой, русская локаль, установка рядом с оригиналом.\"}",
       "overrideSource": null
     }
   ]
