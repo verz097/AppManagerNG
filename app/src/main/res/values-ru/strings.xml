@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later --><resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:tools="http://schemas.android.com/tools">
     <string name="_lang_tag" translatable="false">ru-RU</string>
+    <string name="app_name">AppManagerNG Форк</string>
     <string name="uninstall">Удалить</string>
     <string name="permissions">Используемые разрешения</string>
     <string name="require_no_permission">Не требует разрешений</string>
@@ -2331,6 +2332,10 @@
     <string name="component_relations_freeze_confirm">Заморозить %1$s? Компонент не будет работать, пока его не разморозят.</string>
     <string name="component_relations_unfreeze_confirm">Разморозить %1$s?</string>
     <string name="component_relations_exported">экспортируемый</string>
+    <string name="component_relations_freeze_all">Заморозить все (%1$d)</string>
+    <string name="component_relations_unfreeze_all">Разморозить все (%1$d)</string>
+    <string name="component_relations_freeze_all_confirm">Заморозить все %1$d связанных компонента? Они не будут работать, пока их не разморозят.</string>
+    <string name="component_relations_unfreeze_all_confirm">Разморозить все %1$d связанных компонента?</string>
     <string name="component_relations_no_links">Связанных компонентов не найдено. Компоненты связаны общим процессом, действием или категорией либо authority поставщика данных.</string>
     <string name="component_relations_same_process">Общий процесс</string>
     <string name="component_relations_shared_action">Общее действие</string>
