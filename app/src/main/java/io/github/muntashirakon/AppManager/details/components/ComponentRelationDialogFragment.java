@@ -99,7 +99,12 @@ public class ComponentRelationDialogFragment extends DialogFragment {
             viewModel.get(property).observeForever(observer);
         }
         mTreeView.setOnNodeClickListener(node -> {
-            if (viewModel.isExternalApk() || node.item == null) return;
+            if (viewModel.isExternalApk()) return;
+            if (node.kind == ComponentRelationGraph.KIND_GROUP) {
+                onGroupClick(context, viewModel, node);
+                return;
+            }
+            if (node.item == null) return;
             // A tap must not freeze on the spot: offer re-rooting into the tapped component's own relations,
             // or toggling it after an explicit confirmation.
             String[] actions = {
@@ -147,6 +152,64 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                     // at once, no second tap needed).
                     mPendingToggleProperties.add(node.property);
                     viewModel.updateRulesForComponent(node.item, type, status);
+                })
+                .setNegativeButton(R.string.close, null)
+                .show();
+    }
+
+private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel viewModel,
+                              @NonNull ComponentRelationGraph.Node group) {
+        int groupIndex = mNodes.indexOf(group);
+        if (groupIndex < 0) return;
+        List<ComponentRelationGraph.Node> members = new ArrayList<>();
+        for (ComponentRelationGraph.Node node : mNodes) {
+            if (node.parent == groupIndex && node.item != null) members.add(node);
+        }
+        if (members.isEmpty()) return;
+        int blockedCount = 0;
+        for (ComponentRelationGraph.Node member : members) {
+            if (member.blocked) blockedCount++;
+        }
+        List<String> actions = new ArrayList<>();
+        List<Boolean> freezeActions = new ArrayList<>();
+        if (blockedCount < members.size()) {
+            actions.add(context.getString(R.string.component_relations_freeze_all,
+                    members.size() - blockedCount));
+            freezeActions.add(Boolean.TRUE);
+        }
+        if (blockedCount > 0) {
+            actions.add(context.getString(R.string.component_relations_unfreeze_all, blockedCount));
+            freezeActions.add(Boolean.FALSE);
+        }
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(group.title)
+                .setItems(actions.toArray(new String[0]), (dialog, which) ->
+                        confirmToggleAll(context, viewModel, members, freezeActions.get(which)))
+                .setNegativeButton(R.string.close, null)
+                .show();
+    }
+
+    private void confirmToggleAll(@NonNull Context context, @NonNull AppDetailsViewModel viewModel,
+                                  @NonNull List<ComponentRelationGraph.Node> members, boolean freeze) {
+        List<ComponentRelationGraph.Node> targets = new ArrayList<>();
+        for (ComponentRelationGraph.Node member : members) {
+            if (member.item != null && member.blocked != freeze) targets.add(member);
+        }
+        if (targets.isEmpty()) return;
+        int message = freeze ? R.string.component_relations_freeze_all_confirm
+                : R.string.component_relations_unfreeze_all_confirm;
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.component_relations)
+                .setMessage(context.getString(message, targets.size()))
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String status = freeze ? Prefs.Blocking.getDefaultBlockingMethod()
+                            : ComponentRule.COMPONENT_TO_BE_DEFAULTED;
+                    for (ComponentRelationGraph.Node target : targets) {
+                        if (target.item == null) continue;
+                        mPendingToggleProperties.add(target.property);
+                        viewModel.updateRulesForComponent(target.item,
+                                ruleTypeFor(target.property), status);
+                    }
                 })
                 .setNegativeButton(R.string.close, null)
                 .show();

@@ -88,11 +88,14 @@ public class ComponentRelationTreeView extends View {
             if (virtualViewId < 0 || virtualViewId >= mNodes.size()) return;
             ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
             node.setContentDescription(treeNode.title + ". " + treeNode.subtitle);
-            node.setClassName(treeNode.isComponent() ? "android.widget.Button" : "android.widget.TextView");
+            node.setClassName(treeNode.isComponent()
+                    || (treeNode.kind == ComponentRelationGraph.KIND_GROUP && treeNode.depth == 1)
+                    ? "android.widget.Button" : "android.widget.TextView");
             node.setBoundsInParent(nodeBounds(virtualViewId));
             node.setVisibleToUser(true);
             node.setFocusable(true);
-            if (treeNode.isComponent()) {
+            if (treeNode.isComponent()
+                    || (treeNode.kind == ComponentRelationGraph.KIND_GROUP && treeNode.depth == 1)) {
                 node.setClickable(true);
                 node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
             }
@@ -105,7 +108,7 @@ public class ComponentRelationTreeView extends View {
             if (virtualViewId < 0 || virtualViewId >= mNodes.size()) return false;
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false;
             ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
-            if (!treeNode.isComponent() || mListener == null) return false;
+            if (mListener == null) return false;
             mListener.onNodeClick(treeNode);
             return true;
         }
@@ -227,13 +230,18 @@ public class ComponentRelationTreeView extends View {
             mBorderPaint.setColor(node.blocked ? mBlockedColor : color);
             canvas.drawRoundRect(mBox, 8 * mDensity, 8 * mDensity, mBorderPaint);
 
-            float textLeft = left + 10 * mDensity;
-            String title = TextUtils.ellipsize(node.title, mTitlePaint, right - textLeft - 10 * mDensity,
-                    TextUtils.TruncateAt.END).toString();
-            String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, right - textLeft - 10 * mDensity,
-                    TextUtils.TruncateAt.END).toString();
+            // Group leaves are shifted right by one indent so the vertical trunk line to their
+            // children does not strike through the first characters of a group header's text.
+            float textLeft = left + (node.depth > 0 ? mIndent : 10 * mDensity);
+            float textWidth = right - textLeft - 10 * mDensity;
+            String title = TextUtils.ellipsize(node.title, mTitlePaint, textWidth,
+                    TextUtils.TruncateAt.MIDDLE).toString();
+            String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, textWidth,
+                    TextUtils.TruncateAt.MIDDLE).toString();
             canvas.drawText(title, textLeft, top + 25 * mDensity, mTitlePaint);
-            mSubtitlePaint.setColor(node.blocked ? mBlockedColor : mSubtitleColor);
+            // Blocked state is carried by the red border plus the "blocked" word in the subtitle;
+            // red subtitle text on a dark fill was hard to read, so keep the theme text colour.
+            mSubtitlePaint.setColor(mSubtitleColor);
             canvas.drawText(subtitle, textLeft, top + 48 * mDensity, mSubtitlePaint);
         }
     }
@@ -247,7 +255,7 @@ public class ComponentRelationTreeView extends View {
             return super.onTouchEvent(event);
         }
         Node node = mNodes.get(index);
-        if (node.isComponent() && mListener != null) {
+        if (mListener != null) {
             mListener.onNodeClick(node);
             return true;
         }
