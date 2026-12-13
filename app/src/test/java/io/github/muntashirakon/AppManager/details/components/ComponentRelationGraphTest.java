@@ -22,6 +22,7 @@ import io.github.muntashirakon.AppManager.details.AppDetailsFragment;
 import io.github.muntashirakon.AppManager.details.AppDetailsViewModel;
 import io.github.muntashirakon.AppManager.details.components.ComponentRelationGraph.Node;
 import io.github.muntashirakon.AppManager.details.struct.AppDetailsComponentItem;
+import io.github.muntashirakon.AppManager.details.struct.AppDetailsItem;
 import io.github.muntashirakon.AppManager.rules.RuleType;
 import io.github.muntashirakon.AppManager.rules.struct.ComponentRule;
 
@@ -54,7 +55,7 @@ public class ComponentRelationGraphTest {
                 Collections.singletonList(root), Collections.singletonList(service),
                 Collections.singletonList(receiver), Collections.singletonList(provider),
                 details, KIND_LABELS, "Same process", "Shared action", "Shared category", "Shared authority",
-                "components", "blocked", "root");
+                "components", "blocked", "root", "exported");
 
         assertTrue(nodes.size() > 4);
         assertEquals("Main", nodes.get(0).title);
@@ -77,7 +78,7 @@ public class ComponentRelationGraphTest {
         List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
                 Collections.singletonList(root), Collections.emptyList(), Collections.emptyList(),
                 Collections.emptyList(), detailsOf(root), KIND_LABELS,
-                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root");
+                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root", "exported");
         assertEquals(1, nodes.size());
     }
 
@@ -92,10 +93,68 @@ public class ComponentRelationGraphTest {
         List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
                 Collections.singletonList(root), Collections.singletonList(service),
                 Collections.emptyList(), Collections.emptyList(), detailsOf(root, service), KIND_LABELS,
-                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root");
+                "Same process", "Shared action", "Shared category", "Shared authority", "components", "blocked", "root", "exported");
         Node leaf = findLeaf(nodes, "SyncService");
         assertTrue(leaf.blocked);
         assertTrue(leaf.subtitle.contains("blocked"));
+    }
+
+    @Test
+    public void large_group_is_truncated_visibly() {
+        AppDetailsComponentItem root = component(new ActivityInfo(), "Main", "com.example",
+                Collections.emptyList());
+        List<AppDetailsItem<?>> services = new java.util.ArrayList<>();
+        services.add(root);
+        // 45 services in the root's process: above MAX_PER_GROUP (40), so 5 must be reported, not dropped.
+        for (int i = 0; i < 45; i++) {
+            services.add(component(new ServiceInfo(), "Svc" + i, "com.example", Collections.emptyList()));
+        }
+        List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
+                Collections.singletonList(root), services, Collections.emptyList(),
+                Collections.emptyList(), detailsOf(root), KIND_LABELS,
+                "Same process", "Shared action", "Shared category", "Shared authority",
+                "components", "blocked", "root", "exported");
+        boolean hasMoreNode = false;
+        boolean headerReportsHidden = false;
+        for (Node node : nodes) {
+            if ("+5".equals(node.title) && !node.isComponent()) hasMoreNode = true;
+            if (node.title.startsWith("Same process") && node.subtitle.contains("+5")) {
+                headerReportsHidden = true;
+            }
+        }
+        assertTrue(hasMoreNode);
+        assertTrue(headerReportsHidden);
+    }
+
+    @Test
+    public void exported_and_multi_authority_leaves_are_described() {
+        AppDetailsComponentItem root = component(new ActivityInfo(), "Main", "com.example",
+                Collections.emptyList());
+        ServiceInfo serviceInfo = new ServiceInfo();
+        AppDetailsComponentItem service = component(serviceInfo, "SyncService", "com.example",
+                Collections.emptyList());
+        serviceInfo.exported = true;
+        serviceInfo.permission = "com.example.permission.BIND";
+        ProviderInfo providerInfo = new ProviderInfo();
+        // Two authorities in one ProviderInfo.authority string; the root declares the second as a host.
+        providerInfo.authority = "com.example.other;com.example.data";
+        AppDetailsComponentItem provider = component(providerInfo, "DataProvider", "com.example.other",
+                Collections.emptyList());
+
+        Map<String, AppDetailsViewModel.ComponentIntentDetails> details = new HashMap<>();
+        putDetails(details, root, Collections.singletonList("com.example.data"));
+        putDetails(details, service, Collections.emptyList());
+        putDetails(details, provider, Collections.emptyList());
+
+        List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
+                Collections.singletonList(root), Collections.singletonList(service),
+                Collections.emptyList(), Collections.singletonList(provider),
+                details, KIND_LABELS, "Same process", "Shared action", "Shared category", "Shared authority",
+                "components", "blocked", "root", "exported");
+        Node leaf = findLeaf(nodes, "SyncService");
+        assertTrue(leaf.subtitle.contains("exported"));
+        assertTrue(leaf.subtitle.contains("com.example.permission.BIND"));
+        assertTrue(hasLeaf(nodes, "DataProvider"));
     }
 
     private static void assertHasLeaf(List<Node> nodes, String title, int depth, int kind, int property) {

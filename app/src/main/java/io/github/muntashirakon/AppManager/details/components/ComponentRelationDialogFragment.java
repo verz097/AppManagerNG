@@ -4,6 +4,7 @@ package io.github.muntashirakon.AppManager.details.components;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -44,6 +45,7 @@ public class ComponentRelationDialogFragment extends DialogFragment {
     @Nullable private ComponentRelationTreeView mTreeView;
     @Nullable private TextView mEmptyView;
     @Nullable private Context mAppContext;
+    @NonNull private List<ComponentRelationGraph.Node> mNodes = Collections.emptyList();
     private String mComponentName = "";
     @AppDetailsFragment.Property private int mProperty = AppDetailsFragment.ACTIVITIES;
 
@@ -75,21 +77,71 @@ public class ComponentRelationDialogFragment extends DialogFragment {
         AppDetailsViewModel viewModel = new ViewModelProvider(requireActivity()).get(AppDetailsViewModel.class);
         mTreeView.setOnNodeClickListener(node -> {
             if (viewModel.isExternalApk() || node.item == null) return;
-            RuleType type = ruleTypeFor(node.property);
-            String status = node.blocked ? ComponentRule.COMPONENT_TO_BE_DEFAULTED
-                    : Prefs.Blocking.getDefaultBlockingMethod();
-            viewModel.updateRulesForComponent(node.item, type, status);
-            // The rows reload asynchronously; rebuild from whatever the tabs hold now, so the badge in the tree
-            // follows the component state the user just changed.
-            reload(viewModel);
+            // A tap must not freeze on the spot: offer re-rooting into the tapped component's own relations,
+            // or toggling it after an explicit confirmation.
+            String[] actions = {
+                    context.getString(R.string.component_relations_show_relations),
+                    context.getString(node.blocked ? R.string.unfreeze : R.string.freeze)};
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(node.title)
+                    .setItems(actions, (dialog, which) -> {
+                        if (which == 0) {
+                            mComponentName = node.item.name;
+                            mProperty = node.property;
+                            reload(viewModel);
+                        } else {
+                            confirmToggle(context, viewModel, node);
+                        }
+                    })
+                    .setNegativeButton(R.string.close, null)
+                    .show();
         });
 
         reload(viewModel);
         return new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.component_relations)
                 .setView(view)
+                .setPositiveButton(R.string.share, (dialog, which) -> shareTree())
                 .setNegativeButton(R.string.close, null)
                 .create();
+    }
+
+    private void confirmToggle(@NonNull Context context, @NonNull AppDetailsViewModel viewModel,
+                               @NonNull ComponentRelationGraph.Node node) {
+        if (node.item == null) return;
+        int message = node.blocked ? R.string.component_relations_unfreeze_confirm
+                : R.string.component_relations_freeze_confirm;
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.component_relations)
+                .setMessage(context.getString(message, node.item.name))
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    RuleType type = ruleTypeFor(node.property);
+                    String status = node.blocked ? ComponentRule.COMPONENT_TO_BE_DEFAULTED
+                            : Prefs.Blocking.getDefaultBlockingMethod();
+                    viewModel.updateRulesForComponent(node.item, type, status);
+                    // The rows reload asynchronously; rebuild from whatever the tabs hold now, so the badge in
+                    // the tree follows the component state the user just changed.
+                    reload(viewModel);
+                })
+                .setNegativeButton(R.string.close, null)
+                .show();
+    }
+
+    private void shareTree() {
+        Context context = mAppContext;
+        if (context == null || mNodes.isEmpty()) return;
+        StringBuilder text = new StringBuilder(context.getString(R.string.component_relations));
+        for (ComponentRelationGraph.Node node : mNodes) {
+            text.append('\n');
+            for (int i = 0; i < node.depth; i++) text.append("  ");
+            text.append(node.title).append(" — ").append(node.subtitle);
+        }
+        Intent intent = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.component_relations))
+                .putExtra(Intent.EXTRA_TEXT, text.toString());
+        context.startActivity(Intent.createChooser(intent,
+                context.getString(R.string.component_relations)));
     }
 
     private void reload(@NonNull AppDetailsViewModel viewModel) {
@@ -128,7 +180,8 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                     context.getString(R.string.component_relations_shared_authority),
                     context.getString(R.string.component_relations_components),
                     context.getString(R.string.component_relations_blocked),
-                    context.getString(R.string.component_relations_root));
+                    context.getString(R.string.component_relations_root),
+                    context.getString(R.string.component_relations_exported));
             ThreadUtils.postOnMainThread(() -> {
                 if (isAdded()) showNodes(nodes);
             });
@@ -136,6 +189,7 @@ public class ComponentRelationDialogFragment extends DialogFragment {
     }
 
     private void showNodes(@NonNull List<ComponentRelationGraph.Node> nodes) {
+        mNodes = nodes;
         if (mTreeView == null || mEmptyView == null) return;
         mTreeView.setNodes(nodes);
         mEmptyView.setVisibility(nodes.size() > 1 ? View.GONE : View.VISIBLE);

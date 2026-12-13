@@ -2326,7 +2326,11 @@
     <string name="show_component_details">Показать сведения о компоненте</string>
     <string name="hide_component_details">Скрыть детали компонента</string>
     <string name="component_relations">Связи компонентов</string>
-    <string name="component_relations_tap_to_toggle">Нажмите на компонент в дереве, чтобы заморозить или разморозить его. Линии показывают, почему он связан с выбранным компонентом.</string>
+    <string name="component_relations_tap_to_toggle">Нажмите на компонент в дереве, чтобы посмотреть его связи или заморозить/разморозить его. Линии показывают, почему он связан с выбранным компонентом.</string>
+    <string name="component_relations_show_relations">Показать связи компонента</string>
+    <string name="component_relations_freeze_confirm">Заморозить %1$s? Компонент не будет работать, пока его не разморозят.</string>
+    <string name="component_relations_unfreeze_confirm">Разморозить %1$s?</string>
+    <string name="component_relations_exported">экспортируемый</string>
     <string name="component_relations_no_links">Связанных компонентов не найдено. Компоненты связаны общим процессом, действием или категорией либо authority поставщика данных.</string>
     <string name="component_relations_same_process">Общий процесс</string>
     <string name="component_relations_shared_action">Общее действие</string>

@@ -2709,7 +2709,11 @@
     <string name="show_component_details">Show component details</string>
     <string name="hide_component_details">Hide component details</string>
     <string name="component_relations">Component relations</string>
-    <string name="component_relations_tap_to_toggle">Tap a component in the tree to freeze or unfreeze it. Lines show why it is linked to the selected component.</string>
+    <string name="component_relations_tap_to_toggle">Tap a component in the tree to see its own relations or freeze or unfreeze it. Lines show why it is linked to the selected component.</string>
+    <string name="component_relations_show_relations">Show relations for this component</string>
+    <string name="component_relations_freeze_confirm">Freeze %1$s? It will no longer run until unfrozen.</string>
+    <string name="component_relations_unfreeze_confirm">Unfreeze %1$s?</string>
+    <string name="component_relations_exported">exported</string>
     <string name="component_relations_no_links">No linked components found. Components share a process, an intent action or category, or a provider authority.</string>
     <string name="component_relations_same_process">Same process</string>
     <string name="component_relations_shared_action">Shared action</string>

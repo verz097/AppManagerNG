@@ -6,15 +6,24 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Bundle;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.AccessibilityNodeInfoCompat;
+import androidx.core.view.ViewCompat;
+import androidx.customview.widget.ExploreByTouchHelper;
+
+import com.google.android.material.color.MaterialColors;
 
 import java.util.Collections;
 import java.util.List;
@@ -56,6 +65,61 @@ public class ComponentRelationTreeView extends View {
     private int mIndent;
     private int mBoxHeight;
     private int mBlockedColor;
+    private int mSubtitleColor;
+    private int mAccessibilityFocusedIndex = ExploreByTouchHelper.INVALID_ID;
+
+    // One virtual accessibility node per tree row, so TalkBack / keyboard users can reach and activate
+    // the same components a touch user can (the canvas itself exposes nothing).
+    private final ExploreByTouchHelper mAccessibilityHelper = new ExploreByTouchHelper(this) {
+        @Override
+        protected int getVirtualViewAt(float x, float y) {
+            int index = (int) ((y - getPaddingTop()) / mRowHeight);
+            return index >= 0 && index < mNodes.size() ? index : ExploreByTouchHelper.INVALID_ID;
+        }
+
+        @Override
+        protected void getVisibleVirtualViews(@NonNull List<Integer> virtualViewIds) {
+            for (int i = 0; i < mNodes.size(); i++) virtualViewIds.add(i);
+        }
+
+        @Override
+        protected void onPopulateNodeForVirtualView(int virtualViewId,
+                                                    @NonNull AccessibilityNodeInfoCompat node) {
+            if (virtualViewId < 0 || virtualViewId >= mNodes.size()) return;
+            ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
+            node.setContentDescription(treeNode.title + ". " + treeNode.subtitle);
+            node.setClassName(treeNode.isComponent() ? "android.widget.Button" : "android.widget.TextView");
+            node.setBoundsInParent(nodeBounds(virtualViewId));
+            node.setVisibleToUser(true);
+            node.setFocusable(true);
+            if (treeNode.isComponent()) {
+                node.setClickable(true);
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
+            }
+            if (virtualViewId == mAccessibilityFocusedIndex) node.setSelected(true);
+        }
+
+        @Override
+        protected boolean onPerformActionForVirtualView(int virtualViewId, int action,
+                                                        @Nullable Bundle arguments) {
+            if (virtualViewId < 0 || virtualViewId >= mNodes.size()) return false;
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false;
+            ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
+            if (!treeNode.isComponent() || mListener == null) return false;
+            mListener.onNodeClick(treeNode);
+            return true;
+        }
+
+        @Override
+        protected void onPopulateEventForVirtualView(int virtualViewId,
+                                                     @NonNull AccessibilityEvent event) {
+            super.onPopulateEventForVirtualView(virtualViewId, event);
+            if (virtualViewId >= 0 && virtualViewId < mNodes.size()) {
+                ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
+                event.getText().add(treeNode.title + ". " + treeNode.subtitle);
+            }
+        }
+    };
 
     public ComponentRelationTreeView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -68,26 +132,58 @@ public class ComponentRelationTreeView extends View {
 
         mLinePaint.setStyle(Paint.Style.STROKE);
         mLinePaint.setStrokeWidth(Math.max(1f, 2 * mDensity));
-        mLinePaint.setColor(Color.parseColor("#90A4AE"));
+        int lineColor = MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
+        mLinePaint.setColor(withAlpha(lineColor, 0x66));
 
         mBoxPaint.setStyle(Paint.Style.FILL);
         mBorderPaint.setStyle(Paint.Style.STROKE);
         mBorderPaint.setStrokeWidth(Math.max(1f, 2 * mDensity));
 
-        int textColor = Color.parseColor("#DE000000");
+        // Resolve text colours from the active (light or dark) theme: hard-coded black text was
+        // unreadable on a dark dialog background.
+        int textColor = MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
+        mSubtitleColor = MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
         mTitlePaint.setTextSize(14 * scaledDensity);
         mTitlePaint.setColor(textColor);
         mSubtitlePaint.setTextSize(11 * scaledDensity);
-        mSubtitlePaint.setColor(Color.parseColor("#8A000000"));
+        mSubtitlePaint.setColor(mSubtitleColor);
 
         setClickable(true);
+        setFocusable(true);
         setContentDescription(context.getString(R.string.component_relations_tree_a11y));
+        ViewCompat.setAccessibilityDelegate(this, mAccessibilityHelper);
     }
 
     public void setNodes(@NonNull List<Node> nodes) {
         mNodes = nodes;
+        mAccessibilityFocusedIndex = ExploreByTouchHelper.INVALID_ID;
+        mAccessibilityHelper.invalidateRoot();
         requestLayout();
         invalidate();
+    }
+
+    @NonNull
+    private Rect nodeBounds(int index) {
+        ComponentRelationGraph.Node node = mNodes.get(index);
+        int left = getPaddingLeft() + node.depth * mIndent;
+        int top = getPaddingTop() + index * mRowHeight + (mRowHeight - mBoxHeight) / 2;
+        int right = Math.max(left + mIndent, getWidth() - getPaddingRight());
+        return new Rect(left, top, right, top + mBoxHeight);
+    }
+
+    @Override
+    public boolean onHoverEvent(@NonNull MotionEvent event) {
+        if (mAccessibilityHelper.dispatchHoverEvent(event)) return true;
+        return super.onHoverEvent(event);
+    }
+
+    @Override
+    public boolean onKeyEvent(@NonNull KeyEvent event) {
+        if (mAccessibilityHelper.dispatchKeyEvent(event)) return true;
+        return super.onKeyEvent(event);
     }
 
     public void setOnNodeClickListener(@Nullable OnNodeClickListener listener) {
@@ -137,7 +233,7 @@ public class ComponentRelationTreeView extends View {
             String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, right - textLeft - 10 * mDensity,
                     TextUtils.TruncateAt.END).toString();
             canvas.drawText(title, textLeft, top + 25 * mDensity, mTitlePaint);
-            mSubtitlePaint.setColor(node.blocked ? mBlockedColor : Color.parseColor("#8A000000"));
+            mSubtitlePaint.setColor(node.blocked ? mBlockedColor : mSubtitleColor);
             canvas.drawText(subtitle, textLeft, top + 48 * mDensity, mSubtitlePaint);
         }
     }
@@ -147,6 +243,9 @@ public class ComponentRelationTreeView extends View {
         if (event.getActionMasked() != MotionEvent.ACTION_UP) return super.onTouchEvent(event);
         int index = (int) ((event.getY() - getPaddingTop()) / mRowHeight);
         if (index < 0 || index >= mNodes.size()) return super.onTouchEvent(event);
+        if (!nodeBounds(index).contains((int) event.getX(), (int) event.getY())) {
+            return super.onTouchEvent(event);
+        }
         Node node = mNodes.get(index);
         if (node.isComponent() && mListener != null) {
             mListener.onNodeClick(node);

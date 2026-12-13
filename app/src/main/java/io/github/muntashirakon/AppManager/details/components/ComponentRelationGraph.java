@@ -77,6 +77,8 @@ public final class ComponentRelationGraph {
         @NonNull final Set<String> categories;
         @NonNull final Set<String> hosts;
         @Nullable final String process;
+        final boolean exported;
+        @Nullable final String permission;
 
         Candidate(@NonNull AppDetailsComponentItem item, @AppDetailsFragment.Property int property,
                   @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details) {
@@ -88,6 +90,8 @@ public final class ComponentRelationGraph {
             categories = intentDetails == null ? Collections.emptySet() : intentDetails.categories;
             hosts = intentDetails == null ? Collections.emptySet() : intentDetails.hosts;
             process = item.item.processName;
+            exported = item.item.exported;
+            permission = item.item.permission;
         }
 
         @NonNull String authorities() {
@@ -116,7 +120,7 @@ public final class ComponentRelationGraph {
                                    @NonNull String processLabel, @NonNull String actionLabel,
                                    @NonNull String categoryLabel, @NonNull String authorityLabel,
                                    @NonNull String componentsLabel, @NonNull String blockedLabel,
-                                   @NonNull String rootLabel) {
+                                   @NonNull String rootLabel, @NonNull String exportedLabel) {
         List<Node> nodes = new ArrayList<>();
         Candidate rootCandidate = new Candidate(root, rootProperty, details);
         nodes.add(new Node(simpleName(root.name), rootKindLabel(rootCandidate, kindLabels, rootLabel), 0, -1,
@@ -149,10 +153,22 @@ public final class ComponentRelationGraph {
             }
         }
 
-        addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel, blockedLabel);
-        addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel, blockedLabel);
-        addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel, blockedLabel);
-        addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel);
+        // A component can be linked for several reasons at once; count them so a leaf can show how many
+        // groups it appears in instead of looking like unrelated duplicates.
+        Map<String, Integer> linkCounts = new LinkedHashMap<>();
+        countLinks(linkCounts, byProcess);
+        countLinks(linkCounts, byAction);
+        countLinks(linkCounts, byCategory);
+        countLinks(linkCounts, byAuthority);
+
+        addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel, blockedLabel, exportedLabel,
+                linkCounts);
+        addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel, blockedLabel, exportedLabel,
+                linkCounts);
+        addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel, blockedLabel, exportedLabel,
+                linkCounts);
+        addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel, exportedLabel,
+                linkCounts);
         return nodes;
     }
 
@@ -176,25 +192,54 @@ public final class ComponentRelationGraph {
         list.add(candidate);
     }
 
+    private static void countLinks(@NonNull Map<String, Integer> counts,
+                                   @NonNull Map<String, List<Candidate>> group) {
+        for (List<Candidate> candidates : group.values()) {
+            for (Candidate candidate : candidates) {
+                Integer count = counts.get(candidate.item.name);
+                counts.put(candidate.item.name, count == null ? 1 : count + 1);
+            }
+        }
+    }
+
     private static void addGroup(@NonNull List<Node> nodes, @NonNull String label,
                                  @NonNull Map<String, List<Candidate>> group, @NonNull String[] kindLabels,
-                                 @NonNull String componentsLabel, @NonNull String blockedLabel) {
+                                 @NonNull String componentsLabel, @NonNull String blockedLabel,
+                                 @NonNull String exportedLabel,
+                                 @NonNull Map<String, Integer> linkCounts) {
         if (group.isEmpty()) return;
         for (Map.Entry<String, List<Candidate>> entry : group.entrySet()) {
-            if (nodes.size() >= MAX_LEAVES) return;
             List<Candidate> candidates = entry.getValue();
+            // Reserve one slot for the group header; never emit a header with no leaves under it.
+            int room = MAX_LEAVES - nodes.size() - 1;
+            if (room <= 0) return;
+            int shown = Math.min(candidates.size(), Math.min(MAX_PER_GROUP, room));
+            int hidden = candidates.size() - shown;
             int parent = nodes.size();
+            String subtitle = candidates.size() + " " + componentsLabel
+                    + (hidden > 0 ? " · +" + hidden : "");
             nodes.add(new Node(label + ": " + entry.getKey(),
-                    componentsLabel,
+                    subtitle,
                     1, 0, KIND_GROUP, AppDetailsFragment.ACTIVITIES, false, null));
-            int shown = 0;
-            for (Candidate candidate : candidates) {
-                if (shown++ >= MAX_PER_GROUP || nodes.size() >= MAX_LEAVES) break;
-                nodes.add(new Node(simpleName(candidate.item.name),
-                        kindLabels[candidate.kind - KIND_ACTIVITY] + " · " + entry.getKey()
-                                + (candidate.item.isBlocked() ? " · " + blockedLabel : ""),
+            for (int i = 0; i < shown; i++) {
+                Candidate candidate = candidates.get(i);
+                StringBuilder leafSubtitle = new StringBuilder(kindLabels[candidate.kind - KIND_ACTIVITY])
+                        .append(" · ").append(entry.getKey());
+                if (candidate.exported) leafSubtitle.append(" · ").append(exportedLabel);
+                if (candidate.permission != null && !candidate.permission.isEmpty()) {
+                    leafSubtitle.append(" · ").append(candidate.permission);
+                }
+                if (candidate.item.isBlocked()) leafSubtitle.append(" · ").append(blockedLabel);
+                Integer links = linkCounts.get(candidate.item.name);
+                if (links != null && links > 1) leafSubtitle.append(" · ×").append(links);
+                nodes.add(new Node(simpleName(candidate.item.name), leafSubtitle.toString(),
                         2, parent, candidate.kind, candidate.property,
                         candidate.item.isBlocked(), candidate.item));
+            }
+            // Make truncation visible instead of silently dropping the rest of a large group.
+            if (hidden > 0 && nodes.size() < MAX_LEAVES) {
+                nodes.add(new Node("+" + hidden, componentsLabel,
+                        2, parent, KIND_GROUP, AppDetailsFragment.ACTIVITIES, false, null));
             }
         }
     }
@@ -212,16 +257,28 @@ public final class ComponentRelationGraph {
     @NonNull
     private static Set<String> authorities(@NonNull Candidate root, @NonNull Candidate candidate) {
         Set<String> result = new LinkedHashSet<>();
-        String rootAuthority = root.authorities();
-        String candidateAuthority = candidate.authorities();
+        // ProviderInfo.authority may hold several ';'-separated authorities; compare them one by one.
+        Set<String> rootAuthorities = splitAuthorities(root.authorities());
+        Set<String> candidateAuthorities = splitAuthorities(candidate.authorities());
         for (String host : candidate.hosts) {
-            if (!host.isEmpty() && (host.equals(rootAuthority) || root.hosts.contains(host))) {
+            if (!host.isEmpty() && (rootAuthorities.contains(host) || root.hosts.contains(host))) {
                 result.add(host);
             }
         }
-        if (!candidateAuthority.isEmpty() && (candidateAuthority.equals(rootAuthority)
-                || root.hosts.contains(candidateAuthority))) {
-            result.add(candidateAuthority);
+        for (String authority : candidateAuthorities) {
+            if (rootAuthorities.contains(authority) || root.hosts.contains(authority)) {
+                result.add(authority);
+            }
+        }
+        return result;
+    }
+
+    @NonNull
+    private static Set<String> splitAuthorities(@NonNull String authorities) {
+        Set<String> result = new LinkedHashSet<>();
+        for (String authority : authorities.split(";")) {
+            String trimmed = authority.trim();
+            if (!trimmed.isEmpty()) result.add(trimmed);
         }
         return result;
     }
