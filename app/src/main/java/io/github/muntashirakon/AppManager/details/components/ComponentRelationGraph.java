@@ -298,6 +298,12 @@ public final class ComponentRelationGraph {
             if (room <= 0) return;
             int shown = Math.min(candidates.size(), Math.min(MAX_PER_GROUP, room));
             int hidden = candidates.size() - shown;
+            // Reserve one slot for the "+N" truncation node below: without it, a group that exactly
+            // fills the leaf budget would drop the excess with no visible marker at all.
+            if (hidden > 0 && shown == room && shown > 1) {
+                shown--;
+                hidden++;
+            }
             int parent = nodes.size();
             String subtitle = candidates.size() + " " + componentsLabel
                     + (hidden > 0 ? " · +" + hidden : "");

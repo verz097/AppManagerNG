@@ -30,6 +30,14 @@ jobs:
       - name: Set up Gradle (with dependency cache)
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Cache Robolectric Maven artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: robolectric-maven-${{ hashFiles('versions.gradle', 'app/build.gradle', '**/*.gradle') }}
+          restore-keys: |
+            robolectric-maven-
+
       - name: Install Android SDK components
         shell: bash
         run: |
