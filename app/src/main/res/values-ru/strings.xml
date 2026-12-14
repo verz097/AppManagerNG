@@ -5947,7 +5947,7 @@
     <string name="toast_history_test_burst_item">%1$s (%2$d из %3$d)</string>
     <string name="toast_history_test_long">Длинный тост</string>
     <string name="toast_history_test_note">Показывает тост от AppManagerNG. Собственные тосты этого приложения также записываются, так что он должен появиться в списке.</string>
-    <string name="toast_history_test_sample" translatable="false">Тест: &lt;b&gt; &amp; "кавычки" 'одинарные' #@*~ ✓ 🎉 مرحبا بالعالم שלום עולם. Эта строка намеренно длинная, чтобы посмотреть, сохранит ли история всё после того, как тост на экране обрежет её.</string>
+    <string name="toast_history_test_sample" translatable="false">Тест: &lt;b&gt; &amp; "кавычки" \'одинарные\' #@*~ ✓ 🎉 مرحبا بالعالم שלום עולם. Эта строка намеренно длинная, чтобы посмотреть, сохранит ли история всё после того, как тост на экране обрежет её.</string>
     <string name="toast_history_test_show">Показать тост</string>
     <string name="toast_history_test_text_hint">Текст тоста</string>
     <string name="top_app_overlay_recent_row">%1$s (%2$s)</string>
