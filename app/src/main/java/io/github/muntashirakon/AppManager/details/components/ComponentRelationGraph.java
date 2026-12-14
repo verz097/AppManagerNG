@@ -81,6 +81,9 @@ public final class ComponentRelationGraph {
         @Nullable final String process;
         final boolean exported;
         @Nullable final String permission;
+        // Split once at construction: authorities() used to re-split (regex) the root's and every
+        // candidate's authority string for every comparison when building the graph.
+        @NonNull final Set<String> authoritySet;
 
         Candidate(@NonNull AppDetailsComponentItem item, @AppDetailsFragment.Property int property,
                   @NonNull Map<String, AppDetailsViewModel.ComponentIntentDetails> details) {
@@ -94,6 +97,7 @@ public final class ComponentRelationGraph {
             process = item.item.processName;
             exported = item.item.exported;
             permission = permissionOf(item.item);
+            authoritySet = splitAuthorities(authorities());
         }
 
         // ComponentInfo itself carries no permission; services name a required permission and
@@ -162,7 +166,7 @@ public final class ComponentRelationGraph {
             for (String category : intersection(rootCandidate.categories, candidate.categories)) {
                 add(byCategory, category, candidate);
             }
-            for (String authority : authorities(rootCandidate, candidate)) {
+            for (String authority : sharedAuthorities(rootCandidate, candidate)) {
                 add(byAuthority, authority, candidate);
             }
         }
@@ -333,18 +337,17 @@ public final class ComponentRelationGraph {
     }
 
     @NonNull
-    private static Set<String> authorities(@NonNull Candidate root, @NonNull Candidate candidate) {
+    private static Set<String> sharedAuthorities(@NonNull Candidate root, @NonNull Candidate candidate) {
         Set<String> result = new LinkedHashSet<>();
-        // ProviderInfo.authority may hold several ';'-separated authorities; compare them one by one.
-        Set<String> rootAuthorities = splitAuthorities(root.authorities());
-        Set<String> candidateAuthorities = splitAuthorities(candidate.authorities());
+        // ProviderInfo.authority may hold several ';'-separated authorities; both sides are pre-split
+        // into sets at construction, so this is a plain set intersection over hosts/authorities.
         for (String host : candidate.hosts) {
-            if (!host.isEmpty() && (rootAuthorities.contains(host) || root.hosts.contains(host))) {
+            if (!host.isEmpty() && (root.authoritySet.contains(host) || root.hosts.contains(host))) {
                 result.add(host);
             }
         }
-        for (String authority : candidateAuthorities) {
-            if (rootAuthorities.contains(authority) || root.hosts.contains(authority)) {
+        for (String authority : candidate.authoritySet) {
+            if (root.authoritySet.contains(authority) || root.hosts.contains(authority)) {
                 result.add(authority);
             }
         }

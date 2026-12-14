@@ -159,7 +159,7 @@ public class ComponentRelationDialogFragment extends DialogFragment {
         });
 
         mTreeView.setOnNodeLongClickListener(node -> {
-            if (viewModel.isExternalApk()) return false;
+            if (!isAdded() || viewModel.isExternalApk()) return false;
             if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
                 onGroupClick(context, viewModel, node);
                 return true;
@@ -307,6 +307,18 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
             return unavailable;
         }
         if (infos == null || infos.isEmpty()) return unavailable;
+        try {
+            return scanStartReasons(context, processName, packageName, unavailable, infos);
+        } catch (RuntimeException e) {
+            return unavailable;
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @NonNull
+    private String scanStartReasons(@NonNull Context context, @Nullable String processName,
+                                    @Nullable String packageName, @NonNull String unavailable,
+                                    @NonNull List<ApplicationStartInfo> infos) {
         DateFormat format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
         long nowWall = System.currentTimeMillis();
         long nowMono = SystemClock.elapsedRealtimeNanos();
@@ -398,8 +410,16 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         List<AppDetailsItem<?>> services = snapshot(viewModel, AppDetailsFragment.SERVICES);
         List<AppDetailsItem<?>> receivers = snapshot(viewModel, AppDetailsFragment.RECEIVERS);
         List<AppDetailsItem<?>> providers = snapshot(viewModel, AppDetailsFragment.PROVIDERS);
+        List<AppDetailsItem<?>> rootPropertyItems;
+        switch (mProperty) {
+            case AppDetailsFragment.SERVICES: rootPropertyItems = services; break;
+            case AppDetailsFragment.RECEIVERS: rootPropertyItems = receivers; break;
+            case AppDetailsFragment.PROVIDERS: rootPropertyItems = providers; break;
+            case AppDetailsFragment.ACTIVITIES:
+            default: rootPropertyItems = activities; break;
+        }
         AppDetailsComponentItem root = null;
-        for (AppDetailsItem<?> item : snapshot(viewModel, mProperty)) {
+        for (AppDetailsItem<?> item : rootPropertyItems) {
             if (item instanceof AppDetailsComponentItem && mComponentName.equals(item.name)) {
                 root = (AppDetailsComponentItem) item;
                 break;

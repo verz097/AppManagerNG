@@ -61,6 +61,12 @@ public class ComponentRelationTreeView extends View {
 
     @NonNull private List<Node> mNodes = Collections.emptyList();
     @NonNull private Set<String> mCollapsedGroups = Collections.emptySet();
+    // Ellipsized row labels, rebuilt only when the width or the node list changes: onDraw runs on
+    // every scroll frame, and TextUtils.ellipsize per row per frame was the tree's main draw cost.
+    @Nullable private String[] mTitleCache;
+    @Nullable private String[] mSubtitleCache;
+    private int mCacheWidth = -1;
+    private boolean mCacheDirty = true;
     @Nullable private OnNodeClickListener mListener;
     @Nullable private OnNodeLongClickListener mLongClickListener;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -188,11 +194,13 @@ public class ComponentRelationTreeView extends View {
     /** Depth-1 group titles currently collapsed in the dialog; drawn as a ▸/▾ suffix on their headers. */
     public void setCollapsedGroups(@NonNull Set<String> collapsedGroups) {
         mCollapsedGroups = collapsedGroups;
+        mCacheDirty = true;
         invalidate();
     }
 
     public void setNodes(@NonNull List<Node> nodes) {
         mNodes = nodes;
+        mCacheDirty = true;
         mAccessibilityFocusedIndex = ExploreByTouchHelper.INVALID_ID;
         mAccessibilityHelper.invalidateRoot();
         requestLayout();
@@ -235,10 +243,57 @@ public class ComponentRelationTreeView extends View {
         setMeasuredDimension(resolveSize(width, widthMeasureSpec), height);
     }
 
+    private void rebuildTextCache(int viewWidth) {
+        mTitleCache = new String[mNodes.size()];
+        mSubtitleCache = new String[mNodes.size()];
+        for (int i = 0; i < mNodes.size(); i++) {
+            Node node = mNodes.get(i);
+            float left = getPaddingLeft() + node.depth * mIndent;
+            float right = Math.max(left + mIndent, viewWidth);
+            float textLeft = left + (node.depth > 0 ? mIndent : 10 * mDensity);
+            float textWidth = right - textLeft - 10 * mDensity;
+            mTitleCache[i] = ellipsizedTitle(node, textWidth);
+            mSubtitleCache[i] = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, textWidth,
+                    TextUtils.TruncateAt.MIDDLE).toString();
+        }
+        mCacheWidth = viewWidth;
+        mCacheDirty = false;
+    }
+
+    @NonNull
+    private String ellipsizedTitle(@NonNull Node node, float textWidth) {
+        // Collapsible group headers carry a \u25b8 (collapsed) / \u25be (expanded) suffix.
+        String suffix = "";
+        if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
+            suffix = mCollapsedGroups.contains(node.title) ? " \u25b8" : " \u25be";
+        }
+        float avail = Math.max(0, textWidth - mTitlePaint.measureText(suffix));
+        String drawnTitle;
+        int colon = node.title.indexOf(": ");
+        if (colon > 0) {
+            // Keep the "Label: " prefix intact and ellipsize only the key after it, so a long
+            // dotted process/package name keeps its readable head instead of collapsing to "i...".
+            String prefix = node.title.substring(0, colon + 2);
+            String key = node.title.substring(colon + 2);
+            String shrunkKey = TextUtils.ellipsize(key, mTitlePaint,
+                    Math.max(0, avail - mTitlePaint.measureText(prefix)),
+                    TextUtils.TruncateAt.END).toString();
+            drawnTitle = prefix + shrunkKey;
+        } else {
+            drawnTitle = TextUtils.ellipsize(node.title, mTitlePaint, avail,
+                    TextUtils.TruncateAt.MIDDLE).toString();
+        }
+        return drawnTitle + suffix;
+    }
+
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         int viewWidth = getWidth() - getPaddingRight();
+        if (mCacheDirty || mCacheWidth != viewWidth
+                || mTitleCache == null || mTitleCache.length != mNodes.size()) {
+            rebuildTextCache(viewWidth);
+        }
         for (int i = 0; i < mNodes.size(); i++) {
             Node node = mNodes.get(i);
             float left = getPaddingLeft() + node.depth * mIndent;
@@ -269,30 +324,8 @@ public class ComponentRelationTreeView extends View {
             // children does not strike through the first characters of a group header's text.
             float textLeft = left + (node.depth > 0 ? mIndent : 10 * mDensity);
             float textWidth = right - textLeft - 10 * mDensity;
-            // Collapsible group headers carry a ▸ (collapsed) / ▾ (expanded) suffix.
-            String suffix = "";
-            if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
-                suffix = mCollapsedGroups.contains(node.title) ? " \u25b8" : " \u25be";
-            }
-            float avail = Math.max(0, textWidth - mTitlePaint.measureText(suffix));
-            String drawnTitle;
-            int colon = node.title.indexOf(": ");
-            if (colon > 0) {
-                // Keep the "Label: " prefix intact and ellipsize only the key after it, so a long
-                // dotted process/package name keeps its readable head instead of collapsing to "i...".
-                String prefix = node.title.substring(0, colon + 2);
-                String key = node.title.substring(colon + 2);
-                String shrunkKey = TextUtils.ellipsize(key, mTitlePaint,
-                        Math.max(0, avail - mTitlePaint.measureText(prefix)),
-                        TextUtils.TruncateAt.END).toString();
-                drawnTitle = prefix + shrunkKey;
-            } else {
-                drawnTitle = TextUtils.ellipsize(node.title, mTitlePaint, avail,
-                        TextUtils.TruncateAt.MIDDLE).toString();
-            }
-            String title = drawnTitle + suffix;
-            String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, textWidth,
-                    TextUtils.TruncateAt.MIDDLE).toString();
+            String title = mTitleCache != null ? mTitleCache[i] : node.title;
+            String subtitle = mSubtitleCache != null ? mSubtitleCache[i] : node.subtitle;
             canvas.drawText(title, textLeft, top + 25 * mDensity, mTitlePaint);
             // Blocked state is carried by the red border plus the "blocked" word in the subtitle;
             // red subtitle text on a dark fill was hard to read, so keep the theme text colour.
