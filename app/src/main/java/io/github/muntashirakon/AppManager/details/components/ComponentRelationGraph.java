@@ -38,8 +38,12 @@ public final class ComponentRelationGraph {
     public static final int KIND_RECEIVER = 3;
     public static final int KIND_PROVIDER = 4;
 
-    /** How many components one branch may show, and how many leaves the whole tree may contain. */
-    private static final int MAX_PER_GROUP = 40;
+    /** How many components one branch may show, and how many leaves the whole tree may contain.
+     *  The per-group cap matches the total cap: a branch is only ever cut by the total budget, so
+     *  batch freeze/unfreeze of a group always covers every member the header announces
+     *  (previously capped at 40 displayed leaves, silently freezing 40 of 68). Collapsing groups
+     *  and the text filter keep long trees scrollable. */
+    private static final int MAX_PER_GROUP = 120;
     private static final int MAX_LEAVES = 120;
 
     public static final class Node {

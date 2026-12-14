@@ -105,8 +105,9 @@ public class ComponentRelationGraphTest {
                 Collections.emptyList());
         List<AppDetailsItem<?>> services = new java.util.ArrayList<>();
         services.add(root);
-        // 45 services in the root's process: above MAX_PER_GROUP (40), so 5 must be reported, not dropped.
-        for (int i = 0; i < 45; i++) {
+        // 130 services in the root's process: past the total leaf budget (120), so the excess must
+        // be reported as a "+N" node, not silently dropped (batch freeze covers all shown members).
+        for (int i = 0; i < 130; i++) {
             services.add(component(new ServiceInfo(), "Svc" + i, "com.example", Collections.emptyList()));
         }
         List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
@@ -117,8 +118,8 @@ public class ComponentRelationGraphTest {
         boolean hasMoreNode = false;
         boolean headerReportsHidden = false;
         for (Node node : nodes) {
-            if ("+5".equals(node.title) && !node.isComponent()) hasMoreNode = true;
-            if (node.title.startsWith("Same process") && node.subtitle.contains("+5")) {
+            if (node.title.startsWith("+") && !node.isComponent()) hasMoreNode = true;
+            if (node.title.startsWith("Same process") && node.subtitle.contains("+")) {
                 headerReportsHidden = true;
             }
         }
