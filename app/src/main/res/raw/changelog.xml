@@ -8,6 +8,15 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.9"
+        code="43"
+        date="15 December 2026">
+        <fix title="Usage summary">Opening an app's usage summary no longer spins forever: the delayed finish was posted on a view that only attaches when loading finishes.</fix>
+        <fix title="Running Apps menu">The three-dot menu on a process now opens in no-root mode too (View logs and App info are always offered), and rows show PPID and the SELinux context again.</fix>
+        <improve title="Component tree">Groups also link components sharing a data scheme, and the tree rebuilds when a component tab finishes loading so group counts are stable on first open.</improve>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.8"
         code="42"
         date="14 December 2026">
