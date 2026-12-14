@@ -620,7 +620,8 @@ public interface IActivityManager extends IInterface {
      * uses. Signature must match AOSP IActivityManager or the runtime proxy will not dispatch;
      * callers fall back to the public API on any linkage failure.
      */
-    ParceledListSlice<ApplicationStartInfo> getHistoricalProcessStartReasons(int maxNum) throws RemoteException;
+    ParceledListSlice<ApplicationStartInfo> getHistoricalProcessStartReasons(String packageName,
+                                                                           int maxNum, int userId) throws RemoteException;
 
     /*
      * Kill the given PIDs, but the killing will be delayed until the device is idle

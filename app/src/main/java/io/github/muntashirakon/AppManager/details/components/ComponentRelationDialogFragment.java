@@ -178,6 +178,13 @@ public class ComponentRelationDialogFragment extends DialogFragment {
             return false;
         });
 
+        // Group membership is counted from the already-loaded tab lists, and tabs load lazily:
+        // without this the same group reads one number on first open and another after the user
+        // visited the other tabs. Kick every tab load now; the size-change observer above rebuilds
+        // the tree as each one lands.
+        for (int property : allProperties) {
+            viewModel.load(property);
+        }
         reload(viewModel);
         return new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.component_relations)
@@ -313,8 +320,10 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         // other packages' starts too (same path as historical exit reasons). In no-root mode the
         // proxy falls back to a direct call and the list comes back empty or own-UID only.
         try {
-            List<ApplicationStartInfo> privileged = ActivityManagerCompat
-                    .getHistoricalProcessStartReasons(200);
+            String pkg = packageName == null ? processName : packageName;
+            int userId = mViewModel == null ? 0 : mViewModel.getUserId();
+            List<ApplicationStartInfo> privileged = pkg == null ? Collections.emptyList()
+                    : ActivityManagerCompat.getHistoricalProcessStartReasons(pkg, 200, userId);
             if (!privileged.isEmpty()) {
                 String scanned = scanStartReasons(context, processName, packageName, privileged);
                 if (!scanned.isEmpty()) return scanned;

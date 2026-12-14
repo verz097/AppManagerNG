@@ -287,10 +287,11 @@ public final class ActivityManagerCompat {
 
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     @NonNull
-    public static List<ApplicationStartInfo> getHistoricalProcessStartReasons(int maxNum) {
+    public static List<ApplicationStartInfo> getHistoricalProcessStartReasons(
+            @NonNull String packageName, int maxNum, @UserIdInt int userId) {
         try {
             ParceledListSlice<ApplicationStartInfo> result = getActivityManager()
-                    .getHistoricalProcessStartReasons(maxNum);
+                    .getHistoricalProcessStartReasons(packageName, maxNum, userId);
             return result != null ? result.getList() : Collections.emptyList();
         } catch (Throwable th) {
             if (th instanceof LinkageError) {
