@@ -226,6 +226,24 @@ public class ComponentRelationGraphTest {
         return list;
     }
 
+    @Test
+    public void process_group_leaf_subtitle_omits_repeated_process_name() {
+        AppDetailsComponentItem root = component(new ActivityInfo(), "Main", "com.example:remote",
+                Collections.emptyList());
+        AppDetailsComponentItem service = component(new ServiceInfo(), "SyncService", "com.example:remote",
+                Collections.emptyList());
+        List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
+                Collections.singletonList(root), Collections.singletonList(service),
+                Collections.emptyList(), Collections.emptyList(), detailsOf(root, service), KIND_LABELS,
+                "Same process", "Shared action", "Shared category", "Shared authority",
+                "components", "blocked", "root", "exported");
+        Node leaf = findLeaf(nodes, "SyncService");
+        // The process name is already the group header; repeating it on every leaf only drowns the
+        // state words (exported/blocked) and gets ellipsized into noise.
+        assertFalse(leaf.subtitle.contains("com.example:remote"));
+        assertTrue(leaf.subtitle.startsWith("Service"));
+    }
+
     private static void assertHasLeaf(List<Node> nodes, String title, int depth, int kind, int property) {
         Node leaf = findLeaf(nodes, title);
         assertEquals(title, leaf.title);

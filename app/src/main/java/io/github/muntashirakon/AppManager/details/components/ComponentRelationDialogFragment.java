@@ -122,7 +122,9 @@ public class ComponentRelationDialogFragment extends DialogFragment {
         mTreeView.setOnNodeClickListener(node -> {
             if (viewModel.isExternalApk()) return;
             if (node.kind == ComponentRelationGraph.KIND_GROUP) {
-                onGroupClick(context, viewModel, node);
+                // A plain tap on a group header just collapses/expands it; the batch freeze/unfreeze
+                // menu lives on long-press (see setOnNodeLongClickListener below).
+                if (node.depth == 1) toggleCollapsed(node.title);
                 return;
             }
             if (node.item == null) return;
@@ -154,6 +156,15 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                     })
                     .setNegativeButton(R.string.close, null)
                     .show();
+        });
+
+        mTreeView.setOnNodeLongClickListener(node -> {
+            if (viewModel.isExternalApk()) return false;
+            if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
+                onGroupClick(context, viewModel, node);
+                return true;
+            }
+            return false;
         });
 
         reload(viewModel);
@@ -188,6 +199,11 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                 .show();
     }
 
+    private void toggleCollapsed(@NonNull String groupTitle) {
+        if (!mCollapsedGroups.remove(groupTitle)) mCollapsedGroups.add(groupTitle);
+        applyView();
+    }
+
 private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel viewModel,
                               @NonNull ComponentRelationGraph.Node group) {
         int groupIndex = -1;
@@ -211,10 +227,6 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         }
         List<String> actions = new ArrayList<>();
         List<Integer> codes = new ArrayList<>();
-        actions.add(context.getString(mCollapsedGroups.contains(group.title)
-                ? R.string.component_relations_expand_group
-                : R.string.component_relations_collapse_group));
-        codes.add(0);
         if (blockedCount < members.size()) {
             actions.add(context.getString(R.string.component_relations_freeze_all,
                     members.size() - blockedCount));
@@ -226,15 +238,8 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         }
         new MaterialAlertDialogBuilder(context)
                 .setTitle(group.title)
-                .setItems(actions.toArray(new String[0]), (dialog, which) -> {
-                    int code = codes.get(which);
-                    if (code == 0) {
-                        if (!mCollapsedGroups.remove(group.title)) mCollapsedGroups.add(group.title);
-                        applyView();
-                    } else {
-                        confirmToggleAll(context, viewModel, members, code == 1);
-                    }
-                })
+                .setItems(actions.toArray(new String[0]), (dialog, which) ->
+                        confirmToggleAll(context, viewModel, members, codes.get(which) == 1))
                 .setNegativeButton(R.string.close, null)
                 .show();
     }

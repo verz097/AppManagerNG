@@ -9,12 +9,15 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityEvent;
 
 import androidx.annotation.NonNull;
@@ -43,6 +46,11 @@ public class ComponentRelationTreeView extends View {
         void onNodeClick(@NonNull Node node);
     }
 
+    public interface OnNodeLongClickListener {
+        /** @return true when the long-press was handled (the following tap-up is swallowed). */
+        boolean onNodeLongClick(@NonNull Node node);
+    }
+
     private static final int[] KIND_COLORS = {
             Color.parseColor("#607D8B"), // group
             Color.parseColor("#3F51B5"), // activity
@@ -54,6 +62,15 @@ public class ComponentRelationTreeView extends View {
     @NonNull private List<Node> mNodes = Collections.emptyList();
     @NonNull private Set<String> mCollapsedGroups = Collections.emptySet();
     @Nullable private OnNodeClickListener mListener;
+    @Nullable private OnNodeLongClickListener mLongClickListener;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private int mDownIndex = -1;
+    private boolean mLongPressed;
+    private final Runnable mLongPressRunnable = () -> {
+        if (mDownIndex >= 0 && mDownIndex < mNodes.size() && mLongClickListener != null) {
+            mLongPressed = mLongClickListener.onNodeLongClick(mNodes.get(mDownIndex));
+        }
+    };
 
     private final Paint mLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -100,6 +117,9 @@ public class ComponentRelationTreeView extends View {
                     || (treeNode.kind == ComponentRelationGraph.KIND_GROUP && treeNode.depth == 1)) {
                 node.setClickable(true);
                 node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
+                if (treeNode.kind == ComponentRelationGraph.KIND_GROUP && mLongClickListener != null) {
+                    node.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK);
+                }
             }
             if (virtualViewId == mAccessibilityFocusedIndex) node.setSelected(true);
         }
@@ -108,9 +128,12 @@ public class ComponentRelationTreeView extends View {
         protected boolean onPerformActionForVirtualView(int virtualViewId, int action,
                                                         @Nullable Bundle arguments) {
             if (virtualViewId < 0 || virtualViewId >= mNodes.size()) return false;
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false;
             ComponentRelationGraph.Node treeNode = mNodes.get(virtualViewId);
-            if (mListener == null) return false;
+            if (action == AccessibilityNodeInfoCompat.ACTION_LONG_CLICK
+                    && mLongClickListener != null) {
+                return mLongClickListener.onNodeLongClick(treeNode);
+            }
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || mListener == null) return false;
             mListener.onNodeClick(treeNode);
             return true;
         }
@@ -201,6 +224,10 @@ public class ComponentRelationTreeView extends View {
         mListener = listener;
     }
 
+    public void setOnNodeLongClickListener(@Nullable OnNodeLongClickListener listener) {
+        mLongClickListener = listener;
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = Math.max(getSuggestedMinimumWidth(), MeasureSpec.getSize(widthMeasureSpec));
@@ -247,9 +274,23 @@ public class ComponentRelationTreeView extends View {
             if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
                 suffix = mCollapsedGroups.contains(node.title) ? " \u25b8" : " \u25be";
             }
-            String title = TextUtils.ellipsize(node.title, mTitlePaint,
-                    Math.max(0, textWidth - mTitlePaint.measureText(suffix)),
-                    TextUtils.TruncateAt.MIDDLE).toString() + suffix;
+            float avail = Math.max(0, textWidth - mTitlePaint.measureText(suffix));
+            String drawnTitle;
+            int colon = node.title.indexOf(": ");
+            if (colon > 0) {
+                // Keep the "Label: " prefix intact and ellipsize only the key after it, so a long
+                // dotted process/package name keeps its readable head instead of collapsing to "i...".
+                String prefix = node.title.substring(0, colon + 2);
+                String key = node.title.substring(colon + 2);
+                String shrunkKey = TextUtils.ellipsize(key, mTitlePaint,
+                        Math.max(0, avail - mTitlePaint.measureText(prefix)),
+                        TextUtils.TruncateAt.END).toString();
+                drawnTitle = prefix + shrunkKey;
+            } else {
+                drawnTitle = TextUtils.ellipsize(node.title, mTitlePaint, avail,
+                        TextUtils.TruncateAt.MIDDLE).toString();
+            }
+            String title = drawnTitle + suffix;
             String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, textWidth,
                     TextUtils.TruncateAt.MIDDLE).toString();
             canvas.drawText(title, textLeft, top + 25 * mDensity, mTitlePaint);
@@ -262,18 +303,64 @@ public class ComponentRelationTreeView extends View {
 
     @Override
     public boolean onTouchEvent(@NonNull MotionEvent event) {
-        if (event.getActionMasked() != MotionEvent.ACTION_UP) return super.onTouchEvent(event);
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: {
+                int index = indexAt(event);
+                mDownIndex = index >= 0 && nodeBounds(index).contains(
+                        (int) event.getX(), (int) event.getY()) ? index : -1;
+                mLongPressed = false;
+                if (mDownIndex >= 0 && mLongClickListener != null) {
+                    mHandler.removeCallbacks(mLongPressRunnable);
+                    mHandler.postDelayed(mLongPressRunnable, 450);
+                }
+                return super.onTouchEvent(event);
+            }
+            case MotionEvent.ACTION_MOVE: {
+                if (mDownIndex >= 0) {
+                    Rect bounds = nodeBounds(mDownIndex);
+                    int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+                    if (event.getX() < bounds.left - slop || event.getX() > bounds.right + slop
+                            || event.getY() < bounds.top - slop || event.getY() > bounds.bottom + slop) {
+                        mHandler.removeCallbacks(mLongPressRunnable);
+                        mDownIndex = -1;
+                    }
+                }
+                return super.onTouchEvent(event);
+            }
+            case MotionEvent.ACTION_CANCEL: {
+                mHandler.removeCallbacks(mLongPressRunnable);
+                mDownIndex = -1;
+                mLongPressed = false;
+                return super.onTouchEvent(event);
+            }
+            case MotionEvent.ACTION_UP: {
+                mHandler.removeCallbacks(mLongPressRunnable);
+                if (mLongPressed) {
+                    mLongPressed = false;
+                    mDownIndex = -1;
+                    return true;
+                }
+                int index = indexAt(event);
+                mDownIndex = -1;
+                if (index < 0) return super.onTouchEvent(event);
+                if (!nodeBounds(index).contains((int) event.getX(), (int) event.getY())) {
+                    return super.onTouchEvent(event);
+                }
+                Node node = mNodes.get(index);
+                if (mListener != null) {
+                    mListener.onNodeClick(node);
+                    return true;
+                }
+                return super.onTouchEvent(event);
+            }
+            default:
+                return super.onTouchEvent(event);
+        }
+    }
+
+    private int indexAt(@NonNull MotionEvent event) {
         int index = (int) ((event.getY() - getPaddingTop()) / mRowHeight);
-        if (index < 0 || index >= mNodes.size()) return super.onTouchEvent(event);
-        if (!nodeBounds(index).contains((int) event.getX(), (int) event.getY())) {
-            return super.onTouchEvent(event);
-        }
-        Node node = mNodes.get(index);
-        if (mListener != null) {
-            mListener.onNodeClick(node);
-            return true;
-        }
-        return super.onTouchEvent(event);
+        return index >= 0 && index < mNodes.size() ? index : -1;
     }
 
     private static int withAlpha(int color, int alpha) {

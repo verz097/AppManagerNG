@@ -176,13 +176,13 @@ public final class ComponentRelationGraph {
         countLinks(linkCounts, byAuthority);
 
         addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel, blockedLabel, exportedLabel,
-                linkCounts);
+                linkCounts, true);
         addGroup(nodes, actionLabel, byAction, kindLabels, componentsLabel, blockedLabel, exportedLabel,
-                linkCounts);
+                linkCounts, false);
         addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel, blockedLabel, exportedLabel,
-                linkCounts);
+                linkCounts, false);
         addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel, exportedLabel,
-                linkCounts);
+                linkCounts, false);
         return nodes;
     }
 
@@ -281,7 +281,7 @@ public final class ComponentRelationGraph {
                                  @NonNull Map<String, List<Candidate>> group, @NonNull String[] kindLabels,
                                  @NonNull String componentsLabel, @NonNull String blockedLabel,
                                  @NonNull String exportedLabel,
-                                 @NonNull Map<String, Integer> linkCounts) {
+                                 @NonNull Map<String, Integer> linkCounts, boolean isProcessGroup) {
         if (group.isEmpty()) return;
         for (Map.Entry<String, List<Candidate>> entry : group.entrySet()) {
             List<Candidate> candidates = entry.getValue();
@@ -298,8 +298,11 @@ public final class ComponentRelationGraph {
                     1, 0, KIND_GROUP, AppDetailsFragment.ACTIVITIES, false, null));
             for (int i = 0; i < shown; i++) {
                 Candidate candidate = candidates.get(i);
-                StringBuilder leafSubtitle = new StringBuilder(kindLabels[candidate.kind - KIND_ACTIVITY])
-                        .append(" · ").append(entry.getKey());
+                StringBuilder leafSubtitle = new StringBuilder(kindLabels[candidate.kind - KIND_ACTIVITY]);
+                // In the process group the key (the process name) is already the group header and would
+                // repeat identically on every leaf; keep it only where the key IS the relation
+                // (shared action / category / authority).
+                if (!isProcessGroup) leafSubtitle.append(" \u00b7 ").append(entry.getKey());
                 if (candidate.exported) leafSubtitle.append(" · ").append(exportedLabel);
                 if (candidate.permission != null && !candidate.permission.isEmpty()) {
                     leafSubtitle.append(" · ").append(candidate.permission);
