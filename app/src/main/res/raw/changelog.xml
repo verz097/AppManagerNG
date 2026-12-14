@@ -8,6 +8,15 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.10"
+        code="44"
+        date="15 December 2026">
+        <fix title="Debloater in Russian">The built-in Russian Debloater texts now actually load when no language pack file is installed (they were unreachable behind the pack check).</fix>
+        <fix title="Why it started (root)">Corrected the hidden start-reasons call to the real (package, maxNum, userId) signature, so root/Shizuku/ADB mode returns other apps' start records.</fix>
+        <improve title="Component tree">All component tabs load when the relations dialog opens, so group counts are complete and stable from the first open.</improve>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.9"
         code="43"
         date="15 December 2026">

@@ -954,6 +954,14 @@ public final class LanguagePackManager {
     @Nullable
     public DebloatTranslations debloatTranslations() {
         String code = inUseCode();
+        if (code == null) {
+            // No installed pack is in use (e.g. the compiled-in Russian resources): the built-in
+            // Russian Debloater asset must still load, keyed off the current app locale.
+            String language = mContext.getResources().getConfiguration().getLocales().get(0).getLanguage();
+            if (language != null && language.startsWith("ru")) {
+                code = "ru";
+            }
+        }
         return code == null ? null : debloatTranslations(code);
     }
 
