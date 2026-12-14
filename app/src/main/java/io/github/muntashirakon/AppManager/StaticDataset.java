@@ -239,6 +239,30 @@ public class StaticDataset {
         String jsonContent = getDefinitionJson(context, "suggestions.json");
         HashMap<String, List<SuggestionObject>> idSuggestionObjectsMap = new HashMap<>();
         try {
+            if (context.getResources().getConfiguration().getLocales().get(0).getLanguage().startsWith("ru")) {
+                String ruJson = FileUtils.getContentFromAssets(context, "suggestions-ru.json");
+                if (ruJson != null) {
+                    try {
+                        java.util.Map<String, String> ruReasons = gson.fromJson(ruJson,
+                                new com.google.gson.reflect.TypeToken<java.util.Map<String, String>>() { }.getType());
+                        SuggestionObject[] base = gson.fromJson(jsonContent, SuggestionObject[].class);
+                        if (base != null) {
+                            for (SuggestionObject suggestion : base) {
+                                String ruReason = ruReasons.get(suggestion.packageName);
+                                if (ruReason != null) {
+                                    java.lang.reflect.Field reasonField = SuggestionObject.class
+                                            .getDeclaredField("mReason");
+                                    reasonField.setAccessible(true);
+                                    reasonField.set(suggestion, ruReason);
+                                }
+                            }
+                            jsonContent = gson.toJson(base);
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, e);
+                    }
+                }
+            }
             SuggestionObject[] suggestionObjects = gson.fromJson(jsonContent, SuggestionObject[].class);
             if (suggestionObjects != null) {
                 for (SuggestionObject suggestionObject : suggestionObjects) {

@@ -8,6 +8,21 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.8"
+        code="42"
+        date="14 December 2026">
+        <new title="Why it started (root)">With root, Shizuku or ADB the privileged server now also reports other apps' process-start reasons — not just this app's own.</new>
+        <improve title="Russian UI">Every interface string now has a Russian translation, and the Debloater ships built-in Russian warnings and AOSP descriptions instead of English fallbacks.</improve>
+    </release>
+    <release
+        type="stable release"
+        version="v0.10.0-verz097.7"
+        code="41"
+        date="14 December 2026">
+        <new title="Russian changelog">The What's New screen now shows the full history in Russian when the app language is Russian, including these fork releases.</new>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.6"
         code="40"
         date="14 December 2026">

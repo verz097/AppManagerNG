@@ -1,0 +1,13 @@
+{
+ "com.aurora.store": "Альтернативный клиент Google Play Store с акцентом на приватность.\nhttps://aurora-oss.vercel.app/faq/#aurora-store",
+ "org.chromium.chrome": "Только GrapheneOS",
+ "itkach.aard2": "Простая, но мощная читалка словарей с поддержкой нескольких словарей и офлайн-доступом.\nФайлы SLOB https://github.com/itkach/slob/wiki/Dictionaries",
+ "net.sourceforge.opencamera": "Более продвинутое приложение камеры",
+ "com.shadow.blackhole": "Стриминг и скачивание качественных песен 320 kbps, также поддерживает офлайн локальную музыку.\nПодписка и вход в аккаунт не требуются.\n",
+ "com.streetwriters.notesnook": "Заметки с шифрованием и акцентом на приватность.\nRoadmap: https://notesnook.com/roadmap/\n",
+ "com.x8bit.bitwarden": "Регулярные аудиты безопасности https://bitwarden.com/help/is-bitwarden-audited/#third-party-security-audits.\nРекомендуется скачивать из их официального F-Droid репозитория https://mobileapp.bitwarden.com/fdroid/.",
+ "org.smc.inputmethod.indic": "Улучшенная поддержка клавиатуры для индийских языков",
+ "com.github.olga_yakovleva.rhvoice.android": "Хорошее качество голоса, но большинство голосов несвободны, так как запрещают коммерческое использование.",
+ "com.reecedunn.espeak": "Качество речи не очень хорошее, звучит более роботизированно.",
+ "org.localsend.localsend_app": "Поддерживает все основные операционные системы"
+}

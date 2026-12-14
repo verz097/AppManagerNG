@@ -1,0 +1,2499 @@
+{
+ "schema_version": 1,
+ "language_code": "ru",
+ "language_name": "Русский (встроенный Деблоатер)",
+ "translation_version": 1,
+ "translators": [
+  "AppManagerNG Fork (built-in)"
+ ],
+ "instructions": "Built-in Russian Debloater descriptions shipped with the fork. Edit via a language pack file (ru.debloat) to extend coverage; installed packs override these entries.",
+ "translations": {},
+ "debloat": {
+  "android": {
+   "description": {
+    "original": "Android System\nAndroid system framework? Apk file name: framework-res\nCould be THE core of the android system.\nProbably very unsafe to disable.",
+    "translation": "Система Android\nФреймворк системы Android? Имя APK-файла: framework-res\nМожет быть САМЫМ ядром системы Android.\nОтключение, вероятно, очень опасно."
+   }
+  },
+  "android.aosp.overlay": {
+   "description": {
+    "original": "Refers to the Runtime Resource Overlay (RRO) framework that is built into the AOSP.\nRRO allows for the dynamic modification of an app's resources at runtime,\nEnabling the customization of the app's appearance and behavior without modifying its source code\nhttps://source.android.com/docs/core/runtime/rros",
+    "translation": "Относится к фреймворку Runtime Resource Overlay (RRO), встроенному в AOSP.\nRRO позволяет динамически менять ресурсы приложения во время выполнения,\nнастраивая внешний вид и поведение без изменения исходного кода\nhttps://source.android.com/docs/core/runtime/rros"
+   }
+  },
+  "android.auto_generated_rro__": {
+   "description": {
+    "original": "RRO = Runtime Resources Overlay. Changes values of a package config, based in the overlay definitions. Overlays are heavily used by OEMs to customize the look and feel of Android.",
+    "translation": "RRO = Runtime Resources Overlay. Меняет значения конфигурации пакета по определениям оверлеев. Оверлеи активно используются OEM-производителями для настройки внешнего вида Android."
+   }
+  },
+  "android.auto_generated_rro_product__": {
+   "description": {
+    "original": "RRO = Runtime Resources Overlay. Used by OEMs to customize look and feel of certain applications.",
+    "translation": "RRO = Runtime Resources Overlay. Используется OEM-производителями для настройки внешнего вида отдельных приложений."
+   }
+  },
+  "android.auto_generated_rro_vendor__": {
+   "description": {
+    "original": "RRO = Runtime Resources Overlay. Used by OEMs to customize look and feel of certain applications.",
+    "translation": "RRO = Runtime Resources Overlay. Используется OEM-производителями для настройки внешнего вида отдельных приложений."
+   }
+  },
+  "android.auto_generated_vendor_": {
+   "description": {
+    "original": "Auto generated vendor's stuff for Android Auto.",
+    "translation": "Автоматически сгенерированные vendor-компоненты для Android Auto."
+   },
+   "warning": {
+    "original": "You may need this if you use Android Auto",
+    "translation": "Может понадобиться, если вы пользуетесь Android Auto"
+   }
+  },
+  "android.overlay.common": {
+   "description": {
+    "original": "It has some important settings and configurations related to Android.",
+    "translation": "Содержит важные настройки и конфигурации, связанные с Android."
+   }
+  },
+  "android.overlay.target": {
+   "description": {
+    "original": "It has some important settings and configurations related to Android.",
+    "translation": "Содержит важные настройки и конфигурации, связанные с Android."
+   }
+  },
+  "android.qvaoverlay.common": {
+   "description": {
+    "original": "This app has no code and is safe to remove.",
+    "translation": "У этого приложения нет кода, его безопасно удалять."
+   }
+  },
+  "com.android.adservices.api": {
+   "description": {
+    "original": "Android AdServices. Introduced in Android 13 privacy sandbox beta components disabled on default.\nhttps://source.android.com/docs/core/ota/modular-system/adservices",
+    "translation": "Android AdServices. Представлено в Android 13 (бета Privacy Sandbox), по умолчанию компоненты отключены.\nhttps://source.android.com/docs/core/ota/modular-system/adservices"
+   }
+  },
+  "com.android.apps.tag": {
+   "description": {
+    "original": "Support for NFC tags interactions (5 permissions, Contacts/Phone On by default).\nNFC Tags are for instance used in buses to validate your transport card with your phone.\nOther example: https://en.wikipedia.org/wiki/TecTile\nYou will still be able to connect to a NFC device (e.g a speaker) with this disabled.",
+    "translation": "Поддержка взаимодействия с NFC-тегами (5 разрешений, Контакты/Телефон включены по умолчанию).\nNFC-теги, например, используются в автобусах для проверки транспортной карты телефоном.\nЕщё пример: https://en.wikipedia.org/wiki/TecTile\nС этим отключённым вы по-прежнему сможете подключаться к NFC-устройствам (например, колонкам)."
+   }
+  },
+  "com.android.avatarpicker": {
+   "description": {
+    "original": "Lets you assign pictures to contacts. It has two options: take picture from the camera, or choose from the gallery.\nSource code: https://android.googlesource.com/platform/packages/apps/AvatarPicker",
+    "translation": "Позволяет назначать фотографии контактам. Два варианта: сделать снимок камерой или выбрать из галереи.\nИсходный код: https://android.googlesource.com/platform/packages/apps/AvatarPicker"
+   }
+  },
+  "com.android.backupconfirm": {
+   "description": {
+    "original": "Restores Google settings with Google Backup restore.\nDisplays confirmation popup when doing ADB backup.",
+    "translation": "Восстанавливает настройки Google через восстановление Google Backup.\nПоказывает всплывающее подтверждение при бэкапе по ADB."
+   },
+   "warning": {
+    "original": "Disabling this package breaks ADB Backup and crashes on attempting to add a Google account",
+    "translation": "Отключение этого пакета ломает бэкап по ADB и приводит к вылету при попытке добавить аккаунт Google"
+   }
+  },
+  "com.android.basicsmsreceiver": {
+   "description": {
+    "original": "Gets SMS and creates notifications:\nhttps://android.googlesource.com/platform/packages/apps/BasicSmsReceiver/+/jb-dev/src/com/android/basicsmsreceiver/BasicSmsReceiverApp.java",
+    "translation": "Получает SMS и создаёт уведомления:\nhttps://android.googlesource.com/platform/packages/apps/BasicSmsReceiver/+/jb-dev/src/com/android/basicsmsreceiver/BasicSmsReceiverApp.java"
+   }
+  },
+  "com.android.bio.face.service": {
+   "description": {
+    "original": "Handles facial recognition.",
+    "translation": "Обрабатывает распознавание лиц."
+   }
+  },
+  "com.android.bips": {
+   "description": {
+    "original": "Generic printing service that should work with most printers.\nWill break printing functionality if disabled, but other replacement print services can be downloaded from the Play Store.",
+    "translation": "Универсальная служба печати, подходящая для большинства принтеров.\nОтключение сломает печать, но другие службы печати можно скачать из Play Store."
+   }
+  },
+  "com.android.bluetooth": {
+   "description": {
+    "original": "Handles all Bluetooth functionality including device discovery, pairing, and data transfer.",
+    "translation": "Обрабатывает все функции Bluetooth, включая обнаружение устройств, сопряжение и передачу данных."
+   },
+   "warning": {
+    "original": "Removing this will completely break Bluetooth functionality on the device.",
+    "translation": "Удаление полностью сломает Bluetooth на устройстве."
+   }
+  },
+  "com.android.bluetooth.overlay.common": {
+   "description": {
+    "original": "Overlays are usually themes.",
+    "translation": "Оверлеи — это обычно темы."
+   }
+  },
+  "com.android.bluetoothmidiservice": {
+   "description": {
+    "original": "Provides classes for using the MIDI protocol over Bluetooth.",
+    "translation": "Предоставляет классы для использования протокола MIDI по Bluetooth."
+   },
+   "warning": {
+    "original": "Do not remove if you connect to a MIDI device via Bluetooth",
+    "translation": "Не удалять, если вы подключаетесь к MIDI-устройствам по Bluetooth"
+   }
+  },
+  "com.android.bookmarkprovider": {
+   "description": {
+    "original": "Only exists for compatibility reasons to prevent apps querying it from getting null cursors they do not expect and crash.",
+    "translation": "Существует только для совместимости, чтобы приложения, запрашивающие его, не получали неожиданные null-курсоры и не вылетали."
+   },
+   "warning": {
+    "original": "Apps targeting a very old SDK might crash. For example, disabling this on LDPlayer emulator crashes the default browser.",
+    "translation": "Приложения под очень старые SDK могут вылетать. Например, отключение на эмуляторе LDPlayer приводит к вылету браузера по умолчанию."
+   }
+  },
+  "com.android.browser": {
+   "description": {
+    "original": "Mi Browser and browser for the LDPlayer emulator. It is a privacy nightmare and should be replaced.",
+    "translation": "Mi Browser и браузер эмулятора LDPlayer. Кошмар для приватности, стоит заменить."
+   }
+  },
+  "com.android.browser.provider": {
+   "description": {
+    "original": "Old package (2014). Chrome bookmarks provider? Injects Picasa URL (https://picasaweb.google.com) in the Chrome browser's bookmarks in the browser.",
+    "translation": "Старый пакет (2014). Похоже, провайдер закладок Chrome? Внедряет URL Picasa (https://picasaweb.google.com) в закладки браузера Chrome."
+   }
+  },
+  "com.android.calculator2": {
+   "description": {
+    "original": "The AOSP calculator app\nSome OEMs (e.g. Huawei and Xiaomi) use the same package name for their app",
+    "translation": "Калькулятор AOSP\nНекоторые OEM (например, Huawei и Xiaomi) используют то же имя пакета для своего приложения"
+   }
+  },
+  "com.android.calendar": {
+   "description": {
+    "original": "The AOSP Calendar app.\nSome OEMs (e.g. Huawei and Xiaomi) use the same package name for their app.",
+    "translation": "Приложение Календарь AOSP.\nНекоторые OEM (например, Huawei и Xiaomi) используют то же имя пакета для своего приложения."
+   }
+  },
+  "com.android.calllogbackup": {
+   "description": {
+    "original": "Call Logs Backup/Restore feature, runs in the background.",
+    "translation": "Функция резервного копирования/восстановления журнала звонков, работает в фоне."
+   }
+  },
+  "com.android.camera": {
+   "description": {
+    "original": "The stock AOSP camera app on many phones. However, on some Xiaomi phones, it is actually the Xiaomi Camera app. Deleting this will result in no camera app.\nTry Open Camera as an open source alternative:\nhttps://play.google.com/store/apps/details?id=net.sourceforge.opencamera&hl=en&gl=US",
+    "translation": "Стандартное приложение камеры AOSP на многих телефонах. Однако на некоторых телефонах Xiaomi это на самом деле приложение камеры Xiaomi. Удаление оставит вас без приложения камеры.\nПопробуйте Open Camera как свободную альтернативу:\nhttps://play.google.com/store/apps/details?id=net.sourceforge.opencamera&hl=en&gl=US"
+   }
+  },
+  "com.android.captiveportallogin": {
+   "description": {
+    "original": "Support for captive portal logins.\nA captive portal login is a web page where users have to log in or accept terms of use. Common for public wifi networks.",
+    "translation": "Поддержка входа через captive portal.\nCaptive portal — это веб-страница, где пользователи должны войти или принять условия использования. Распространено в публичных Wi-Fi сетях."
+   }
+  },
+  "com.android.carrierconfig": {
+   "description": {
+    "original": "Dynamically provides configuration for the carrier network.\nThe config contains: Roaming networks, Voicemail settings, SMS/MMS settings, VoLTE/IMS settings, and more.\nIf a carrier app is installed it will be queried for overrides to these settings.\nSeems to run on boot and when you swap SIM?",
+    "translation": "Динамически предоставляет конфигурацию сети оператора.\nКонфиг содержит: роуминговые сети, настройки голосовой почты, настройки SMS/MMS, настройки VoLTE/IMS и другое.\nЕсли установлено приложение оператора, оно будет запрашиваться для переопределений этих настроек.\nПохоже, запускается при загрузке и при смене SIM?"
+   }
+  },
+  "com.android.carrierconfig.overlay.common": {
+   "description": {
+    "original": "Needed for (com.android.carrierconfig).",
+    "translation": "Нужен для (com.android.carrierconfig)."
+   }
+  },
+  "com.android.carrierdefaultapp": {
+   "description": {
+    "original": "This package is a generic solution that allows carriers to indicate when a device has run OOB (Out Of Balance). Android devices that are OOB need carrier mitigation protocols to allow select data through (like to notify users their data/balance is out, or allow them to buy more data through the carrier app).\nWill probably break that functionality if disabled, but is otherwise safe to disable (should only affect users that are out of data/balance?).",
+    "translation": "Универсальное решение, позволяющее операторам указывать, когда устройство вышло из баланса (OOB). Устройствам OOB нужны протоколы смягчения оператора, чтобы пропускать выборочные данные (например, уведомлять пользователей, что деньги/баланс закончились, или разрешать доступ через приложение оператора).\nОтключение, вероятно, сломает эту функцию, но в остальном безопасно (должно влиять только на пользователей с закончившимися деньгами/балансом?)."
+   }
+  },
+  "com.android.cellbroadcastreceiver": {
+   "description": {
+    "original": "Cell broadcast is designed to deliver messages to multiple users in an area.\nThis is notably used by ISPs to send Emergency/Government alerts.\nRuns at boot time and is also triggered after exiting airplane mode.",
+    "translation": "Cell broadcast предназначен для доставки сообщений множеству пользователей в районе.\nВ частности, используется провайдерами для экстренных/государений государственных оповещений.\nЗапускается при загрузке и после выхода из авиарежима."
+   }
+  },
+  "com.android.cellbroadcastreceiver.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme overlay for com.android.cellbroadcastreceiver",
+    "translation": "Тёмный оверлей темы для com.android.cellbroadcastreceiver"
+   }
+  },
+  "com.android.cellbroadcastreceiver.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme overlay for com.android.cellbroadcastreceiver",
+    "translation": "Светлый оверлей темы для com.android.cellbroadcastreceiver"
+   }
+  },
+  "com.android.cellbroadcastreceiver.module": {
+   "description": {
+    "original": "Same as com.android.cellbroadcastreceiver.\nCell broadcasting used to send emergency alerts.\nhttps://en.wikipedia.org/wiki/Cell_Broadcast.",
+    "translation": "То же, что com.android.cellbroadcastreceiver.\nCell broadcast используется для экстренных оповещений.\nhttps://en.wikipedia.org/wiki/Cell_Broadcast."
+   }
+  },
+  "com.android.cellbroadcastreceiver.overlay.common": {
+   "description": {
+    "original": "Overlay for com.android.cellbroadcastreceiver. Inside the APK, I found unused things: show_brazil_settings, show_cmas_settings, show_etws_settings.\nThey are unavailable and useless.",
+    "translation": "Оверлей для com.android.cellbroadcastreceiver. Внутри APK нашёл неиспользуемые вещи: show_brazil_settings, show_cmas_settings, show_etws_settings.\nОни недоступны и бесполезны."
+   }
+  },
+  "com.android.cellbroadcastservice": {
+   "description": {
+    "original": "is designed to deliver messages to multiple users in an area.\nThis is notably used by ISPs to send Emergency/Government alerts.\nRuns in the background.\nhttps://en.wikipedia.org/wiki/Cell_Broadcast\nhttps://www.androidcentral.com/amber-alerts-and-android-what-you-need-know",
+    "translation": "Предназначен для доставки сообщений множеству пользователей в районе.\nВ частности, используется провайдерами для экстренных/государений государственных оповещений.\nРаботает в фоне.\nhttps://en.wikipedia.org/wiki/Cell_Broadcast\nhttps://www.androidcentral.com/amber-alerts-and-android-what-you-need-know"
+   }
+  },
+  "com.android.certinstaller": {
+   "description": {
+    "original": "Certificate installer\nUsed for accepting and revoking Internet certificates.\nCertificates identify ownership of public keys, for use in secure communications.\nBreaks Wi-Fi if disabled.",
+    "translation": "Установщик сертификатов\nИспользуется для принятия и отзыва интернет-сертификатов.\nСертификаты подтверждают владение публичными ключами для безопасной связи.\nОтключение ломает Wi-Fi."
+   }
+  },
+  "com.android.companiondevicemanager": {
+   "description": {
+    "original": "This handles connections to nearby (usually not remote) devices, like Bluetooth Headphones, desktop Operating Systems, etc.",
+    "translation": "Обрабатывает подключения к ближайшим (обычно не удалённым) устройствам, например Bluetooth-наушникам, настольным ОС и т.д."
+   },
+   "warning": {
+    "original": "Removing this package may result in the inability to read the SD card from your computer's file manager (via USB).",
+    "translation": "Удаление этого пакета может привести к невозможности читать SD-карту с компьютера через файловый менеджер (по USB)."
+   }
+  },
+  "com.android.connectivity.resources": {
+   "description": {
+    "original": "Network connectivity resources.\nCause BOOTLOOP.",
+    "translation": "Ресурсы сетевой связности.\nВызывает BOOTLOOP."
+   }
+  },
+  "com.android.contacts": {
+   "description": {
+    "original": "The AOSP Contacts app.\nSome OEMs (e.g. Xiaomi) use the same package name for their app.",
+    "translation": "Приложение Контакты AOSP.\nНекоторые OEM (например, Xiaomi) используют то же имя пакета для своего приложения."
+   }
+  },
+  "com.android.credentialmanager": {
+   "description": {
+    "original": "Credential Manager\nManages with Passwords, passkeys.",
+    "translation": "Менеджер учётных данных\nУправляет паролями и ключами доступа (passkeys)."
+   }
+  },
+  "com.android.cts.ctsshim": {
+   "description": {
+    "original": "Used by manufacturer to test your copy of the device for performance. It just exists and doesn't run in background.",
+    "translation": "Используется производителем для проверки производительности копии устройства. Просто существует и не работает в фоне."
+   }
+  },
+  "com.android.cts.priv.ctsshim": {
+   "description": {
+    "original": "Verifies certain upgrade scenarios.\nA shim is basically a compatibility layer for an API, that makes sure anything that uses the API does so correctly.",
+    "translation": "Проверяет определённые сценарии обновления.\nShim — это по сути слой совместимости для API, следящий, чтобы всё использующее API делало это правильно."
+   },
+   "warning": {
+    "original": "Disabling could mess with OTA updates.",
+    "translation": "Отключение может нарушить OTA-обновления."
+   }
+  },
+  "com.android.defcontainer": {
+   "description": {
+    "original": "Package Access Helper\nDetermines the recommended install location for packages and if there is enough free space for the package.",
+    "translation": "Помощник доступа к пакетам\nОпределяет рекомендуемое место установки пакетов и хватает ли свободного места под пакет."
+   }
+  },
+  "com.android.deskclock": {
+   "description": {
+    "original": "The AOSP Clock app\nSome OEMs (e.g. Huawei and Xiaomi) use the same package name for their app.",
+    "translation": "Приложение Часы AOSP\nНекоторые OEM (например, Huawei и Xiaomi) используют то же имя пакета для своего приложения."
+   }
+  },
+  "com.android.devicelockcontroller": {
+   "description": {
+    "original": "This app can't be uninstalled or disabled.\nCan restrict this device if the owner doesn't make payments per month for the new phone.",
+    "translation": "Это приложение нельзя удалить или отключить.\nМожет ограничить устройство, если владелец не платит помесячно за новый телефон."
+   }
+  },
+  "com.android.dialer": {
+   "description": {
+    "original": "The AOSP Dialer/Phone app\nDefault phone app on some older phones (like Oneplus 3).",
+    "translation": "Приложение Дозвона/Телефона AOSP\nТелефонное приложение по умолчанию на некоторых старых телефонах (например, OnePlus 3)."
+   }
+  },
+  "com.android.dialer.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme overlay for AOSP Dialer?",
+    "translation": "Тёмный оверлей темы для Дозвона AOSP?"
+   }
+  },
+  "com.android.dialer.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme overlay for AOSP Dialer?",
+    "translation": "Светлый оверлей темы для Дозвона AOSP?"
+   }
+  },
+  "com.android.documentsui": {
+   "description": {
+    "original": "Occasionally runs in the background.\nFile selector for other apps.",
+    "translation": "Иногда работает в фоне.\nВыбор файлов для других приложений."
+   },
+   "warning": {
+    "original": "Storage Access Framework (SAF) will break if this is disabled.",
+    "translation": "Storage Access Framework (SAF) сломается, если это отключить."
+   }
+  },
+  "com.android.documentsui.a_overlay": {
+   "description": {
+    "original": "Some overlay for for \"Files\"?",
+    "translation": "Какой-то оверлей для «Файлов»?"
+   }
+  },
+  "com.android.dreams.basic": {
+   "description": {
+    "original": "Daydream (not Google Daydream VR) is an interactive screensaver mode built into Android.\nWith it turned on, it activates and shows the screensaver of your choice when you dock or charge your device.\nCan display the time, weather, quotes, photos, news, tweets, or anything else Daydream app developers can think of.",
+    "translation": "Daydream (не Google Daydream VR) — интерактивный режим заставки, встроенный в Android.\nПри включении активируется и показывает выбранную вами заставку при докингe или зарядке устройства.\nМожет показывать время, погоду, цитаты, фото, новости, твиты или что угодно, что придумают разработчики приложений Daydream."
+   }
+  },
+  "com.android.dreams.phototable": {
+   "description": {
+    "original": "Daydream stuff, see com.android.dreams.basic",
+    "translation": "Daydream, см. com.android.dreams.basic"
+   }
+  },
+  "com.android.dreams.phototable.overlay": {
+   "description": {
+    "original": "Overlay for the phototable daydream? Overlays are usually themes, but not sure about this one.",
+    "translation": "Оверлей для фотозаставки daydream? Оверлеи — это обычно темы, но насчёт этого не уверен."
+   }
+  },
+  "com.android.dynsystem": {
+   "description": {
+    "original": "Dynamic System Updates\nRuns on boot, but doesn't seem to run in the background beyond that.\nTreble gives the ability to boot an AOSP Generic System Image (GSI) on any supported device.\nDynamic System Updates allows to boot into a Generic System Image (GSI) without interfering with the current installation.\nThat means the bootloader doesn’t need to be unlocked and the user data doesn’t need to be wiped.\nhttps://developer.android.com/topic/dsu",
+    "translation": "Динамические обновления системы\nЗапускается при загрузке, но, похоже, дальше в фоне не работает.\nTreble даёт возможность загружать универсальный образ системы AOSP (GSI) на любом поддерживаемом устройстве.\nДинамические обновления системы позволяют загрузиться в GSI, не вмешиваясь в текущую установку.\nЭто значит, что загрузчик не нужно разблокировать, а данные пользователя не нужно стирать.\nhttps://developer.android.com/topic/dsu"
+   }
+  },
+  "com.android.egg": {
+   "description": {
+    "original": "Android's easter egg feature (spam-tap on the android version in the settings)",
+    "translation": "Пасхалка Android (многократное нажатие на версию Android в настройках)"
+   }
+  },
+  "com.android.email": {
+   "description": {
+    "original": "The AOSP Email app.\nSome OEMs (e.g. Huawei, Xiaomi, Oppo) use the same package name for their app.",
+    "translation": "Приложение Почта AOSP.\nНекоторые OEM (например, Huawei, Xiaomi, Oppo) используют то же имя пакета для своего приложения."
+   }
+  },
+  "com.android.email.partnerprovider": {
+   "description": {
+    "original": "Lets Google partners (OEM in most of the case) customize the default email settings.\nThe manufacturer often changes the default signature displayed at the end of each of your mail (e.g \"Sent from my Nokia phone\")",
+    "translation": "Позволяет партнёрам Google (в большинстве случаев OEM) настраивать стандартные настройки почты.\nПроизводитель часто меняет подпись по умолчанию в конце каждого письма (например, «Отправлено с моего телефона Nokia»)"
+   }
+  },
+  "com.android.emergency": {
+   "description": {
+    "original": "Shows emergency info on lockscreen and power menu. Loads on device unlock/lockscreen and power menu, so it's basically always cached in RAM, but shouldn't use much/any battery. So, the main thing gained from disabling this package is the ~9MB RAM it uses.",
+    "translation": "Показывает экстренную информацию на экране блокировки и в меню питания. Загружается при разблокировке устройства/экране блокировки и меню питания, поэтому по сути всегда закэширован в RAM, но почти не должен расходовать батарею. Так что главный выигрыш от отключения этого пакета — ~9 МБ RAM, которые он занимает."
+   },
+   "warning": {
+    "original": "Removing this will break Safety and Emergency in Settings, and you will miss SOS alerts.",
+    "translation": "Удаление сломает «Безопасность и экстренные случаи» в настройках, и вы пропустите SOS-оповещения."
+   }
+  },
+  "com.android.emergency.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme for Emergency rescue?",
+    "translation": "Тёмная тема для Emergency rescue?"
+   }
+  },
+  "com.android.emergency.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Dark theme for Emergency rescue?",
+    "translation": "Светлая тема для Emergency rescue?"
+   }
+  },
+  "com.android.exchange": {
+   "description": {
+    "original": "Handles all aspects of starting, maintaining, and stopping the various sync adapters for the email accounts.\nIs it only needed for the email stock app?\n",
+    "translation": "Обрабатывает все аспекты запуска, поддержки и остановки различных адаптеров синхронизации для аккаунтов почты.\nНужен ли только для стандартного приложения почты?\n"
+   }
+  },
+  "com.android.ext.adservices.api": {
+   "description": {
+    "original": "Another component of Android AdServices.\nIntroduced in Android 14.\nhttps://source.android.com/docs/core/ota/modular-system/adservices",
+    "translation": "Ещё один компонент Android AdServices.\nПредставлен в Android 14.\nhttps://source.android.com/docs/core/ota/modular-system/adservices"
+   }
+  },
+  "com.android.externalstorage": {
+   "description": {
+    "original": "Needed by apps to access external storage such as memory cards.",
+    "translation": "Нужен приложениям для доступа к внешнему хранилищу, например картам памяти."
+   },
+   "warning": {
+    "original": "Storage Access Framework (SAF) will break if this is disabled.",
+    "translation": "Storage Access Framework (SAF) сломается, если это отключить."
+   }
+  },
+  "com.android.facelock": {
+   "description": {
+    "original": "Package for supporting the Face Unlock feature",
+    "translation": "Пакет для поддержки функции разблокировки по лицу"
+   },
+   "warning": {
+    "original": "Do not remove if you use Face Unlock",
+    "translation": "Не удалять, если вы пользуетесь разблокировкой по лицу"
+   }
+  },
+  "com.android.federatedcompute.services": {
+   "description": {
+    "original": "FederatedCompute\nAnother component of OnDevicePersonalization. But this app learns things about users.\nIntroduced in Android 14(`com.google.android.federatedcompute` Introduced in Android 13).\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization",
+    "translation": "FederatedCompute\nЕщё один компонент OnDevicePersonalization. Но это приложение узнаёт о пользователях.\nПредставлено в Android 14 (`com.google.android.federatedcompute` представлен в Android 13).\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization"
+   }
+  },
+  "com.android.fmradio": {
+   "description": {
+    "original": "Plug in head phones and listen to the FM radio!",
+    "translation": "Подключите наушники и слушайте FM-радио!"
+   }
+  },
+  "com.android.frameworkhwext.dark": {
+   "description": {
+    "original": "Required components of the androidhwext.\nBasic functionality of Huawei Phones.",
+    "translation": "Обязательные компоненты androidhwext.\nБазовая функциональность телефонов Huawei."
+   }
+  },
+  "com.android.frameworkhwext.honor": {
+   "description": {
+    "original": "Required components of the androidhwext.\nBasic functionality of Huawei Phones.",
+    "translation": "Обязательные компоненты androidhwext.\nБазовая функциональность телефонов Huawei."
+   }
+  },
+  "com.android.frameworkres.overlay": {
+   "description": {
+    "original": "Runtime Resource Overlay\nThis framework provides the ability to replace application resources while the application is running. More info:\nhttps://source.android.com/docs/core/runtime/rros",
+    "translation": "Runtime Resource Overlay\nЭтот фреймворк позволяет заменять ресурсы приложения, пока оно запущено. Подробнее:\nhttps://source.android.com/docs/core/runtime/rros"
+   }
+  },
+  "com.android.galaxy4": {
+   "description": {
+    "original": "Built-in Dynamic wallpaper",
+    "translation": "Встроенные динамические обои"
+   }
+  },
+  "com.android.gallery3d": {
+   "description": {
+    "original": "The AOSP Gallery app, often vendors (e.g. Xiaomi) modify it to provide their own apps.",
+    "translation": "Приложение Галерея AOSP, часто производители (например, Xiaomi) модифицируют его в собственные приложения."
+   }
+  },
+  "com.android.health.connect.backuprestore": {
+   "description": {
+    "original": "Backups data from Health Connect app.",
+    "translation": "Бэкапит данные приложения Health Connect."
+   }
+  },
+  "com.android.healthconnect.controller": {
+   "description": {
+    "original": "Health Connect\nManage the health and fitness data on your phone, and control which apps can access it.",
+    "translation": "Health Connect\nУправляйте данными о здоровье и фитнесе на телефоне и контролируйте, какие приложения имеют к ним доступ."
+   }
+  },
+  "com.android.hotspot2": {
+   "description": {
+    "original": "Provides wifi tethering i.e. lets you share your mobile device's Internet connection with other devices.",
+    "translation": "Предоставляет точку доступа Wi-Fi, то есть позволяет делиться интернет-соединением мобильного устройства с другими устройствами."
+   }
+  },
+  "com.android.hotspot2.osulogin": {
+   "description": {
+    "original": "The sole purpose of the app is to provision credentials from the Wi-Fi network to the device and allow them to connect to Wi-Fi Hotspot 2.0.",
+    "translation": "Единственная цель приложения — провижинить учётные данные из сети Wi-Fi на устройство и позволить подключаться к Wi-Fi Hotspot 2.0."
+   }
+  },
+  "com.android.htmlviewer": {
+   "description": {
+    "original": "Allows apps to load URLs into the WebView, which allows web content to be displayed directly in the app.",
+    "translation": "Позволяет приложениям загружать URL в WebView, чтобы веб-контент отображался прямо в приложении."
+   },
+   "warning": {
+    "original": "Removing this causes a bootloop on some MIUI 12.5.4+ phones.",
+    "translation": "Удаление вызывает бутлуп на некоторых телефонах MIUI 12.5.4+."
+   }
+  },
+  "com.android.inputdevices": {
+   "description": {
+    "original": "Only contains a receiver named \"Android keyboard\", possibly for an external keyboard.\nLocates available keyboard layouts. Apps can offer additional keyboard layouts to the user by declaring a suitable broadcast receiver in their manifest.",
+    "translation": "Содержит только приёмник с именем «Android keyboard», возможно, для внешней клавиатуры.\nНаходит доступные раскладки клавиатуры. Приложения могут предлагать пользователю дополнительные раскладки, объявив подходящий broadcast-приёмник в манифесте."
+   },
+   "warning": {
+    "original": "If you are using the default Samsung keyboard, then deleting this package on some phones may cause the keyboard to completely stop working. You may get locked out of your phone if the only method to authenticate yourself is using password.",
+    "translation": "Если вы используете стандартную клавиатуру Samsung, удаление этого пакета на некоторых телефонах может полностью остановить работу клавиатуры. Вас могут заблокировать из телефона, если единственный способ аутентификации — пароль."
+   }
+  },
+  "com.android.inputmethod.latin": {
+   "description": {
+    "original": "The AOSP keyboard app",
+    "translation": "Клавиатура AOSP"
+   },
+   "warning": {
+    "original": "Do NOT disable if you don't have another keyboard with direct boot mode support, or you'll be stuck at boot (no keyboard to unlock the phone).",
+    "translation": "НЕ отключать, если у вас нет другой клавиатуры с поддержкой direct boot, иначе вы застрянете при загрузке (нечем будет разблокировать телефон)."
+   }
+  },
+  "com.android.intentresolver": {
+   "description": {
+    "original": "'Share' functionality will be disabled after uninstalling this package on Android 14 and up. Additionally, motion photos will become broken.",
+    "translation": "Функционал «Поделиться» будет отключён после удаления этого пакета на Android 14 и новее. Кроме того, сломаются motion photo."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.corner": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.double": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.hole": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.narrow": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.noCutout": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.tall": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.waterfall": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.display.cutout.emulation.wide": {
+   "description": {
+    "original": "Display cutout variant.",
+    "translation": "Вариант выреза дисплея."
+   },
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.android.internal.systemui.navbar.gestural": {
+   "description": {
+    "original": "Gesture navigation\nLets you use swipes and other actions to navigate your device, rather than buttons.",
+    "translation": "Жестовая навигация\nПозволяет пользоваться свайпами и другими действиями для навигации вместо кнопок."
+   }
+  },
+  "com.android.internal.systemui.navbar.gestural_extra_wide_back": {
+   "description": {
+    "original": "Enables a setting increasing how far you need to move your finger to trigger the back gesture.",
+    "translation": "Включает настройку, увеличивающую, насколько далеко нужно провести пальцем для жеста «назад»."
+   }
+  },
+  "com.android.internal.systemui.navbar.gestural_narrow_back": {
+   "description": {
+    "original": "Enables a setting decreasing how far you need to move your finger to trigger the back gesture.",
+    "translation": "Включает настройку, уменьшающую, насколько далеко нужно провести пальцем для жеста «назад»."
+   }
+  },
+  "com.android.internal.systemui.navbar.gestural_wide_back": {
+   "description": {
+    "original": "Enables a setting increasing how far you need to move your finger to trigger the back gesture.",
+    "translation": "Включает настройку, увеличивающую, насколько далеко нужно провести пальцем для жеста «назад»."
+   }
+  },
+  "com.android.internal.systemui.navbar.hidegestural": {
+   "description": {
+    "original": "Allows 'Gesture hint' to be disabled in Navigation bar > Swipe gestures.",
+    "translation": "Позволяет отключить «Подсказку жестов» в Панель навигации > Жесты свайпом."
+   }
+  },
+  "com.android.internal.systemui.navbar.threebutton": {
+   "description": {
+    "original": "The default system navbar? It's what you use when you don't use gesture navigation.",
+    "translation": "Стандартная системная навигационная панель? Это то, чем вы пользуетесь, когда не используете жестовую навигацию."
+   }
+  },
+  "com.android.internal.systemui.navbar.transparent": {
+   "description": {
+    "original": "Allows 'Transparent navigation bar' to be enabled in Developer options.",
+    "translation": "Позволяет включить «Прозрачную навигационную панель» в параметрах разработчика."
+   }
+  },
+  "com.android.internal.systemui.navbar.twobutton": {
+   "description": {
+    "original": "Enables a setting for using just 2 buttons in the system navbar?",
+    "translation": "Включает настройку использования всего 2 кнопок в системной навигационной панели?"
+   }
+  },
+  "com.android.internal.systemui.onehanded.gestural": {
+   "description": {
+    "original": "one-handed mode, which can be found in the settings.\none-handed mode will not work. Safe to remove if you dont use these setting.",
+    "translation": "Режим одной руки, находится в настройках.\nРежим одной руки работать не будет. Безопасно удалить, если вы не пользуетесь этой настройкой."
+   }
+  },
+  "com.android.keychain": {
+   "description": {
+    "original": "Enables apps to use system wide credential KeyChain (shared credentials between apps)\nhttps://security.stackexchange.com/questions/216716/android-keychain-what-is-a-system-wide-credential\n",
+    "translation": "Позволяет приложениям использовать системное хранилище учётных данных KeyChain (общие учётные данные между приложениями)\nhttps://security.stackexchange.com/questions/216716/android-keychain-what-is-a-system-wide-credential\n"
+   }
+  },
+  "com.android.launcher3": {
+   "description": {
+    "original": "The AOSP launcher. OEMs frequently use this to deliver their own launcher.\nYou need to install another launcher before removing it.",
+    "translation": "Лаунчер AOSP. OEM-производители часто используют его для поставки собственного лаунчера.\nПеред удалением нужно установить другой лаунчер."
+   },
+   "warning": {
+    "original": "You need to install another launcher before removing it.",
+    "translation": "Перед удалением нужно установить другой лаунчер."
+   }
+  },
+  "com.android.localtransport": {
+   "description": {
+    "original": "Backup transport for stashing stuff into a known location on disk, and later restoring from there.\nNeeded for storing backup data locally on a device?\nThis package also provides the backup confirmation UI.\nhttps://developer.android.com/guide/topics/data/testingbackup",
+    "translation": "Транспорт бэкапа для сохранения данных в известное место на диске и последующего восстановления оттуда.\nНужен для локального хранения данных бэкапа на устройстве?\nЭтот пакет также предоставляет UI подтверждения бэкапа.\nhttps://developer.android.com/guide/topics/data/testingbackup"
+   }
+  },
+  "com.android.location.fused": {
+   "description": {
+    "original": "Manages underlying location technologies, such as GPS and Wi-Fi.",
+    "translation": "Управляет базовыми технологиями определения местоположения, такими как GPS и Wi-Fi."
+   }
+  },
+  "com.android.magicsmoke": {
+   "description": {
+    "original": "Bulit-in Live wallpaper.",
+    "translation": "Встроенные живые обои."
+   }
+  },
+  "com.android.managedprovisioning": {
+   "description": {
+    "original": "Work Setup/Work profile setup\nManages Android user account profiles.\nThe typical use-case is setting up a corporate profile that is controlled by the employer on an employee's personal device, to keep personal and work data separate.",
+    "translation": "Настройка рабочего пространства/рабочего профиля\nУправляет профилями учётных записей пользователей Android.\nТипичный сценарий — настройка корпоративного профиля, контролируемого работодателем на личном устройстве сотрудника, чтобы разделять личные и рабочие данные."
+   },
+   "warning": {
+    "original": "Needed for sandbox apps such as Shelter or Insular/Island.",
+    "translation": "Нужен для песочниц приложений, таких как Shelter или Insular/Island."
+   }
+  },
+  "com.android.mms": {
+   "description": {
+    "original": "The AOSP SMS app.\nOccasionally runs in the background.\nSome OEMs (like Huawei, Xiaomi, Vivo, Oppo) use the same package name for their app.",
+    "translation": "Приложение SMS AOSP.\nИногда работает в фоне.\nНекоторые OEM (например, Huawei, Xiaomi, Vivo, Oppo) используют то же имя пакета для своего приложения."
+   }
+  },
+  "com.android.mms.service": {
+   "description": {
+    "original": "Provides support for sending MMS.\nIt doesn't cause bootloop.",
+    "translation": "Предоставляет поддержку отправки MMS.\nНе вызывает бутлуп."
+   }
+  },
+  "com.android.modulemetadata": {
+   "description": {
+    "original": "It's used to manage and store metadata about installed modules, and is accessed by the system server.",
+    "translation": "Используется для управления и хранения метаданных об установленных модулях и доступен системному серверу."
+   },
+   "warning": {
+    "original": "Breaks some Android core functionalities if disabled.",
+    "translation": "Ломает некоторые ключевые функции Android при отключении."
+   }
+  },
+  "com.android.mtp": {
+   "description": {
+    "original": "MTP Host\nHandles MTP(Media Transfer Protocol), a protocol for transfering files between the device and a connected PC.",
+    "translation": "Хост MTP\nОбрабатывает MTP (Media Transfer Protocol) — протокол передачи файлов между устройством и подключённым ПК."
+   }
+  },
+  "com.android.musicfx": {
+   "description": {
+    "original": "Audio EQ (equalizer). Some 3rd-party music apps can use it to provide you EQ features.",
+    "translation": "Аудио EQ (эквалайзер). Некоторые сторонние музыкальные приложения могут использовать его для EQ-функций."
+   }
+  },
+  "com.android.musicvis": {
+   "description": {
+    "original": "Built-in live wallpaper",
+    "translation": "Встроенные живые обои"
+   }
+  },
+  "com.android.nearby.halfsheet": {
+   "description": {
+    "original": "Useless frameworks to Wi-Fi connections, USB tethering, auto, usage.\nEvery version has random code and the app is not running in the background.",
+    "translation": "Бесполезные фреймворки для Wi-Fi-подключений, USB-модема, авто, использования.\nКаждая версия содержит случайный код, и приложение не работает в фоне."
+   }
+  },
+  "com.android.networkstack.inprocess": {
+   "description": {
+    "original": "Related to the Network Stack module, which is an updatable Mainline module that ensures Android can adapt to evolving network standards and allows for interoperability with new implementations",
+    "translation": "Связан с модулем Network Stack — обновляемым модулем Mainline, который обеспечивает способность Android адаптироваться к развивающимся сетевым стандартам и взаимодействовать с новыми реализациями"
+   }
+  },
+  "com.android.networkstack.inprocess.overlay": {
+   "description": {
+    "original": "Related to the Network Stack module,\nwhich is an updatable Mainline module that ensures Android can adapt to evolving network standards and allows for interoperability with new implementations\nhttps://source.android.com/docs/core/ota/modular-system/networking",
+    "translation": "Связан с модулем Network Stack,\nобновляемым модулем Mainline, который обеспечивает способность Android адаптироваться к развивающимся сетевым стандартам и взаимодействовать с новыми реализациями\nhttps://source.android.com/docs/core/ota/modular-system/networking"
+   }
+  },
+  "com.android.networkstack.overlay": {
+   "description": {
+    "original": "WiFi will not work after remove.",
+    "translation": "Wi-Fi не будет работать после удаления."
+   }
+  },
+  "com.android.networkstack.permissionconfig": {
+   "description": {
+    "original": "Defines a permission that enables modules to perform network-related tasks.",
+    "translation": "Определяет разрешение, позволяющее модулям выполнять сетевые задачи."
+   }
+  },
+  "com.android.networkstack.tethering.inprocess.overlay": {
+   "description": {
+    "original": "Related to the Tethering module,\nwhich allows an Android device to share its internet connection with other connected client devices.\nThis package contains classes and components that are used for in-process overlay functionality within the Tethering module.\nhttps://source.android.com/docs/core/ota/modular-system/tethering",
+    "translation": "Связан с модулем Tethering,\nкоторый позволяет устройству Android делиться интернет-соединением с другими подключёнными клиентскими устройствами.\nЭтот пакет содержит классы и компоненты для внутрипроцессной оверлейной функциональности внутри модуля Tethering.\nhttps://source.android.com/docs/core/ota/modular-system/tethering"
+   }
+  },
+  "com.android.networkstack.tethering.overlay": {
+   "description": {
+    "original": "Component of the Network, Tethering module.\nPackage is not a publicly documented.",
+    "translation": "Компонент модуля Network, Tethering.\nПакет не задокументирован публично."
+   }
+  },
+  "com.android.nfc": {
+   "description": {
+    "original": "Runs in the background as part of the System.\nI assume NFC breaks when disabled.\nWill probably run even if disabled, like most system packages. So disabling/uninstalling is probably pointless.",
+    "translation": "Работает в фоне как часть Системы.\nПредполагаю, NFC ломается при отключении.\nВероятно, продолжит работать даже при отключении, как большинство системных пакетов. Так что отключение/удаление, скорее всего, бесполезны."
+   }
+  },
+  "com.android.noisefield": {
+   "description": {
+    "original": "Built-in live wallpaper.",
+    "translation": "Встроенные живые обои."
+   }
+  },
+  "com.android.ondevicepersonalization.services": {
+   "description": {
+    "original": "OnDevicePersonalization. Another thing to AdServices privacy sandbox.\nIntroduced in Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization",
+    "translation": "OnDevicePersonalization. Ещё одна вещь к песочнице приватности AdServices.\nПредставлено в Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization"
+   }
+  },
+  "com.android.ons": {
+   "description": {
+    "original": "ons = Opportunistic Network Service\nFrom what I can glean in the source code it seems like this provides a list of available networks and assigns each network a priority.\nI've never seen it run on its own, so this might be part of some automatic network switching setting that I have turned off.",
+    "translation": "ons = Opportunistic Network Service\nНасколько я могу понять из исходного кода, похоже, это предоставляет список доступных сетей и назначает каждой сети приоритет.\nНикогда не видел, чтобы запускалось само по себе, так что это может быть частью автоматической настройки переключения сетей, которую я отключил."
+   }
+  },
+  "com.android.otaprovisioningclient": {
+   "description": {
+    "original": "OTA (Over the air) is the method used by OEMs to push updates to your device.\nAn OTA access point is used to run system software updates over a special gateway. This package is most likely customized by your OEM.",
+    "translation": "OTA (по воздуху) — метод, используемый OEM для отправки обновлений на устройство.\nТочка доступа OTA используется для запуска обновлений системного ПО через специальный шлюз. Этот пакет, скорее всего, настроен вашим OEM."
+   }
+  },
+  "com.android.overlay.systemui": {
+   "description": {
+    "original": "On some phones, it is an overlay to app \"com.google.android.apps.safetyhub\".\nCheck out this app code and think about it.",
+    "translation": "На некоторых телефонах это оверлей к приложению «com.google.android.apps.safetyhub».\nПосмотрите код этого приложения и подумайте."
+   }
+  },
+  "com.android.packageinstaller": {
+   "description": {
+    "original": "Handles installation, upgrade, and removal of applications.\n",
+    "translation": "Обрабатывает установку, обновление и удаление приложений.\n"
+   }
+  },
+  "com.android.pacprocessor": {
+   "description": {
+    "original": "PAC (Proxy Auto-Config) is a file which defines how an app can automatically find the correct proxy server for fetching an URL.\nShould be safe to remove if you don't use Auto-proxy (with PAC file config).",
+    "translation": "PAC (Proxy Auto-Config) — файл, определяющий, как приложение может автоматически находить правильный прокси-сервер для запроса URL.\nДолжен быть безопасен для удаления, если вы не используете Auto-proxy (с конфигурацией PAC-файла)."
+   }
+  },
+  "com.android.phasebeam": {
+   "description": {
+    "original": "Built-in live wallpaper",
+    "translation": "Встроенные живые обои"
+   }
+  },
+  "com.android.phone": {
+   "description": {
+    "original": "AOSP Dialer\nRemoving this package breaks the software update/download and install screen on Samsung. WARNING: for me, it breaks the phone app completely with call routing enabled. Not sure about other cases.",
+    "translation": "Дозвон AOSP\nУдаление этого пакета ломает экран обновления/загрузки и установки ПО на Samsung. ВНИМАНИЕ: у меня оно полностью ломает телефонное приложение при включённой маршрутизации звонков. Не уверен насчёт других случаев."
+   }
+  },
+  "com.android.phone.a_overlay": {
+   "description": {
+    "original": "AOSP code for dialer app features.\nSIM card will not be detected if disabled.",
+    "translation": "Код AOSP для функций приложения дозвона.\nSIM-карта не будет обнаружена при отключении."
+   }
+  },
+  "com.android.phone.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme for phone app?",
+    "translation": "Тёмная тема для телефонного приложения?"
+   }
+  },
+  "com.android.phone.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme for phone app?",
+    "translation": "Светлая тема для телефонного приложения?"
+   }
+  },
+  "com.android.phone.overlay.common": {
+   "description": {
+    "original": "Location and dialer things.",
+    "translation": "Местоположение и вещи дозвона."
+   }
+  },
+  "com.android.phone.recorder": {
+   "description": {
+    "original": "AOSP Call recorder function. Most of the time OEM use their own code for this.\nSome OEMs (like Huawei & Xiaomi) use the same package name for their app",
+    "translation": "Функция записи звонков AOSP. В большинстве случаев OEM используют собственный код для этого.\nНекоторые OEM (например, Huawei и Xiaomi) используют то же имя пакета для своего приложения"
+   }
+  },
+  "com.android.printservice.recommendation": {
+   "description": {
+    "original": "Recommends 3rd-party print services apps in the PlayStore. Printing will probably still work without it (by using the default print service).",
+    "translation": "Рекомендует сторонние приложения служб печати в Play Store. Печать, вероятно, продолжит работать и без него (через службу печати по умолчанию)."
+   }
+  },
+  "com.android.printspooler": {
+   "description": {
+    "original": "Manages the printing process.\nRuns on boot, but not beyond that.",
+    "translation": "Управляет процессом печати.\nЗапускается при загрузке, но не дальше."
+   },
+   "warning": {
+    "original": "Apart from breaking the printing functionality, it also breaks the connection preferences submenu in the settings app on most devices.",
+    "translation": "Помимо поломки печати, также ломает подменю настроек подключения в приложении настроек на большинстве устройств."
+   }
+  },
+  "com.android.protips": {
+   "description": {
+    "original": "Runs on boot.\nThe tip popups you get on the homescreen.",
+    "translation": "Запускается при загрузке.\nВсплывающие подсказки на домашнем экране."
+   }
+  },
+  "com.android.providers.applications": {
+   "description": {
+    "original": "Provides a list of installed applications.\nContent providers encapsulate data, providing centralized management of data shared between apps.\nhttps://developer.android.com/guide/topics/providers/content-providers.html",
+    "translation": "Предоставляет список установленных приложений.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями.\nhttps://developer.android.com/guide/topics/providers/content-providers.html"
+   }
+  },
+  "com.android.providers.blockednumber": {
+   "description": {
+    "original": "Handles blocked number storage.\nOn some devices this seems to be tied to the recent apps menu.\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "Обрабатывает хранилище заблокированных номеров.\nНа некоторых устройствах это связано с меню недавних приложений.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   }
+  },
+  "com.android.providers.calendar": {
+   "description": {
+    "original": "Necessary for the stock Calendar app to work correctly.\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "Необходим для корректной работы стандартного приложения Календарь.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   }
+  },
+  "com.android.providers.contacts": {
+   "description": {
+    "original": "Provider for contact data.\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "Провайдер контактных данных.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   },
+   "warning": {
+    "original": "Breaks contact functionality if disabled. Not recommended to disable if you plan to use your device as a phone.",
+    "translation": "Ломает функции контактов при отключении. Не рекомендуется отключать, если вы планируете использовать устройство как телефон."
+   }
+  },
+  "com.android.providers.downloads": {
+   "description": {
+    "original": "Downloads Manager\nProvider for downloaded files.\nContent providers encapsulate data, providing centralized management of data shared between apps.\nhttps://developer.android.com/guide/topics/providers/content-providers.html",
+    "translation": "Менеджер загрузок\nПровайдер загруженных файлов.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями.\nhttps://developer.android.com/guide/topics/providers/content-providers.html"
+   }
+  },
+  "com.android.providers.downloads.ui": {
+   "description": {
+    "original": "Downloads\nUser interface for downloads.\nOn some OEM's this app has ads, tracking things.",
+    "translation": "Загрузки\nИнтерфейс пользователя для загрузок.\nНа некоторых OEM в этом приложении есть реклама и трекеры."
+   }
+  },
+  "com.android.providers.drm": {
+   "description": {
+    "original": "Manages DRM storage on the device?\nProbably required for some forms of DRM; disabling might break things like Netflix streaming, which relies on DRM to function.",
+    "translation": "Управляет хранилищем DRM на устройстве?\nВероятно, требуется для некоторых форм DRM; отключение может сломать, например, стриминг Netflix, который опирается на DRM для работы."
+   }
+  },
+  "com.android.providers.media": {
+   "description": {
+    "original": "Provider of media files (images, videos and such).\nScans the device for media files and allows permitted apps access to them.\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "Провайдер медиафайлов (изображения, видео и подобное).\nСканирует устройство на медиафайлы и разрешает приложениям с доступом обращаться к ним.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   },
+   "warning": {
+    "original": "Breaks features related to media storage (images, videos, music, etc.) if disabled",
+    "translation": "Ломает функции, связанные с медиахранилищем (изображения, видео, музыка и т.д.), при отключении"
+   }
+  },
+  "com.android.providers.partnerbookmarks": {
+   "description": {
+    "original": "Provides bookmarks about partners of Google in Chrome.\n",
+    "translation": "Предоставляет закладки о партнёрах Google в Chrome.\n"
+   }
+  },
+  "com.android.providers.settings": {
+   "description": {
+    "original": "Provider for settings app data.\nContent providers encapsulate data, providing centralized management of data shared between apps.\nhttps://developer.android.com/guide/topics/providers/content-providers.html",
+    "translation": "Провайдер данных приложения настроек.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями.\nhttps://developer.android.com/guide/topics/providers/content-providers.html"
+   }
+  },
+  "com.android.providers.telephony": {
+   "description": {
+    "original": "Provider for telephony data.\nHandles phone-related data such as text messages, APN list, etc.\nContent providers encapsulate data, providing centralized management of data shared between apps.\nhttps://developer.android.com/guide/topics/providers/content-providers.html",
+    "translation": "Провайдер телефонных данных.\nОбрабатывает телефонные данные, такие как текстовые сообщения, список APN и т.д.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями.\nhttps://developer.android.com/guide/topics/providers/content-providers.html"
+   }
+  },
+  "com.android.providers.userdictionary": {
+   "description": {
+    "original": "Handles user dictionary for keyboard apps.\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "Обрабатывает пользовательский словарь для клавиатурных приложений.\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   },
+   "warning": {
+    "original": "Removing this package may cause settings menu to crash on some Huawei phones",
+    "translation": "Удаление этого пакета может вызывать вылет меню настроек на некоторых телефонах Huawei"
+   }
+  },
+  "com.android.provision": {
+   "description": {
+    "original": "Provisioning is the process of setting up a network connection that will allow new users. \nThis service is for example needed when the user's phone moves from one cell-tower to another.\n",
+    "translation": "Провижининг — процесс настройки сетевого подключения, которое позволит новым пользователям.\nЭта служба, например, нужна, когда телефон пользователя перемещается от одной сотовой вышки к другой.\n"
+   }
+  },
+  "com.android.proxyhandler": {
+   "description": {
+    "original": "Handles proxy config.",
+    "translation": "Обрабатывает конфигурацию прокси."
+   },
+   "warning": {
+    "original": "Do not remove if you use a system proxy",
+    "translation": "Не удалять, если вы используете системный прокси"
+   }
+  },
+  "com.android.quicksearchbox": {
+   "description": {
+    "original": "Google quick search box. OEMs (e.g. Xiaomi) can modify this for their own use.",
+    "translation": "Панель быстрого поиска Google. OEM (например, Xiaomi) могут модифицировать её под себя."
+   }
+  },
+  "com.android.remoteprovisioner": {
+   "description": {
+    "original": "RemoteProvisioner. Have random stuff: security, notifications, accessibility, test modes, data usage, metrics, logs.\nIts something new introduced in Android 13.\nAt this time this app is not available for users.\nAnd looks very useless.",
+    "translation": "RemoteProvisioner. Содержит случайные вещи: безопасность, уведомления, доступность, тестовые режимы, использование данных, метрики, логи.\nЭто что-то новое, представленное в Android 13.\nНа данный момент это приложение недоступно пользователям.\nИ выглядит очень бесполезным."
+   }
+  },
+  "com.android.rkpdapp": {
+   "description": {
+    "original": "RemoteProvisioner. Have random stuff: security, notifications, accessibility, test modes, data usage, metrics, logs.\nIntroduced in android 14(it's the same app like `com.android.remoteprovisioner` Introduced in android 13).\nAgain this app is not available for users.\nAnd looks very useless.",
+    "translation": "RemoteProvisioner. Содержит случайные вещи: безопасность, уведомления, доступность, тестовые режимы, использование данных, метрики, логи.\nПредставлено в Android 14 (то же приложение, что `com.android.remoteprovisioner`, представленное в Android 13).\nИ вновь это приложение недоступно пользователям.\nИ выглядит очень бесполезным."
+   }
+  },
+  "com.android.runintest.ddrtest": {
+   "description": {
+    "original": "RAM Stress tester\nCan be run from the bootloader\nNOTE: I'm not sure it's really from AOSP (seen in TCL Plex phone)",
+    "translation": "Тестировщик нагрузки RAM\nМожно запустить из загрузчика\nПРИМЕЧАНИЕ: не уверен, что это правда из AOSP (видел в телефоне TCL Plex)"
+   }
+  },
+  "com.android.safetycenter.resources": {
+   "description": {
+    "original": "Google Safety Center.\nProbably affects malware detection in new app installs, Gmail, and Chrome. This will also revert back the \"Security & privacy\" look to the old style.\nYou can use a libre spam-blocking and DNS-blocking solution instead of this.\nhttps://safety.google",
+    "translation": "Google Safety Center.\nВероятно, влияет на обнаружение вредоносного ПО при установке новых приложений, в Gmail и Chrome. Также вернёт внешнему виду «Безопасность и конфиденциальность» старый стиль.\nВместо этого можно использовать свободное решение для блокировки спама и DNS.\nhttps://safety.google"
+   }
+  },
+  "com.android.sdksandbox": {
+   "description": {
+    "original": "Introduced in Android 13 privacy sandbox beta disabled on default.\nCauses bootloop. Maybe this component is not only for privacy... (I think it's for testing privacy sandbox using Android Studio.)\nhttps://source.android.com/docs/core/ota/modular-system/adservices\nCause BOOTLOOP.",
+    "translation": "Представлено в Android 13 (бета Privacy Sandbox), по умолчанию отключено.\nВызывает бутлуп. Возможно, этот компонент нужен не только для приватности... (Думаю, это для тестирования Privacy Sandbox через Android Studio.)\nhttps://source.android.com/docs/core/ota/modular-system/adservices\nВызывает БУТЛУП."
+   }
+  },
+  "com.android.se": {
+   "description": {
+    "original": "Runs in the background as part of the system.\nUnderlying implementation for the OMAPI SE service.\nEnables apps to use the OpenMobile API to access secure elements(SE) to enable smart-card payments and other secure services.\n\nAn SE is a special chip (e.g SIM-card) for storing cryptographic secrets in a way that makes illicit use hard.\nThe Open Mobile Alliance (OPA) is a standards organization which develops open standards for the mobile phone industry.",
+    "translation": "Работает в фоне как часть системы.\nБазовая реализация службы OMAPI SE.\nПозволяет приложениям использовать OpenMobile API для доступа к защищённым элементам (SE) для смарт-карт-платежей и других безопасных служб.\n\nSE — это специальный чип (например, SIM-карта) для хранения криптографических секретов так, чтобы злонамеренное использование было затруднено.\nOpen Mobile Alliance (OPA) — организация стандартов, разрабатывающая открытые стандарты для мобильной телефонной индустрии."
+   },
+   "warning": {
+    "original": "ColorOS password lock requires this package.",
+    "translation": "Блокировка паролем ColorOS требует этот пакет."
+   }
+  },
+  "com.android.se.overlay.target": {
+   "description": {
+    "original": "Looks like needed to 'com.android.se'.",
+    "translation": "Похоже, нужен для «com.android.se»."
+   }
+  },
+  "com.android.server.NetworkPermissionConfig": {
+   "description": {
+    "original": "Network configurations.",
+    "translation": "Сетевые конфигурации."
+   }
+  },
+  "com.android.server.telecom": {
+   "description": {
+    "original": "Manages calls via your network provider or SIM and controls the phone modem?",
+    "translation": "Управляет звонками через оператора сети или SIM и контролирует телефонный модем?"
+   }
+  },
+  "com.android.server.telecom.a_overlay": {
+   "description": {
+    "original": "Overlay for com.android.server.telecom?",
+    "translation": "Оверлей для com.android.server.telecom?"
+   }
+  },
+  "com.android.server.telecom.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme for something related to call network management?",
+    "translation": "Тёмная тема для чего-то, связанного с управлением сетью звонков?"
+   }
+  },
+  "com.android.server.telecom.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme for something related to call network management?",
+    "translation": "Светлая тема для чего-то, связанного с управлением сетью звонков?"
+   }
+  },
+  "com.android.server.telecom.overlay.common": {
+   "description": {
+    "original": "Location and dialer things.",
+    "translation": "Местоположение и вещи дозвона."
+   }
+  },
+  "com.android.settings": {
+   "description": {
+    "original": "AOSP Settings app.",
+    "translation": "Приложение настроек AOSP."
+   }
+  },
+  "com.android.settings.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme overlay for the Settings app?",
+    "translation": "Тёмный оверлей темы для приложения настроек?"
+   }
+  },
+  "com.android.settings.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme overlay for the Settings app?",
+    "translation": "Светлый оверлей темы для приложения настроек?"
+   }
+  },
+  "com.android.settings.intelligence": {
+   "description": {
+    "original": "Handles the search and suggestions features in the settings app.\nDoesn't run in the background, so there's little benefit in disabling.",
+    "translation": "Обрабатывает поиск и функции предложений в приложении настроек.\nНе работает в фоне, так что пользы от отключения мало."
+   },
+   "warning": {
+    "original": "Disabling this package makes the Settings app crash when you tap on search.",
+    "translation": "Отключение этого пакета приводит к вылету приложения настроек при нажатии на поиск."
+   }
+  },
+  "com.android.settings.intelligence.basiccolorblack.overlay": {
+   "description": {
+    "original": "Dark theme overlay for the search functionality in the Settings app?",
+    "translation": "Тёмный оверлей темы для поиска в приложении настроек?"
+   }
+  },
+  "com.android.settings.intelligence.basiccolorwhite.overlay": {
+   "description": {
+    "original": "Light theme overlay for the search functionality in the Settings app?",
+    "translation": "Светлый оверлей темы для поиска в приложении настроек?"
+   }
+  },
+  "com.android.sharedstoragebackup": {
+   "description": {
+    "original": "Used during backup. Backs up the shared storage? (files accessible by every app with STORAGE permission)\nThings have changed with Android 10. Don't know if this package is still relevant for new phones.",
+    "translation": "Используется во время бэкапа. Бэкапит общее хранилище? (файлы, доступные каждому приложению с разрешением STORAGE)\nЧто-то изменилось с Android 10. Не знаю, актуален ли этот пакет для новых телефонов."
+   }
+  },
+  "com.android.shell": {
+   "description": {
+    "original": "Shell\nUnix shell that receives ADB commands sent from a PC.\nThis is what UAD-ng uses to execute commands on Android devices. Proobably a bad idea to disable ;)",
+    "translation": "Shell\nUnix-оболочка, принимающая команды ADB с ПК.\nЭто то, что UAD-ng использует для выполнения команд на устройствах Android. Наверное, плохая идея отключать ;)"
+   }
+  },
+  "com.android.simappdialog": {
+   "description": {
+    "original": "Creates a pop-up asking if the user wants to install the carrier app when a SIM is inserted. Seems to be event-triggered, i.e., doesn't run in the background.",
+    "translation": "Создаёт всплывающее окно с вопросом, хочет ли пользователь установить приложение оператора при вставке SIM. Похоже, запускается по событию, то есть не работает в фоне."
+   }
+  },
+  "com.android.smspush": {
+   "description": {
+    "original": "This service is used to push/send specially formatted SMS messages that display an alert message to the user, and give them the option of connecting directly to a particular app.\nFor instance, an SMS notifying the user of a new e-mail, with a URL link to connect directly to the e-mail app.",
+    "translation": "Эта служба используется для отправки специально отформатированных SMS, показывающих пользователю оповещение и дающих возможность напрямую подключиться к конкретному приложению.\nНапример, SMS о новом электронном письме со ссылкой прямо в почтовое приложение."
+   }
+  },
+  "com.android.soundrecorder": {
+   "description": {
+    "original": "AOSP Sound recorder. OEMs often use their own solution.\nSome phones (Huawei and Xiaomi) also use this package name for their own recorder app.",
+    "translation": "Диктофон AOSP. OEM часто используют собственное решение.\nНекоторые телефоны (Huawei и Xiaomi) также используют это имя пакета для своего приложения диктофона."
+   }
+  },
+  "com.android.statementservice": {
+   "description": {
+    "original": "Intent Filter Verification Service\nA Statement protocol allows websites to certify that some assets represent them. Android package can to subscribe to handling chosen URIs. This package will then be called to query the website and verify that it allows this. Android package can subscribe to handling chosen URIs. This package will then be called to query the website and verify that it allows this. Sources:\n- https://developer.android.com/reference/android/content/Intent\n- https://developer.android.com/guide/components/intents-filters\n - https://android.stackexchange.com/questions/191163/what-does-the-intent-filter-verification-service-app-from-google-do\n - https://github.com/google/digitalassetlinks/blob/master/well-known/details.md\n - https://android.googlesource.com/platform/frameworks/base/+/6a34bb2",
+    "translation": "Служба проверки intent-фильтров\nПротокол Statement позволяет веб-сайтам подтверждать, что некоторые активы их представляют. Пакет Android может подписаться на обработку выбранных URI. Затем этот пакет будет вызван для запроса сайта и проверки, что он это разрешает. Пакет Android может подписаться на обработку выбранных URI. Затем этот пакет будет вызван для запроса сайта и проверки, что он это разрешает. Источники:\n- https://developer.android.com/reference/android/content/Intent\n- https://developer.android.com/guide/components/intents-filters\n - https://android.stackexchange.com/questions/191163/what-does-the-intent-filter-verification-service-app-from-google-do\n - https://github.com/google/digitalassetlinks/blob/master/well-known/details.md\n - https://android.googlesource.com/platform/frameworks/base/+/6a34bb2"
+   }
+  },
+  "com.android.stk": {
+   "description": {
+    "original": "Enables carriers to initiate \"value-added services\". Basically, some operators provide SIM-cards with applications installed on them.\nThis has been abused:\n- SimJacker \n- WIBattack.\nNOTE: removing this package removes the launcher icon. \"com.android.stk\" relies on \"com.android.stk2\" and vice-versa.",
+    "translation": "Позволяет операторам инициировать «дополнительные услуги». По сути, некоторые операторы поставляют SIM-карты с установленными на них приложениями.\nЭто злоупотребляли:\n- SimJacker \n- WIBattack.\nПРИМЕЧАНИЕ: удаление этого пакета убирает иконку лаунчера. «com.android.stk» опирается на «com.android.stk2» и наоборот."
+   },
+   "warning": {
+    "original": "Disabling/uninstalling this package will break mobile identity management which could be used by apps (for example, your Bank) to authenticate you.",
+    "translation": "Отключение/удаление этого пакета сломает управление мобильной идентичностью, которое может использоваться приложениями (например, вашим банком) для вашей аутентификации."
+   }
+  },
+  "com.android.stk2": {
+   "description": {
+    "original": "Special package for dual-sim devices?\nEnables carriers to initiate \"value-added services\". Basically, some operators provide SIM-cards with applications installed on them.\nThis has been abused:\n- SimJacker \n- WIBattack.\nNOTE: removing this package removes the launcher icon. \"com.android.stk2\" relies on \"com.android.stk\" and vice-versa.",
+    "translation": "Специальный пакет для устройств с двумя SIM?\nПозволяет операторам инициировать «дополнительные услуги». По сути, некоторые операторы поставляют SIM-карты с установленными на них приложениями.\nЭто злоупотребляли:\n- SimJacker \n- WIBattack.\nПРИМЕЧАНИЕ: удаление этого пакета убирает иконку лаунчера. «com.android.stk2» опирается на «com.android.stk» и наоборот."
+   },
+   "warning": {
+    "original": "Vulnerable to hacking, should be disabled.",
+    "translation": "Уязвим ко взлому, следует отключить."
+   }
+  },
+  "com.android.storagemanager": {
+   "description": {
+    "original": "Storage manager (Maintenance/Storage panel in the settings)\nClean up unused files, show size of files regrouped by categories.",
+    "translation": "Менеджер хранилища (панель обслуживания/хранилища в настройках)\nОчищает неиспользуемые файлы, показывает размер файлов, сгруппированных по категориям."
+   },
+   "warning": {
+    "original": "May break the storage settings in Android Settings.",
+    "translation": "Может сломать настройки хранилища в Настройках Android."
+   }
+  },
+  "com.android.systemui": {
+   "description": {
+    "original": "Everything you see in Android that's not an app. User interface of Android\n",
+    "translation": "Всё, что вы видите в Android и не является приложением. Пользовательский интерфейс Android\n"
+   }
+  },
+  "com.android.systemui.accessibility.accessibilitymenu": {
+   "description": {
+    "original": "Hidden menu that only shows 2 buttons:\nLarge buttons - that increases size of accessibility menu buttons,\nand Help - that redirects to support google com site accessibility.",
+    "translation": "Скрытое меню, показывающее только 2 кнопки:\nБольшие кнопки — увеличивает размер кнопок меню доступности,\nи Справка — перенаправляет на сайт поддержки Google по доступности."
+   }
+  },
+  "com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__": {
+   "description": {
+    "original": "Product RRO for Accessibility menu.",
+    "translation": "Продуктовый RRO для меню доступности."
+   }
+  },
+  "com.android.systemui.gesture.line.overlay": {
+   "description": {
+    "original": "Configurations to navigation bar.",
+    "translation": "Конфигурации навигационной панели."
+   }
+  },
+  "com.android.systemui.icon.overlay": {
+   "description": {
+    "original": "In code found configs icon mask.",
+    "translation": "В коде найдены конфигурации маски иконок."
+   }
+  },
+  "com.android.systemui.navigation.bar.overlay": {
+   "description": {
+    "original": "Configurations to navigation bar.",
+    "translation": "Конфигурации навигационной панели."
+   }
+  },
+  "com.android.systemui.overlay": {
+   "description": {
+    "original": "System UI Overlay. DO NOT remove this.",
+    "translation": "Оверлей System UI. НЕ удалять."
+   }
+  },
+  "com.android.systemui.overlay.common": {
+   "description": {
+    "original": "System UI Theme pack\nThe package name is pretty self-explanatory.",
+    "translation": "Пакет тем System UI\nИмя пакета довольно самопонятно."
+   }
+  },
+  "com.android.systemui.theme.dark": {
+   "description": {
+    "original": "Enables you to use Android dark theme.",
+    "translation": "Позволяет использовать тёмную тему Android."
+   }
+  },
+  "com.android.theme.font.notoserifsource": {
+   "description": {
+    "original": "Noto Serif / Source Sans Pro",
+    "translation": "Noto Serif / Source Sans Pro"
+   }
+  },
+  "com.android.theme.icon.circle": {
+   "description": {
+    "original": "Android icons pack [Circle]",
+    "translation": "Пак иконок Android [Circle]"
+   }
+  },
+  "com.android.theme.icon.pebble": {
+   "description": {
+    "original": "Android icons pack [Pebble]",
+    "translation": "Пак иконок Android [Pebble]"
+   }
+  },
+  "com.android.theme.icon.square": {
+   "description": {
+    "original": "Android icons pack [Square]",
+    "translation": "Пак иконок Android [Square]"
+   }
+  },
+  "com.android.theme.icon.taperedrect": {
+   "description": {
+    "original": "Android icons pack [Taperedrect]",
+    "translation": "Пак иконок Android [Taperedrect]"
+   }
+  },
+  "com.android.theme.icon.vessel": {
+   "description": {
+    "original": "Android icons pack [Vessel]",
+    "translation": "Пак иконок Android [Vessel]"
+   }
+  },
+  "com.android.theme.icon_pack.rounded.systemui": {
+   "description": {
+    "original": "Android icons pack [Rounded]",
+    "translation": "Пак иконок Android [Rounded]"
+   }
+  },
+  "com.android.theme.icon_pack.rounded.themepicker": {
+   "description": {
+    "original": "Obviously related to the \"rounded\" icon pack but the full package is strange. A themepicker class only for a specific icon package?",
+    "translation": "Очевидно связано с паком иконок «rounded», но полный пакет странный. Класс выбора темы только для конкретного пака иконок?"
+   }
+  },
+  "com.android.timezone.updater": {
+   "description": {
+    "original": "Automatically updates the clock to correspond to your current time zone.",
+    "translation": "Автоматически обновляет часы в соответствии с вашим текущим часовым поясом."
+   },
+   "warning": {
+    "original": "This may cause a bootloop if removed. Timezone packages often causes that.",
+    "translation": "Может вызывать бутлуп при удалении. Пакеты часовых поясов часто это вызывают."
+   }
+  },
+  "com.android.traceur": {
+   "description": {
+    "original": "Recording device activity over a short period of time is known as system tracing. System tracing produces a trace file that can be used to generate a system report.\nNot useful if you're not a developer.",
+    "translation": "Запись активности устройства за короткий период известна как системная трассировка. Системная трассировка создаёт трасс-файл, который можно использовать для генерации системного отчёта.\nБесполезно, если вы не разработчик."
+   }
+  },
+  "com.android.uwb.resources": {
+   "description": {
+    "original": "Ultra-wideband (UWB) communication feature.\nUWB is a radio technology that enables precise ranging between devices,\nAllowing for accurate location measurements with an accuracy of 10 cm.\nhttps://developer.android.com/develop/connectivity/uwb\nhttps://source.android.com/docs/core/connect/uwb",
+    "translation": "Функция связи сверхширокополосной (UWB) связи.\nUWB — это радиотехнология, позволяющая точно измерять расстояние между устройствами,\nобеспечивая точные измерения местоположения с точностью 10 см.\nhttps://developer.android.com/develop/connectivity/uwb\nhttps://source.android.com/docs/core/connect/uwb"
+   }
+  },
+  "com.android.virtualmachine.res": {
+   "description": {
+    "original": "unknown app with no code that only has permissions to Use, Manage, Debug: Virtual Machine.\nIntroduced in Android 14.",
+    "translation": "Неизвестное приложение без кода, имеющее только разрешения Use, Manage, Debug: Virtual Machine.\nПредставлено в Android 14."
+   }
+  },
+  "com.android.voicedialer": {
+   "description": {
+    "original": "The AOSP Voice dialer. Lets you call someone or open an app with your voice from the dialer.\nOEM often use their own code (embeded in their voice-controlled digital assistant)\nSome OEMs (Huawei, Sony, Xiaomi) also use this package name for their own voice dialer app.",
+    "translation": "Голосовой дозвон AOSP. Позволяет позвонить кому-то или открыть приложение голосом из дозвона.\nOEM часто используют собственный код (встроенный в их голосового цифрового ассистента)\nНекоторые OEM (Huawei, Sony, Xiaomi) также используют это имя пакета для своего приложения голосового дозвона."
+   }
+  },
+  "com.android.vpndialogs": {
+   "description": {
+    "original": "Provide VPN support to Android\nSafe to remove if you don't plan to use a VPN.",
+    "translation": "Предоставляет поддержку VPN Android\nБезопасно удалять, если вы не планируете пользоваться VPN."
+   }
+  },
+  "com.android.wallpaper.holospiral": {
+   "description": {
+    "original": "Built-in live wallpaper.",
+    "translation": "Встроенные живые обои."
+   }
+  },
+  "com.android.wallpaper.livepicker": {
+   "description": {
+    "original": "Enables you to pick a live wallpaper.",
+    "translation": "Позволяет выбрать живые обои."
+   },
+   "warning": {
+    "original": "Removing it will break some weather applications (especially ones with widgets) and wallpaper applications like Muzei.",
+    "translation": "Удаление сломает некоторые погодные приложения (особенно с виджетами) и приложения обоев, такие как Muzei."
+   }
+  },
+  "com.android.wallpaper.livepicker.overlay": {
+   "description": {
+    "original": "Overlay for live wallpaper picker? Overlays are usually themes, but not sure about this one.",
+    "translation": "Оверлей для выбора живых обоев? Оверлеи — это обычно темы, но насчёт этого не уверен."
+   }
+  },
+  "com.android.wallpaperbackup": {
+   "description": {
+    "original": "Backs up and restores wallpaper and metadata related to it.\nThis agent has its own package because it does full backup as opposed to SystemBackupAgent which does key/value backup.\nThis class stages wallpaper files for backup by copying them into its own directory because of the following reasons:\nNon-system users don't have permission to read the directory that the system stores the wallpaper files in\nBackupAgent enforces that backed up files must live inside the package's getFilesDir()\nThere are 3 files to back up:\nThe \"wallpaper info\"  file which contains metadata like the crop applied to the wallpaper or the live wallpaper component name.\nThe \"system\" wallpaper file.\nAn optional \"lock\" wallpaper, which is shown on the lockscreen instead of the system wallpaper if set.\nOn restore, the metadata file is parsed and WallpaperManager APIs are used to set the wallpaper.\nNote that if there's a live wallpaper, the live wallpaper package name will be part of the metadata file and the wallpaper will be applied when the package it's installed.",
+    "translation": "Бэкапит и восстанавливает обои и связанные с ними метаданные.\nУ этого агента собственный пакет, потому что он делает полный бэкап, в отличие от SystemBackupAgent, который делает бэкап ключ-значение.\nЭтот класс готовит файлы обоев к бэкапу, копируя их в собственный каталог по следующим причинам:\nНесистемные пользователи не имеют разрешения читать каталог, в котором система хранит файлы обоев\nBackupAgent требует, чтобы бэкапленные файлы жили внутри getFilesDir() пакета\nЕсть 3 файла для бэкапа:\nФайл «информация об обоях» с метаданными вроде применённой обрезки или имени компонента живых обоев.\nФайл системных обоев.\nНеобязательные обои «lock», показываемые на экране блокировки вместо системных, если установлены.\nПри восстановлении метаданные-файл парсится, и API WallpaperManager используются для установки обоев.\nОбратите внимание: если есть живые обои, имя пакета живых обоев будет частью метаданных-файла, и обои применятся, когда пакет будет установлен."
+   }
+  },
+  "com.android.wallpapercropper": {
+   "description": {
+    "original": "Wallpaper cropper.",
+    "translation": "Обрезка обоев."
+   }
+  },
+  "com.android.wallpaperpicker": {
+   "description": {
+    "original": "Enables you to pick a wallpaper.",
+    "translation": "Позволяет выбрать обои."
+   }
+  },
+  "com.android.webview": {
+   "description": {
+    "original": "enables Android apps to display web content within the app itself, based on Chrome.",
+    "translation": "позволяет приложениям Android отображать веб-контент внутри самого приложения на основе Chrome."
+   },
+   "warning": {
+    "original": "Make sure to have another Webview before uninstalling it or some apps may not work properly and crash.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот, иначе некоторые приложения могут работать неправильно и вылетать."
+   }
+  },
+  "com.android.wifi.dialog": {
+   "description": {
+    "original": "Needed for wifi dialogs.\nCan brick basic functionality android.",
+    "translation": "Нужен для диалогов Wi-Fi.\nМожет сломать базовую функциональность Android."
+   }
+  },
+  "com.android.wifi.mainline.resources.overlay": {
+   "description": {
+    "original": "Related to the Wi-Fi module in the AOSP. The Wi-Fi module is a part of Project Mainline,\nWhich allows for updates to specific system components outside of the normal Android release cycle.\nThe package contains resources and overlays that are used to customize the Wi-Fi module.\nThese overlays can be used to override default configurations and customize the behavior of the Wi-Fi module\nhttps://source.android.com/docs/core/ota/modular-system/wifi\nhttps://www.xda-developers.com/android-project-mainline-modules-explanation",
+    "translation": "Связан с модулем Wi-Fi в AOSP. Модуль Wi-Fi — часть Project Mainline,\nпозволяющего обновлять отдельные системные компоненты вне обычного цикла релизов Android.\nПакет содержит ресурсы и оверлеи для настройки модуля Wi-Fi.\nЭти оверлеи могут переопределять конфигурации по умолчанию и настраивать поведение модуля Wi-Fi\nhttps://source.android.com/docs/core/ota/modular-system/wifi\nhttps://www.xda-developers.com/android-project-mainline-modules-explanation"
+   }
+  },
+  "com.android.wifi.resources": {
+   "description": {
+    "original": "System Wi-Fi resources.",
+    "translation": "Системные ресурсы Wi-Fi."
+   }
+  },
+  "com.android.wifi.resources.overlay": {
+   "description": {
+    "original": "Contains resources that can be overlaid or customized to modify the behavior of the Wi-Fi module.\nhttps://source.android.com/docs/core/ota/modular-system/wifi",
+    "translation": "Содержит ресурсы, которые можно переопределять или настраивать для изменения поведения модуля Wi-Fi.\nhttps://source.android.com/docs/core/ota/modular-system/wifi"
+   }
+  },
+  "com.android.wifi.resources.overlay.WifiResScanCountryCode": {
+   "description": {
+    "original": "Related to overlay for Wi-Fi scanning for country code.",
+    "translation": "Связан с оверлеем для Wi-Fi-сканирования кода страны."
+   }
+  },
+  "com.android.wifi.system.mainline.resources.overlay": {
+   "description": {
+    "original": "Related to the Wi-Fi module and its resources overlay.\nThe Wi-Fi module in Android is updatable, meaning it can receive updates to functionality outside of the normal Android release cycle.\nThe module provides a consistent Wi-Fi experience across Android devices and allows for fixes to interoperability issues through module updates\nhttps://source.android.com/docs/core/ota/modular-system/wifi",
+    "translation": "Связан с модулем Wi-Fi и его оверлеем ресурсов.\nМодуль Wi-Fi в Android обновляемый, то есть может получать обновления функциональности вне обычного цикла релизов Android.\nМодуль обеспечивает стабильный Wi-Fi во всех устройствах Android и позволяет исправлять проблемы совместимости через обновления модуля\nhttps://source.android.com/docs/core/ota/modular-system/wifi"
+   }
+  },
+  "com.android.wifi.system.resources.overlay": {
+   "description": {
+    "original": "Contains resources that can be overlaid to customize the Wi-Fi module's behavior.\nhttps://source.android.com/docs/core/ota/modular-system/wifi",
+    "translation": "Содержит ресурсы, которые можно переопределять для настройки поведения модуля Wi-Fi.\nhttps://source.android.com/docs/core/ota/modular-system/wifi"
+   }
+  },
+  "com.example.android.notepad": {
+   "description": {
+    "original": "(Bad) notepad app.",
+    "translation": "(Плохой) блокнот."
+   }
+  },
+  "com.google.android.adservices.api": {
+   "description": {
+    "original": "Introduced in Android 13 privacy sandbox beta components disabled on default.\nhttps://source.android.com/docs/core/ota/modular-system/adservices",
+    "translation": "Представлено в Android 13 (бета Privacy Sandbox), по умолчанию компоненты отключены.\nhttps://source.android.com/docs/core/ota/modular-system/adservices"
+   }
+  },
+  "com.google.android.androidforwork": {
+   "description": {
+    "original": "Assistant Android Work\nNot needed, theres only user consent activity about that:\n(Your organization controls your device and keeps it secure)",
+    "translation": "Ассистент Android Work\nНе нужен, там только активити согласия пользователя:\n(Ваша организация управляет вашим устройством и обеспечивает его безопасность)"
+   }
+  },
+  "com.google.android.apps.googlecamera.fishfood": {
+   "description": {
+    "original": "ApertureLensLauncher\nNot sure how it works but redirects to google app lens `com.google.android.googlequicksearchbox`.",
+    "translation": "ApertureLensLauncher\nНе уверен, как работает, но перенаправляет в Google Lens `com.google.android.googlequicksearchbox`."
+   }
+  },
+  "com.google.android.appsearch.apk": {
+   "description": {
+    "original": "AppSearch is an on-device search library for managing locally stored structured data, with APIs for indexing data and retrieving data using full-text search. Use it to build custom in-app search capabilities for your users.\nhttps://developer.android.com/jetpack/androidx/releases/appsearch",
+    "translation": "AppSearch — это библиотека поиска на устройстве для управления локально хранящимися структурированными данными, с API для индексации данных и поиска по ним полнотекстовым поиском. Используйте её для создания пользовательских возможностей поиска внутри приложения для ваших пользователей.\nhttps://developer.android.com/jetpack/androidx/releases/appsearch"
+   }
+  },
+  "com.google.android.captiveportallogin": {
+   "description": {
+    "original": "it's the same as (com.android.captiveportallogin). Support for captive portal.\nA captive portal login is a web page where the users have to input their login information or accept the displayed terms of use. \nSome networks (typically public wifi network) use the captive portal login to block access until the user inputs \nsome necessary information\nNOTE : This package is a now a mandatory mainline module\nhttps://en.wikipedia.org/wiki/Captive_portal\nhttps://www.xda-developers.com/android-project-mainline-modules-explanation",
+    "translation": "То же самое, что (com.android.captiveportallogin). Поддержка captive portal.\nCaptive portal — это веб-страница, где пользователи должны ввести логин или принять условия использования. \nНекоторые сети (обычно публичные Wi-Fi) используют captive portal, чтобы блокировать доступ, пока пользователь не введёт \nнеобходимую информацию\nПРИМЕЧАНИЕ: этот пакет теперь является обязательным модулем mainline\nhttps://en.wikipedia.org/wiki/Captive_portal\nhttps://www.xda-developers.com/android-project-mainline-modules-explanation"
+   }
+  },
+  "com.google.android.carrierconfig": {
+   "description": {
+    "original": "Same as com.android.carrierconfig? Here's that description:\nDynamically provides configuration for the carrier network.\nThe config contains: Roaming networks, Voicemail settings, SMS/MMS settings, VoLTE/IMS settings, and more.\nIf a carrier app is installed it will be queried for overrides to these settings.\nSeems to run on boot and when you swap SIM card?",
+    "translation": "То же, что com.android.carrierconfig? Вот это описание:\nДинамически предоставляет конфигурацию сети оператора.\nКонфиг содержит: роуминговые сети, настройки голосовой почты, настройки SMS/MMS, настройки VoLTE/IMS и другое.\nЕсли установлено приложение оператора, оно будет запрашиваться для переопределений этих настроек.\nПохоже, запускается при загрузке и при смене SIM-карты?"
+   }
+  },
+  "com.google.android.connectivity.resources": {
+   "description": {
+    "original": "Handles connectivity-related resources, such as Wi-Fi, Bluetooth, and cellular network management.",
+    "translation": "Обрабатывает ресурсы, связанные со связностью, такие как Wi-Fi, Bluetooth и управление сотовой сетью."
+   },
+   "warning": {
+    "original": "Removing this packages causes a bootloop.",
+    "translation": "Удаление этого пакета вызывает бутлуп."
+   }
+  },
+  "com.google.android.documentsui": {
+   "description": {
+    "original": "Occasionally runs in the background.\nFile selector for other apps.",
+    "translation": "Иногда работает в фоне.\nВыбор файлов для других приложений."
+   },
+   "warning": {
+    "original": "Storage Access Framework (SAF) will break if this is disabled.",
+    "translation": "Storage Access Framework (SAF) сломается, если это отключить."
+   }
+  },
+  "com.google.android.email": {
+   "description": {
+    "original": "Newer versions of AOSP Mail are renamed to com.android.email and Gmail was migrated to com.google.android.gm",
+    "translation": "Более новые версии AOSP Mail переименованы в com.android.email, а Gmail мигрировал в com.google.android.gm"
+   }
+  },
+  "com.google.android.ext.services": {
+   "description": {
+    "original": "The ExtServices module updates framework components for core OS functionality such as notification ranking, autofill text-matching strategies, storage cache, package watchdog, and other services that run continually. This module is updatable, meaning it can receive updates to functionality outside of the normal Android release cycle.\nCan run before the user unlocks the device (direct-boot aware) and Android 9+ version have internet and location permissions.\n\nWARNING: Causes bootloop on most Android 11+ phones. This module is related to the Android mainline project (which is a useful project).There is no reason to mess with this.\n\nSources:\nhttps://source.android.com/devices/architecture/modular-system/extservices\nhttps://arstechnica.com/gadgets/2016/11/android-extensions-could-be-googles-plan-to-make-android-updates-suck-less/\nPithus analysis (Android 11): https://beta.pithus.org/report/e5e4a181082b88baf55e19aab0f9cb62e131d612eeaa73cddb510a52e0ff5c1a",
+    "translation": "Модуль ExtServices обновляет компоненты фреймворка для ключевых функций ОС, таких как ранжирование уведомлений, стратегии автозаполнения текстового соответствия, кэш хранилища, сторож пакетов и другие службы, работающие непрерывно. Этот модуль обновляемый, то есть может получать обновления функциональности вне обычного цикла релизов Android.\nМожет запускаться до разблокировки устройства (direct-boot aware), а версии Android 9+ имеют разрешения интернета и местоположения.\n\nВНИМАНИЕ: Вызывает бутлуп на большинстве телефонов Android 11+. Этот модуль связан с проектом Android mainline (полезный проект). Нет причины с ним связываться.\n\nИсточники:\nhttps://source.android.com/devices/architecture/modular-system/extservices\nhttps://arstechnica.com/gadgets/2016/11/android-extensions-could-be-googles-plan-to-make-android-updates-suck-less/\nАнализ Pithus (Android 11): https://beta.pithus.org/report/e5e4a181082b88baf55e19aab0f9cb62e131d612eeaa73cddb510a52e0ff5c1a"
+   }
+  },
+  "com.google.android.ext.shared": {
+   "description": {
+    "original": "Used to share common code between apps.",
+    "translation": "Используется для обмена общим кодом между приложениями."
+   }
+  },
+  "com.google.android.federatedcompute": {
+   "description": {
+    "original": "FederatedCompute.\nAnother component of OnDevicePersonalization. But this app learns things about users.\nIntroduced in Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization",
+    "translation": "FederatedCompute.\nЕщё один компонент OnDevicePersonalization. Но это приложение узнаёт о пользователях.\nПредставлено в Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization"
+   }
+  },
+  "com.google.android.gallery3d": {
+   "description": {
+    "original": "Built-in Gallery app.\nThe ID could be \"recycled\" by OEMs for their own gallery implementations.",
+    "translation": "Встроенное приложение Галерея.\nID может быть «переработан» OEM для собственных реализаций галереи."
+   }
+  },
+  "com.google.android.hotspot2.osulogin": {
+   "description": {
+    "original": "The sole purpose of the OsuLogin App is to provision credentials from the Wi-Fi network to the device and allow them to connect to Wi-Fi Hotspot 2.0. See https://hackanons.com/2021/07/osulogin-android-everything-you-need-to-know.html for more information.",
+    "translation": "Единственная цель приложения OsuLogin — провижинить учётные данные из сети Wi-Fi на устройство и позволить подключаться к Wi-Fi Hotspot 2.0. Подробнее см. https://hackanons.com/2021/07/osulogin-android-everything-you-need-to-know.html"
+   }
+  },
+  "com.google.android.modulemetadata": {
+   "description": {
+    "original": "Module that contains metadata about the list of modules on the device. And that’s about it.\nI wouldn't advise you to mess with it as it could break important modules (see #37)\nGood explanation of what android modules are : https://www.xda-developers.com/android-project-mainline-modules-explanation/",
+    "translation": "Модуль, содержащий метаданные о списке модулей на устройстве. И это примерно всё.\nНе советую с ним связываться, так как это может сломать важные модули (см. #37)\nХорошее объяснение, что такое модули Android: https://www.xda-developers.com/android-project-mainline-modules-explanation/"
+   }
+  },
+  "com.google.android.nearby.halfsheet": {
+   "description": {
+    "original": "Useless frameworks to Wi-Fi connections, USB tethering, auto, usage.\nEvery version has random code and the app is not running in the background.",
+    "translation": "Бесполезные фреймворки для Wi-Fi-подключений, USB-модема, авто, использования.\nКаждая версия содержит случайный код, и приложение не работает в фоне."
+   }
+  },
+  "com.google.android.networkstack": {
+   "description": {
+    "original": "Network Stack Components\nhttps://source.android.com/devices/architecture/modular-system/networking\nProvides common IP services, network connectivity monitoring, and captive login portal detection.\n",
+    "translation": "Компоненты Network Stack\nhttps://source.android.com/devices/architecture/modular-system/networking\nПредоставляет общие IP-службы, мониторинг сетевой связности и обнаружение captive-входа.\n"
+   }
+  },
+  "com.google.android.networkstack.overlay": {
+   "description": {
+    "original": "WiFi will not work after remove.",
+    "translation": "Wi-Fi не будет работать после удаления."
+   }
+  },
+  "com.google.android.networkstack.permissionconfig": {
+   "description": {
+    "original": "Network Stack Permission Configuration\nDefines a permission that enables modules to perform network-related tasks.\nhttps://source.android.com/devices/architecture/modular-system/networking\n",
+    "translation": "Конфигурация разрешений Network Stack\nОпределяет разрешение, позволяющее модулям выполнять сетевые задачи.\nhttps://source.android.com/devices/architecture/modular-system/networking\n"
+   }
+  },
+  "com.google.android.networkstack.tethering": {
+   "description": {
+    "original": "Used for USB and/or Wi-Fi tethering?",
+    "translation": "Используется для USB и/или Wi-Fi модема?"
+   }
+  },
+  "com.google.android.networkstack.tethering.overlay": {
+   "description": {
+    "original": "Needed for tethering? I found: arrays.xml\narray name (config_tether_usb_regexs)\nitem rndis d\nitem usb d",
+    "translation": "Нужен для модема? Нашёл: arrays.xml\narray name (config_tether_usb_regexs)\nitem rndis d\nitem usb d"
+   }
+  },
+  "com.google.android.ondevicepersonalization.services": {
+   "description": {
+    "original": "OnDevicePersonalization.\nAnother thing to AdServices privacy sandbox.\nIntroduced in Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization",
+    "translation": "OnDevicePersonalization.\nЕщё одна вещь к песочнице приватности AdServices.\nПредставлено в Android 13.\nhttps://source.android.com/docs/core/ota/modular-system/ondevicepersonalization"
+   }
+  },
+  "com.google.android.overlay.managedprovisioning": {
+   "description": {
+    "original": "In code I have seen lists of some system apps and stuff of `managedprovisioning` user.\nSafe to remove if you removed `com.android.managedprovisioning`.\nBut it probably doesn't affect anything.",
+    "translation": "В коде я видел списки некоторых системных приложений пользователя `managedprovisioning`.\nБезопасно удалять, если вы удалили `com.android.managedprovisioning`.\nНо, вероятно, ни на что не влияет."
+   }
+  },
+  "com.google.android.overlay.modules.captiveportallogin.forframework": {
+   "description": {
+    "original": "Configs default captiveportallogin. (not needed)\nNo effects after remove.",
+    "translation": "Конфиги captiveportallogin по умолчанию. (не нужны)\nНет эффектов после удаления."
+   }
+  },
+  "com.google.android.overlay.modules.ext.services": {
+   "description": {
+    "original": "It's overlay that depends on (com.google.android.ext.services)",
+    "translation": "Это оверлей, зависящий от (com.google.android.ext.services)"
+   },
+   "warning": {
+    "original": "Removing it causes bootloop.",
+    "translation": "Удаление вызывает бутлуп."
+   }
+  },
+  "com.google.android.overlay.modules.permissioncontroller": {
+   "description": {
+    "original": "I only detect on this app: help_app_permissions (link below). It looks very useless, not needed.\nIt doesnt affect com.google.android.permissioncontroller",
+    "translation": "Обнаружил в этом приложении только: help_app_permissions (ссылка ниже). Выглядит очень бесполезным, не нужен.\nНе влияет на com.google.android.permissioncontroller"
+   },
+   "warning": {
+    "original": "when disabling this package on a Samsung N960F running Android Q, the pop-up UI reverts. Disabling this package (as it's an overlay) will also put the pop-up UI to (like full-screen notification) to the center instead of the bottom.",
+    "translation": "При отключении этого пакета на Samsung N960F под Android Q всплывающий UI возвращается. Отключение этого пакета (как оверлея) также поместит всплывающий UI (как полноэкранное уведомление) в центр вместо низа."
+   }
+  },
+  "com.google.android.overlay.modules.permissioncontroller.forframework": {
+   "description": {
+    "original": "config_incidentReportApproverPackage\nIt looks very useless.\nNot needed, it doesnt affect on (com.google.android.permissioncontroller)",
+    "translation": "config_incidentReportApproverPackage\nВыглядит очень бесполезным.\nНе нужен, не влияет на (com.google.android.permissioncontroller)"
+   }
+  },
+  "com.google.android.overlay.permissioncontroller": {
+   "description": {
+    "original": "Breaks Google Play System updates (GPSu), related to Project Mainline. Page on Settings will crash altogether, or ask Play Store to be updated.\nhttps://support.google.com/product-documentation/answer/14343500",
+    "translation": "Ломает системные обновления Google Play (GPSu), связанные с Project Mainline. Страница в настройках целиком вылетит или попросит обновить Play Store.\nhttps://support.google.com/product-documentation/answer/14343500"
+   }
+  },
+  "com.google.android.packageinstaller": {
+   "description": {
+    "original": "Google package installer. Seems to replace com.android.packageinstaller on newer phones. It is strangely not needed on older devices (you can still install APKs without it by using the AOSP package installer) but since Android 9, it also handles permissions control and could bootloop your device if removed.\nOn Android 8.1, disabling the app also disabled the 'Permissions' settings within all the apps. Besides that, I couldn't install an '.apk' file download from outside the Play Store.\nSource: https://source.android.com/docs/core/architecture/modular-system/permissioncontroller.",
+    "translation": "Установщик пакетов Google. Похоже, заменяет com.android.packageinstaller на новых телефонах. Странно, но на старых устройствах не нужен (APK по-прежнему можно устанавливать без него через установщик пакетов AOSP), но начиная с Android 9 также обрабатывает контроль разрешений и может вызвать бутлуп при удалении.\nНа Android 8.1 отключение приложения также отключило настройки «Разрешения» внутри всех приложений. Кроме того, я не мог установить файл ‘.apk’, скачанный вне Play Store.\nИсточник: https://source.android.com/docs/core/architecture/modular-system/permissioncontroller."
+   }
+  },
+  "com.google.android.packageinstaller.a_overlay": {
+   "description": {
+    "original": "Gives ability to install, update or remove applications on the device.\nIf you delete this package, your phone will probably bootloop.\n",
+    "translation": "Даёт возможность устанавливать, обновлять или удалять приложения на устройстве.\nЕсли удалить этот пакет, телефон, вероятно, уйдёт в бутлуп.\n"
+   }
+  },
+  "com.google.android.permissioncontroller": {
+   "description": {
+    "original": "Permission controller\nControls app permissions.\nhttps://source.android.com/devices/architecture/modular-system/permissioncontroller",
+    "translation": "Контроллер разрешений\nУправляет разрешениями приложений.\nhttps://source.android.com/devices/architecture/modular-system/permissioncontroller"
+   }
+  },
+  "com.google.android.photopicker": {
+   "description": {
+    "original": "Photo picker\nProvides a browsable interface that presents the user with their media library, sorted by date from newest to oldest. Safe, built-in way for users to grant your app access to only selected images and videos, instead of their entire media library.\nhttps://developer.android.com/training/data-storage/shared/photopicker",
+    "translation": "Выбор фотографий\nПредоставляет просматриваемый интерфейс с медиатекой пользователя, отсортированной по дате от новых к старым. Безопасный встроенный способ для пользователей разрешить вашему приложению доступ только к выбранным изображениям и видео вместо всей медиатеки.\nhttps://developer.android.com/training/data-storage/shared/photopicker"
+   }
+  },
+  "com.google.android.printservice.recommendation": {
+   "description": {
+    "original": "I think this has to do with recommending a printservice app you can get from the Play store. I think printing still works with this off.",
+    "translation": "Думаю, это связано с рекомендацией приложения службы печати из Play Store. Думаю, печать с этим выключенным всё равно работает."
+   }
+  },
+  "com.google.android.providers.media.module": {
+   "description": {
+    "original": "In Android 11+ this provides file access to apps without \"Manage All Files\" permission. In previous versions it's just an index of all audio-visual (no text) files in the user's file-system (`/sdcard/`, `/storage/emulated/0/`, etc...). This allows music-players and photo-galleries to list files quickly, without caching their own indices..\nContent providers encapsulate data, providing centralized management of data shared between apps.",
+    "translation": "В Android 11+ предоставляет приложениям доступ к файлам без разрешения «Manage All Files». В предыдущих версиях это просто индекс всех аудиовизуальных (без текста) файлов в файловой системе пользователя (`/sdcard/`, `/storage/emulated/0/` и т.д.). Это позволяет музыкальным плеерам и фотогалереям быстро перечислять файлы без кэширования собственных индексов..\nПровайдеры контента инкапсулируют данные, обеспечивая централизованное управление данными, общими между приложениями."
+   },
+   "warning": {
+    "original": "Breaks file browsers and other forms of file access.",
+    "translation": "Ломает файловые браузеры и другие формы доступа к файлам."
+   }
+  },
+  "com.google.android.safetycenter.resources": {
+   "description": {
+    "original": "Google Safe Browsing.",
+    "translation": "Google Безопасный просмотр."
+   },
+   "warning": {
+    "original": "Crashes Security and Privacy settings if removed.",
+    "translation": "Вызывает вылет настроек «Безопасность и конфиденциальность» при удалении."
+   }
+  },
+  "com.google.android.sdksandbox": {
+   "description": {
+    "original": "Introduced in Android 13 privacy sandbox beta disabled on default.\nCauses bootloop. Maybe this component is not only for privacy... (I think it's for testing privacy sandbox using Android Studio.)\nhttps://source.android.com/docs/core/ota/modular-system/adservices\nCause BOOTLOOP.",
+    "translation": "Представлено в Android 13 (бета Privacy Sandbox), по умолчанию отключено.\nВызывает бутлуп. Возможно, этот компонент нужен не только для приватности... (Думаю, это для тестирования Privacy Sandbox через Android Studio.)\nhttps://source.android.com/docs/core/ota/modular-system/adservices\nВызывает БУТЛУП."
+   }
+  },
+  "com.google.android.speech.pumpkin": {
+   "description": {
+    "original": "PumpkinService\nHas something to speech.",
+    "translation": "PumpkinService\nИмеет что-то к речи."
+   }
+  },
+  "com.google.mainline.adservices": {
+   "description": {
+    "original": "Adservices Train Version Package. AdServices too.\nuses ondevicepersonalization.\nIntroduced in Android 13\nNOTE: This package is a mandatory mainline module, which is also not documented. I don't trust it when it comes to adservices.",
+    "translation": "Пакет версии AdServices Train. Тоже AdServices.\nиспользует ondevicepersonalization.\nПредставлено в Android 13\nПРИМЕЧАНИЕ: этот пакет — обязательный модуль mainline, также не задокументированный. Я ему не доверяю, когда речь об AdServices."
+   }
+  },
+  "org.chromium.webview_shell": {
+   "description": {
+    "original": "Simple Browser for WebView tester used in AOSP.",
+    "translation": "Простой браузер для тестера WebView, используемого в AOSP."
+   }
+  },
+  "com.asurion.android.mobilerecovery.att": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.android.mobilerecovery.sprint": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.android.mobilerecovery.sprint.vpl": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.android.protech.att": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.android.verizon.vms": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.home.sprint": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.asurion.home.sprint.vpl": {
+   "warning": {
+    "original": "This app is developed by Asurion, a US company whose business is to sell insurances. All US carriers use Asurion for the phone insurances.",
+    "translation": "Это приложение разработано Asurion, американской компанией, чей бизнес — продавать страховки. Все американские операторы используют Asurion для телефонных страховок."
+   }
+  },
+  "com.att.callprotect": {
+   "warning": {
+    "original": "Never trust an app that automatically blocks spam calls.",
+    "translation": "Никогда не доверяйте приложению, которое автоматически блокирует спам-звонки."
+   }
+  },
+  "com.aura.oobe.samsung": {
+   "warning": {
+    "original": "This app is developed by IronSource, an Israeli advertising company.",
+    "translation": "Это приложение разработано IronSource, израильской рекламной компанией."
+   }
+  },
+  "com.aura.oobe.samsung.gl": {
+   "warning": {
+    "original": "This app is developed by IronSource, an Israeli advertising company.",
+    "translation": "Это приложение разработано IronSource, израильской рекламной компанией."
+   }
+  },
+  "com.motorola.carrierconfig": {
+   "warning": {
+    "original": "Disabling this app may cause network-related issues",
+    "translation": "Отключение этого приложения может вызывать проблемы, связанные с сетью"
+   }
+  },
+  "com.motorola.service.vzw.entitlement": {
+   "warning": {
+    "original": "Deleting this package whill disable Hotspot functionality if you're a Verizon client. What you can do is preventing the phone from notifying the carrier about when you use hotspot.",
+    "translation": "Удаление этого пакета отключит функцию точки доступа, если вы клиент Verizon. Что вы можете сделать — запретить телефону уведомлять оператора о вашем использовании точки доступа."
+   }
+  },
+  "com.sprint.ms.cdm": {
+   "warning": {
+    "original": "NEVER install a MDM tool on your personal phone.",
+    "translation": "НИКОГДА не устанавливайте MDM-инструмент на личном телефоне."
+   }
+  },
+  "com.tmobile.services.nameid": {
+   "warning": {
+    "original": "Never trust a company which promotes call ID/spam blocking features.",
+    "translation": "Никогда не доверяйте компании, продвигающей функции определения звонящего/блокировки спама."
+   }
+  },
+  "com.verizon.obdm": {
+   "warning": {
+    "original": "Removing modules-related packages may not be safe since Android 11.",
+    "translation": "Удаление модульных пакетов может быть небезопасно начиная с Android 11."
+   }
+  },
+  "com.vzw.apnlib": {
+   "warning": {
+    "original": "Removing it prevents calling or texting (breaks WiFi calling). On Auto Optimization, it causes auto reboots.",
+    "translation": "Удаление не даст звонить или писать (ломает WiFi-звонки). При Auto Optimization вызывает автоматические перезагрузки."
+   }
+  },
+  "com.android.chrome": {
+   "warning": {
+    "original": "Removing the app may break creating and storing passkeys on your phone, so keep this enabled if you want to use that form of authentication. Google Play Services can also provide this functionality on some devices. When Chrome is updated via the Play Store, the Trichrome Library is also updated automatically. If Chrome is disabled or removed, it may impact WebView functionality.\nThis is because Chrome, WebView, and the Trichrome Library work together as a bundle starting from Android 10 (API 29) and above.",
+    "translation": "Удаление приложения может сломать создание и хранение ключей доступа на телефоне, поэтому держите его включенным, если хотите использовать эту форму аутентификации. Сервисы Google Play также могут предоставлять эту функцию на некоторых устройствах. Когда Chrome обновляется через Play Store, Trichrome Library также обновляется автоматически. Если Chrome отключён или удалён, это может повлиять на работу WebView.\nЭто потому, что Chrome, WebView и Trichrome Library работают вместе как пакет начиная с Android 10 (API 29) и выше."
+   }
+  },
+  "com.google.android.apps.messaging": {
+   "warning": {
+    "original": "Once disabled/uninstalled, even if reinstalled, a factory reset may be required to re-obtain full functionality.",
+    "translation": "После отключения/удаления, даже при переустановке, может потребоваться сброс к заводским настройкам для восстановления полной функциональности."
+   }
+  },
+  "com.google.android.apps.nbu.files": {
+   "warning": {
+    "original": "Android itself provides the options to clean up your device in Settings.",
+    "translation": "Сам Android предоставляет возможности очистки устройства в настройках."
+   }
+  },
+  "com.google.android.apps.nexuslauncher": {
+   "warning": {
+    "original": "Your system will break if there is no other launcher. So, download another launcher before removing it.",
+    "translation": "Ваша система сломается, если другого лаунчера нет. Поэтому скачайте другой лаунчер перед удалением."
+   }
+  },
+  "com.google.android.apps.turbo": {
+   "warning": {
+    "original": "Breaks battery settings.",
+    "translation": "Ломает настройки батареи."
+   }
+  },
+  "com.google.android.apps.wellbeing": {
+   "warning": {
+    "original": "It is a hard dependency for the settings app on Android 12+ on Pixel phones. After uninstalling, there will be an empty entry on Settings. Rebooting should make it disappear.",
+    "translation": "Это жёсткая зависимость приложения настроек на Android 12+ на телефонах Pixel. После удаления в настройках останется пустая запись. Перезагрузка должна её убрать."
+   }
+  },
+  "com.google.android.deskclock": {
+   "warning": {
+    "original": "On some phones, removing this makes it so alarms and notifications only vibrate and don't make any sound (via any installed app), and makes the 'Alarm' section unavailable in 'Settings > Sound & Vibration'",
+    "translation": "На некоторых телефонах удаление приводит к тому, что будильники и уведомления только вибрируют и не издают звука (через любое установленное приложение), и делает раздел «Будильник» недоступным в «Настройки > Звук и вибрация»"
+   }
+  },
+  "com.google.android.gms": {
+   "warning": {
+    "original": "Removing Google Play Services can cause bootloops. If you use “Find My Device”, you will need to remove it from the \"Device admin apps\" settings panel to be able to remove this package.",
+    "translation": "Удаление Сервисов Google Play может вызывать бутлупы. Если вы используете «Найти моё устройство», нужно убрать его из настроек «Приложения-администраторы устройства», чтобы удалить этот пакет."
+   }
+  },
+  "com.google.android.googlequicksearchbox": {
+   "warning": {
+    "original": "Disabling this package also breaks the Ok Google Search functionality as well as Google Lens.",
+    "translation": "Отключение этого пакета также ломает функцию поиска Ok Google и Google Lens."
+   }
+  },
+  "com.google.android.gsf.login": {
+   "warning": {
+    "original": "Safe to remove if you don't use a Google account.",
+    "translation": "Безопасно удалять, если вы не используете аккаунт Google."
+   }
+  },
+  "com.google.android.inputmethod.latin": {
+   "warning": {
+    "original": "Make sure you have another installed before you disable.",
+    "translation": "Убедитесь, что установлена другая клавиатура, прежде чем отключать."
+   }
+  },
+  "com.google.android.launcher": {
+   "warning": {
+    "original": "Make sure you have another installed before you disable.",
+    "translation": "Убедитесь, что установлена другая клавиатура, прежде чем отключать."
+   }
+  },
+  "com.google.android.marvin.talkback": {
+   "warning": {
+    "original": "Removal causes com.motorola.dynamicvolume to not display the respective volume for individual apps when the volume button pressed. Seems to revert to an older (maybe testing) version of the dynamicvolume package?",
+    "translation": "Удаление приводит к тому, что com.motorola.dynamicvolume не отображает соответствующий уровень громкости для отдельных приложений при нажатии кнопки громкости. Похоже, возвращается к старой (возможно, тестовой) версии пакета dynamicvolume?"
+   }
+  },
+  "com.google.android.pixel.setupwizard": {
+   "warning": {
+    "original": "Removing the package breaks the Google Play System update page found on \"Security & privacy\".",
+    "translation": "Удаление пакета ломает страницу системного обновления Google Play в разделе «Безопасность и конфиденциальность»."
+   }
+  },
+  "com.google.android.setupwizard": {
+   "warning": {
+    "original": "Oddly enough, disabling/uninstalling this package will break mobile identity management which could be used by apps (for example your bank) to authenticate you.",
+    "translation": "Странно, но отключение/удаление этого пакета ломает управление мобильной идентичностью, которое может использоваться приложениями (например, вашим банком) для вашей аутентификации."
+   }
+  },
+  "com.google.android.webview": {
+   "warning": {
+    "original": "Installing a third-party webview requires root.",
+    "translation": "Установка стороннего WebView требует рута."
+   }
+  },
+  "com.google.ar.core": {
+   "warning": {
+    "original": "Disabling it can mess with apps that use it, like Pokemon GO.",
+    "translation": "Отключение может нарушить работу приложений, использующих его, например Pokemon GO."
+   }
+  },
+  "com.haoba.btsmart": {
+   "warning": {
+    "original": "May only be needed if you use Uniherts Ear Buds (Unibuds)",
+    "translation": "Может понадобиться только если вы используете Uniherts Ear Buds (Unibuds)"
+   }
+  },
+  "com.mediatek": {
+   "warning": {
+    "original": "Removing the app will cause bootloop.",
+    "translation": "Удаление приложения вызовет бутлуп."
+   }
+  },
+  "com.mediatek.capctrl.service": {
+   "warning": {
+    "original": "Removing this package will break key telephony functions, such as SIM detection and carrier configuration, and cause com.android.phone to crash repeatedly.",
+    "translation": "Удаление этого пакета сломает ключевые телефонные функции, такие как обнаружение SIM и конфигурацию оператора, и вызовет повторяющиеся вылеты com.android.phone."
+   }
+  },
+  "com.mediatek.ims.pco": {
+   "warning": {
+    "original": "Maybe needed if you use IMS",
+    "translation": "Может понадобиться, если вы используете IMS"
+   }
+  },
+  "com.qti.qualcomm.datastatusnotification": {
+   "warning": {
+    "original": "On HyperOS, disabling this package results in the mobile networks section to break as well as SIMs showing no service.",
+    "translation": "На HyperOS отключение этого пакета приводит к поломке раздела мобильных сетей и SIM без обслуживания."
+   }
+  },
+  "com.qualcomm.qcrilmsgtunnel": {
+   "warning": {
+    "original": "Breaks calls after a reboot on some phones",
+    "translation": "Ломает звонки после перезагрузки на некоторых телефонах"
+   }
+  },
+  "com.touchtype.swiftkey": {
+   "warning": {
+    "original": "Default keyboard on some Nokia and Huawei phones. Make sure you have another keyboard app before disabling this.",
+    "translation": "Клавиатура по умолчанию на некоторых телефонах Nokia и Huawei. Убедитесь, что установлено другое приложение клавиатуры, прежде чем отключать."
+   }
+  },
+  "jp.co.omronsoft.openwnn": {
+   "warning": {
+    "original": "Make sure you've another one installed before you disable.",
+    "translation": "Убедитесь, что прежде чем отключать, установлено другое приложение клавиатуры."
+   }
+  },
+  "vendor.qti.hardware.cacert.server": {
+   "warning": {
+    "original": "Probably a bad idea to disable; could mess with device security.",
+    "translation": "Вероятно, плохая идея отключать; может нарушить безопасность устройства."
+   }
+  },
+  "com.android.keyguard": {
+   "warning": {
+    "original": "Breaks home and recents button on Xiaomi Mi Pad.",
+    "translation": "Ломает кнопки домой и недавних на Xiaomi Mi Pad."
+   }
+  },
+  "com.android.role.notes.enabled": {
+   "warning": {
+    "original": "Removing the package breaks seamless disabling and enabling of the developer options on Google Pixels.",
+    "translation": "Удаление пакета ломает бесшовное отключение и включение параметров разработчика на Google Pixel."
+   }
+  },
+  "com.android.thememanager": {
+   "warning": {
+    "original": "Disabling will break the ability to change the lock-screen wallpaper and ringtones in the OEM clock app.",
+    "translation": "Отключение сломает возможность менять обои экрана блокировки и рингтоны в OEM-часах."
+   }
+  },
+  "com.android.unisoc.telephony.server": {
+   "warning": {
+    "original": "Removal will break incoming calls.",
+    "translation": "Удаление сломает входящие звонки."
+   }
+  },
+  "com.chaozhuo.filemanager": {
+   "warning": {
+    "original": "You must allow 'location & phone calls' permission to run.",
+    "translation": "Для запуска необходимо разрешить «местоположение и телефонные звонки»."
+   }
+  },
+  "com.coloros.appmanager": {
+   "warning": {
+    "original": "GameSpace's game assistant does not work after uninstalling this package.",
+    "translation": "Игровой помощник GameSpace не работает после удаления этого пакета."
+   }
+  },
+  "com.coloros.exsystemservice": {
+   "warning": {
+    "original": "Disabling or uninstalling this package may break core functions such as double-tap-to-wake or other gesture-based features.",
+    "translation": "Отключение или удаление этого пакета может сломать ключевые функции, такие как двойное касание для пробуждения или другие жест-based функции."
+   }
+  },
+  "com.coloros.ocs.opencapabilityservice": {
+   "warning": {
+    "original": "If removed, live alerts will stop working.",
+    "translation": "Если удалить, живые оповещения перестанут работать."
+   }
+  },
+  "com.coloros.oshare": {
+   "warning": {
+    "original": "Removing this app will break the functionality to share photos directly from ColorOS Photos app and break the 'share with' prompt after taking a screenshot.",
+    "translation": "Удаление этого приложения сломает возможность делиться фотографиями напрямую из приложения Фото ColorOS и сломает запрос «поделиться через» после скриншота."
+   }
+  },
+  "com.coloros.video": {
+   "warning": {
+    "original": "Using inbuilt screen recorder you won't be able to open the recorded video from the notification view.",
+    "translation": "С помощью встроенного рекордера экрана вы не сможете открыть записанное видео из уведомления."
+   }
+  },
+  "com.coloros.weather2": {
+   "warning": {
+    "original": "Removal seems to trigger a bootloop on some phones.",
+    "translation": "Удаление, похоже, вызывает бутлуп на некоторых телефонах."
+   }
+  },
+  "com.coloros.wifibackuprestore": {
+   "warning": {
+    "original": "Removal would cause the Backup and Restore to unable to backup locally-stored Wi-Fi access points and credentials.",
+    "translation": "Удаление приведёт к тому, что Backup and Restore не сможет бэкапить локально хранящиеся точки доступа Wi-Fi и учётные данные."
+   }
+  },
+  "com.google.android.tungsten.setupwraith": {
+   "warning": {
+    "original": "Removing it crashes sound related system settings and breaks volume control on Sony Bravia TV.",
+    "translation": "Удаление приводит к вылету системных настроек звука и ломает управление громкостью на Sony Bravia TV."
+   }
+  },
+  "com.huawei.android.dsdscardmanager": {
+   "warning": {
+    "original": "Upon removing, sim card management in settings will no longer work.",
+    "translation": "При удалении управление SIM-картами в настройках перестанет работать."
+   }
+  },
+  "com.huawei.android.hwaps": {
+   "warning": {
+    "original": "Upon removing, Intelligent Resolution will be not available, and screen resolution cannot be changed in settings.",
+    "translation": "При удалении Intelligent Resolution станет недоступно, и разрешение экрана нельзя будет изменить в настройках."
+   }
+  },
+  "com.huawei.android.internal.app": {
+   "warning": {
+    "original": "This may break the sharing function in some apps causing them to crash.",
+    "translation": "Может сломать функцию обмена в некоторых приложениях, вызывая их вылеты."
+   }
+  },
+  "com.huawei.android.launcher": {
+   "warning": {
+    "original": "Make sure you've another installed before you disable.\nMaybe you'll need this package for the recent apps feature to work (even if you have another launcher installed)",
+    "translation": "Убедитесь, что прежде чем отключать, установлено другое приложение.\nВозможно, этот пакет понадобится для работы недавних приложений (даже если установлен другой лаунчер)"
+   }
+  },
+  "com.huawei.android.thememanager": {
+   "warning": {
+    "original": "After uninstalling the app, setting wallpapers directly will no longer work, but the wallpaper entry in the Settings app will still let you choose wallpapers. Without this package, you may no longer be able to change a notification sound.",
+    "translation": "После удаления приложения установка обоев напрямую перестанет работать, но пункт обоев в приложении настроек по-прежнему позволит выбирать обои. Без этого пакета вы, возможно, не сможете менять звук уведомления."
+   }
+  },
+  "com.huawei.hwid": {
+   "warning": {
+    "original": "This may break apps like InPost Mobile",
+    "translation": "Может сломать приложения вроде InPost Mobile"
+   }
+  },
+  "com.huawei.ohos.inputmethod": {
+   "warning": {
+    "original": "Make sure to have another keyboard app installed before uninstalling it",
+    "translation": "Убедитесь, что перед удалением установлено другое приложение клавиатуры"
+   }
+  },
+  "com.huawei.webview": {
+   "warning": {
+    "original": "Make sure to have another Webview before uninstalling it or some apps may not work properly and crash.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот, иначе некоторые приложения могут работать неправильно и вылетать."
+   }
+  },
+  "com.lenovo.launcher": {
+   "warning": {
+    "original": "Make sure have installed another launcher before debloating this app",
+    "translation": "Убедитесь, что перед дебатом этого приложения установлен другой лаунчер"
+   }
+  },
+  "com.lge.ime.solution.text": {
+   "warning": {
+    "original": "On LG G6 (and maybe on other LG phones) removing this may cause the LG keyboard to stop inputing characters. Make sure to use another keyboard before removing this package.",
+    "translation": "На LG G6 (и, возможно, других телефонах LG) удаление может привести к тому, что клавиатура LG перестанет вводить символы. Перед удалением этого пакета используйте другую клавиатуру."
+   }
+  },
+  "com.lge.smartdoctor.webview": {
+   "warning": {
+    "original": "Make sure to have another Webview before uninstalling it or some apps may not work properly and crash.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот, иначе некоторые приложения могут работать неправильно и вылетать."
+   }
+  },
+  "com.lge.task": {
+   "warning": {
+    "original": "Removing the package will cause LG Calendar to stop working.",
+    "translation": "Удаление пакета приведёт к остановке работы Календаря LG."
+   }
+  },
+  "com.mi.webkit.core": {
+   "warning": {
+    "original": "Make sure to have another Webview before uninstalling it or some apps may not work properly and crash.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот, иначе некоторые приложения могут работать неправильно и вылетать."
+   }
+  },
+  "com.miui.core": {
+   "warning": {
+    "original": "Removing this package causes the Settings app to crash when searching in Settings. May also cause bootloops in MIUI < 13.0.6",
+    "translation": "Удаление этого пакета приводит к вылету приложения настроек при поиске в настройках. Также может вызывать бутлупы в MIUI < 13.0.6"
+   }
+  },
+  "com.miui.freeform": {
+   "warning": {
+    "original": "Removing the package may cause the floating windows to stop working on some devices.",
+    "translation": "Удаление пакета может привести к остановке работы плавающих окон на некоторых устройствах."
+   }
+  },
+  "com.miui.gallery": {
+   "warning": {
+    "original": "Removing will break the send screenshot feature (swipe 3 fingers to show the screenshot preview)",
+    "translation": "Удаление сломает функцию отправки скриншотов (свайп тремя пальцами для показа превью скриншота)"
+   }
+  },
+  "com.miui.global.packageinstaller": {
+   "warning": {
+    "original": "Removal causes bootloop on Xiaomi EU ROMs.",
+    "translation": "Удаление вызывает бутлуп на Xiaomi EU ROM."
+   }
+  },
+  "com.miui.guardprovider": {
+   "warning": {
+    "original": "Removing this package will very likely break any app installation/update.\nBefore removing, disable security things in MIUI security app.\nOn HyperOS this module is responsible for showing the 'Install via USB' prompt when installing apps via ADB (enabled through developer options, requires Mi account the first time).",
+    "translation": "Удаление этого пакета, скорее всего, сломает любую установку/обновление приложений.\nПеред удалением отключите безопасность в приложении безопасности MIUI.\nНа HyperOS этот модуль отвечает за показ запроса «Установить по USB» при установке приложений по ADB (включено через параметры разработчика, при первом разе требуется Mi Account)."
+   }
+  },
+  "com.miui.home": {
+   "warning": {
+    "original": "If you remove this package on devices based on MIUI 12+ with Android 11+, you will loose navigation gestures and recent apps view even with a 3rd party launcher.\nMake sure you've installed another launcher before you disable",
+    "translation": "Если вы удалите этот пакет на устройствах на базе MIUI 12+ с Android 11+, вы потеряете жесты навигации и просмотр недавних приложений даже со сторонним лаунчером.\nУбедитесь, что прежде чем отключать, установлен другой лаунчер"
+   }
+  },
+  "com.miui.notification": {
+   "warning": {
+    "original": "notification settings in the settings menu will be broken without this package. The app is mandatory to enable notifications of apps that have been disabled before.",
+    "translation": "Настройки уведомлений в меню настроек будут сломаны без этого пакета. Приложение обязательно для включения уведомлений приложений, которые были отключены ранее."
+   }
+  },
+  "com.miui.phrase": {
+   "warning": {
+    "original": "Disabling causes a crash when touching the \"Frequent phrases\" item. (The crash occurs in the application that invoked the context menu with this item)",
+    "translation": "Отключение вызывает вылет при касании пункта «Частые фразы». (Вылет происходит в приложении, вызвавшем контекстное меню с этим пунктом)"
+   }
+  },
+  "com.miui.securityadd": {
+   "warning": {
+    "original": "Removing the app may cause bootloops in MIUI version below 13.",
+    "translation": "Удаление приложения может вызывать бутлупы в MIUI ниже 13."
+   }
+  },
+  "com.miui.securitycenter": {
+   "warning": {
+    "original": "Removing the app may cause bootloops. It does not cause bootloops in Redmi Pad or MIUI 13 onwards, but you will lose some functionality like the battery status/usage page, as well as the app usage/removal page.",
+    "translation": "Удаление приложения может вызывать бутлупы. Оно не вызывает бутлупы на Redmi Pad или начиная с MIUI 13, но вы потеряете некоторые функции, такие как страница статуса/использования батареи, а также страница использования/удаления приложений."
+   }
+  },
+  "com.miui.securitycore": {
+   "warning": {
+    "original": "Removing the app may cause bootloops. On Miui 13 and above, it doesn't cause bootloops, and the performance appears very similar.",
+    "translation": "Удаление приложения может вызывать бутлупы. На Miui 13 и выше бутлупов нет, и производительность выглядит очень похожей."
+   }
+  },
+  "com.miui.systemui.carriers.overlay": {
+   "warning": {
+    "original": "Removing the package breaks LTE connection.",
+    "translation": "Удаление пакета ломает LTE-соединение."
+   }
+  },
+  "com.miuix.editor": {
+   "warning": {
+    "original": "If removed, it will fall back to the Android's standard text action toolbar.",
+    "translation": "Если удалить, будет fallback к стандартной текстовой панели действий Android."
+   }
+  },
+  "com.motorola.android.fota": {
+   "warning": {
+    "original": "Breaks OTA updates",
+    "translation": "Ломает OTA-обновления"
+   }
+  },
+  "com.motorola.android.providers.settings": {
+   "warning": {
+    "original": "Some of the device settings will crash continuously.",
+    "translation": "Некоторые настройки устройства будут непрерывно вылетать."
+   }
+  },
+  "com.motorola.bach.modemstats": {
+   "warning": {
+    "original": "It will adversely influence the data usage and connectivity if disabled.",
+    "translation": "Негативно повлияет на использование данных и связность при отключении."
+   }
+  },
+  "com.motorola.ccc.ota": {
+   "warning": {
+    "original": "Breaks OTA updates",
+    "translation": "Ломает OTA-обновления"
+   }
+  },
+  "com.motorola.launcher3": {
+   "warning": {
+    "original": "Uninstalling this breaks the Recents screen in across launchers",
+    "translation": "Удаление ломает экран недавних во всех лаунчерах"
+   }
+  },
+  "com.nearme.statistics.rom": {
+   "warning": {
+    "original": "Removing it may break the search feature in the settings on some ColorOS versions.",
+    "translation": "Удаление может сломать функцию поиска в настройках на некоторых версиях ColorOS."
+   }
+  },
+  "com.oneplus.camera.service": {
+   "warning": {
+    "original": "may cause a bootloop when using a custom ROM on Android 14 (in this case, Nameless AOSP). Does not affect users running OxygenOS.",
+    "translation": "Может вызывать бутлуп при использовании кастомной прошивки на Android 14 (в данном случае Nameless AOSP). Не влияет на пользователей OxygenOS."
+   }
+  },
+  "com.oneplus.mms": {
+   "warning": {
+    "original": "Make sure to install another SMS app to not lose that functionality",
+    "translation": "Установите другое SMS-приложение, чтобы не потерять эту функциональность"
+   }
+  },
+  "com.oplus.appplatform": {
+   "warning": {
+    "original": "May cause a bootloop on some phones if removed.",
+    "translation": "Может вызывать бутлуп на некоторых телефонах при удалении."
+   }
+  },
+  "com.oplus.cosa": {
+   "warning": {
+    "original": "Removing this package prevents the OnePlus Game Center to detect games.",
+    "translation": "Удаление этого пакета не даёт OnePlus Game Center обнаруживать игры."
+   }
+  },
+  "com.oplus.deepthinker": {
+   "warning": {
+    "original": "Removing it on ColorOS 12.0 or above will cause the battery menu to not show the power consumption curve. This can cause a bootloop.",
+    "translation": "Удаление на ColorOS 12.0 или выше приведёт к тому, что меню батареи не будет показывать кривую энергопотребления. Это может вызвать бутлуп."
+   }
+  },
+  "com.oplus.metis": {
+   "warning": {
+    "original": "If removed, live alerts will only work when changing volume modes and personal hotspot.",
+    "translation": "Если удалить, живые оповещения будут работать только при смене режимов громкости и персональной точки доступа."
+   }
+  },
+  "com.oplus.safecenter": {
+   "warning": {
+    "original": "Breaks app lock feature when disabled, all other features work. Uninstalling on OxygenOS 15 makes the phone unusable!",
+    "translation": "Ломает функцию блокировки приложений при отключении, все остальные функции работают. Удаление на OxygenOS 15 сделает телефон непригодным к использованию!"
+   }
+  },
+  "com.oplus.trafficmonitor": {
+   "warning": {
+    "original": "If removed, the 'Data Usage' option under 'Mobile network' will not work. App Info screen's 'Data usage' option will also disappear.",
+    "translation": "Если удалить, опция «Использование данных» в разделе «Мобильная сеть» не будет работать. Опция «Использование данных» на экране сведений о приложении также исчезнет."
+   }
+  },
+  "com.oplus.wifibackuprestore": {
+   "warning": {
+    "original": "Removing this package may have similar effects of removing `com.coloros.wifibackuprestore` as this could also break local wifi credential backups functionality without it. However, it's effects is only tested with ColorOS devices with similar package before Oneplus merge.",
+    "translation": "Удаление этого пакета может иметь похожие эффекты с удалением `com.coloros.wifibackuprestore`, так как также может сломать функциональность локальных бэкапов Wi-Fi учётных данных без него. Однако его эффекты тестировались только на устройствах ColorOS с похожим пакетом до слияния Oneplus."
+   }
+  },
+  "com.oppo.webview": {
+   "warning": {
+    "original": "Make to have another Webview before uninstalling it or some apps may not work properly.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот, иначе некоторые приложения могут работать неправильно."
+   }
+  },
+  "com.osp.app.signin": {
+   "warning": {
+    "original": "Settings app will crash on Android 11. Should work fine in other versions of Android.",
+    "translation": "Приложение настроек вылетит на Android 11. В других версиях Android должно работать нормально."
+   }
+  },
+  "com.samsung.android.app.contacts": {
+   "warning": {
+    "original": "After removing the app, you will no longer be able to access Contacts from the Samsung dialer app.\nThis will also prevent the user from modifying the Safety and emergency tab within the Samsung Android native settings app. Specifically the Medical info & Emergency contacts. This information is pulled on the lockscreen by first responders or in emergency sharing mode for emergency contacts.",
+    "translation": "После удаления приложения вы больше не сможете получать доступ к Контактам из приложения дозвона Samsung.\nЭто также помешает пользователю изменять вкладку «Безопасность и экстренные случаи» в приложении настроек Samsung Android. В частности, медицинскую информацию и экстренные контакты. Эта информация берётся на экране блокировки спасателями или в режиме экстренного обмена для экстренных контактов."
+   }
+  },
+  "com.samsung.android.app.dressroom": {
+   "warning": {
+    "original": "Removing this app will prevent you to set a new wallpaper on Android 10+ (even from the Gallery) or changing the Material You palette on Android 12+.",
+    "translation": "Удаление этого приложения не даст вам устанавливать новые обои на Android 10+ (даже из Галереи) или менять палитру Material You на Android 12+."
+   }
+  },
+  "com.samsung.android.app.galaxyfinder": {
+   "warning": {
+    "original": "Removing this will remove the search in the app drawer.",
+    "translation": "Удаление этого уберёт поиск в ящике приложений."
+   }
+  },
+  "com.samsung.android.app.sharelive": {
+   "warning": {
+    "original": "Removing the package breaks Quick Share.",
+    "translation": "Удаление пакета ломает Quick Share."
+   }
+  },
+  "com.samsung.android.app.telephonyui": {
+   "warning": {
+    "original": "Removing the package breaks phone app settings and SIM Manager.",
+    "translation": "Удаление пакета ломает настройки телефонного приложения и SIM-менеджер."
+   }
+  },
+  "com.samsung.android.cidmanager": {
+   "warning": {
+    "original": "It may be required for receiving OTA updates, currently unknown.",
+    "translation": "Может потребоваться для получения OTA-обновлений, в настоящее время неизвестно."
+   }
+  },
+  "com.samsung.android.dynamiclock": {
+   "warning": {
+    "original": "Removing the app breaks LockStar customizations.",
+    "translation": "Удаление приложения ломает настройки LockStar."
+   }
+  },
+  "com.samsung.android.honeyboard": {
+   "warning": {
+    "original": "Do NOT disable if you don't have another keyboard with direct boot mode support, or you'll be stuck at boot (no keyboard to unlock the phone).\nDo NOT remove this package with root if it wasn't first uninstalled with the non-root method.\nRemoving this package also breaks the Accessibility settings on Android 11.",
+    "translation": "НЕ отключать, если у вас нет другой клавиатуры с поддержкой direct boot, иначе вы застрянете при загрузке (нечем будет разблокировать телефон).\nНЕ удалять этот пакет с рутом, если он сначала не был удалён нерут-методом.\nУдаление этого пакета также ломает настройки доступности на Android 11."
+   }
+  },
+  "com.samsung.android.incall.contentprovider": {
+   "warning": {
+    "original": "After removal, some features will not be available: face AR, AR emoji, filter, sticker.",
+    "translation": "После удаления некоторые функции будут недоступны: AR лица, AR-эмодзи, фильтр, стикер."
+   }
+  },
+  "com.samsung.android.lool": {
+   "warning": {
+    "original": "Disabling/Removing this package may remove the option to manage Power Saving, Fast Charging & Battery Protection on some devices.",
+    "translation": "Отключение/удаление этого пакета может убрать опцию управления энергосбережением, быстрой зарядкой и защитой батареи на некоторых устройствах."
+   }
+  },
+  "com.samsung.android.mdx.quickboard": {
+   "warning": {
+    "original": "Removing this package does not prevent you to connect your phones to smart devices, but oddly enough causes the brightness slider in the notification panel to not be displayed in landscape orientation (it's still shown in portrait) on some devices.",
+    "translation": "Удаление этого пакета не помешает подключать телефоны к смарт-устройствам, но, как ни странно, приводит к тому, что слайдер яркости в панели уведомлений не отображается в альбомной ориентации (в портретной по-прежнему отображается) на некоторых устройствах."
+   }
+  },
+  "com.samsung.android.net.wifi.wifiguider": {
+   "warning": {
+    "original": "Removing the app makes it impossible to connect to a Wi-Fi network without a detected internet connection",
+    "translation": "Удаление приложения делает невозможным подключение к Wi-Fi сети без обнаруженного интернет-соединения"
+   }
+  },
+  "com.samsung.android.provider.filterprovider": {
+   "warning": {
+    "original": "Samsung camera will crash if this package is deleted.",
+    "translation": "Камера Samsung вылетит, если этот пакет удалить."
+   }
+  },
+  "com.samsung.android.providers.contacts": {
+   "warning": {
+    "original": "Breaks messaging and calling services, as well as contact functionality.",
+    "translation": "Ломает службы сообщений и звонков, а также функциональность контактов."
+   }
+  },
+  "com.samsung.android.providers.factory": {
+   "warning": {
+    "original": "Removal breaks hwmoduletest.",
+    "translation": "Удаление ломает hwmoduletest."
+   }
+  },
+  "com.samsung.android.providers.trash": {
+   "warning": {
+    "original": "Removal breaks apps that delete to Trash.",
+    "translation": "Удаление ломает приложения, удаляющие в Корзину."
+   }
+  },
+  "com.sec.android.app.SecSetupWizard": {
+   "warning": {
+    "original": "Both \"com.sec.phone\" & \"com.sec.android.app.SecSetupWizard\" must be enabled to be able to add new eSIMs to device. Otherwise, the menu will spin indefinitely.",
+    "translation": "И «com.sec.phone», и «com.sec.android.app.SecSetupWizard» должны быть включены, чтобы можно было добавлять новые eSIM на устройство. Иначе меню будет бесконечно крутиться."
+   }
+  },
+  "com.sec.android.app.launcher": {
+   "warning": {
+    "original": "Disabling this package breaks the multitasking navigation button on all newer versions of One UI, nothing would happen when pressing it.",
+    "translation": "Отключение этого пакета ломает кнопку навигации многозадачности на всех новых версиях One UI, нажатие на неё ничего не даст."
+   }
+  },
+  "com.sec.android.app.myfiles": {
+   "warning": {
+    "original": "If you remove this package on Android 10+, you will no longer be able to manage storage the same way as before. For example you will lose the ability to unmount or format the SD card from within the Settings app.\n",
+    "translation": "Если вы удалите этот пакет на Android 10+, вы больше не сможете управлять хранилищем так же, как раньше. Например, вы потеряете возможность размонтировать или форматировать SD-карту из приложения настроек.\n"
+   }
+  },
+  "com.sec.android.app.samsungapps": {
+   "warning": {
+    "original": "Removing the app may break Samsung Pay features.",
+    "translation": "Удаление приложения может сломать функции Samsung Pay."
+   }
+  },
+  "com.sec.android.diagmonagent": {
+   "warning": {
+    "original": "Disabling this causes scheduled services to aggressively launch it every second, spamming the android crash log and overheating the device, thus draining battery. More info is needed on the dependencies that trigger this behavior. Version tested: 9.0.11.",
+    "translation": "Отключение вызывает агрессивный запуск запланированными службами каждую секунду, засоряя журнал вылетов Android и перегревая устройство, тем самым разряжая батарею. Нужно больше информации о зависимостях, вызывающих это поведение. Протестированная версия: 9.0.11."
+   }
+  },
+  "com.sec.android.provider.badge": {
+   "warning": {
+    "original": "Emergency Power saving launcher does not start after removing.",
+    "translation": "Лаунчер экстренного энергосбережения не запускается после удаления."
+   }
+  },
+  "com.sec.android.systemupdate": {
+   "warning": {
+    "original": "Updates will stop working.",
+    "translation": "Обновления перестанут работать."
+   }
+  },
+  "com.sec.phone": {
+   "warning": {
+    "original": "Both \"com.sec.phone\" & \"com.sec.android.app.SecSetupWizard\" must be enabled to be able to add new eSIMs to device. Otherwise, the menu will spin indefinitely.",
+    "translation": "И «com.sec.phone», и «com.sec.android.app.SecSetupWizard» должны быть включены, чтобы можно было добавлять новые eSIM на устройство. Иначе меню будет бесконечно крутиться."
+   }
+  },
+  "com.sec.sve": {
+   "warning": {
+    "original": "Removing it will break WiFi Calling.",
+    "translation": "Удаление сломает WiFi-звонки."
+   }
+  },
+  "com.sec.unifiedwfc": {
+   "warning": {
+    "original": "Wi-Fi calling may not work without the app",
+    "translation": "Wi-Fi звонки могут не работать без приложения"
+   }
+  },
+  "com.tct.wfcwebiew": {
+   "warning": {
+    "original": "Make sure to have another WebView before removing it.",
+    "translation": "Убедитесь, что у вас есть другой WebView, прежде чем удалять этот."
+   }
+  },
+  "com.transsion.applock": {
+   "warning": {
+    "original": "Removal breaks the Recents feature.",
+    "translation": "Удаление ломает функцию недавних."
+   }
+  },
+  "com.transsion.magicfont": {
+   "warning": {
+    "original": "Breaks the functionality of changing fonts if removed.",
+    "translation": "Ломает функциональность смены шрифтов при удалении."
+   }
+  },
+  "com.transsion.microintelligence": {
+   "warning": {
+    "original": "Disabling this app makes you unable to use specific settings like Gesture Navigation and Action & Gesture along with other phone features.",
+    "translation": "Отключение этого приложения делает невозможным использование конкретных настроек, таких как Жестовая навигация и Действие и жест, вместе с другими функциями телефона."
+   }
+  },
+  "com.wtk.factory": {
+   "warning": {
+    "original": "On Leagoo P1 devices, triggering a certain broadcast receiver may factory reset the device.",
+    "translation": "На устройствах Leagoo P1 запуск определённого broadcast-приёмника может сбросить устройство к заводским настройкам."
+   }
+  },
+  "com.xiaomi.finddevice": {
+   "warning": {
+    "original": "Depending on MIUI version, removing the app may cause bootloops.",
+    "translation": "В зависимости от версии MIUI удаление приложения может вызывать бутлупы."
+   }
+  },
+  "com.xiaomi.micloud.sdk": {
+   "warning": {
+    "original": "MIUI auto reboots android after removing this package",
+    "translation": "MIUI автоматически перезагружает Android после удаления этого пакета"
+   }
+  }
+ }
+}

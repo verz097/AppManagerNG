@@ -984,6 +984,20 @@ public final class LanguagePackManager {
     @NonNull
     private Map<String, LanguagePack.DebloatEntry> readDebloatEntries(@NonNull String code) {
         Map<String, LanguagePack.DebloatEntry> entries = new HashMap<>();
+        // Built-in Russian Debloater texts ship in the APK (assets/debloat-ru.json, same pack
+        // format): they fill what no installed language file covers, so the Russian UI does not
+        // fall back to English warnings/descriptions. Installed packs override them below.
+        if (code.equals("ru") || code.startsWith("ru-") || code.startsWith("ru_")) {
+            try {
+                String builtin = io.github.muntashirakon.AppManager.utils.FileUtils
+                        .getContentFromAssets(mContext, "debloat-ru.json");
+                if (builtin != null) {
+                    entries.putAll(LanguagePackReader.read(builtin.getBytes(StandardCharsets.UTF_8)).debloat);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Couldn't read the built-in Russian Debloater descriptions", e);
+            }
+        }
         try {
             entries.putAll(readStored(code).debloat);
         } catch (IOException | LanguagePackException e) {
