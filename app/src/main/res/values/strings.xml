@@ -2741,6 +2741,7 @@
     <string name="component_relations_shared_action">Shared action</string>
     <string name="component_relations_shared_category">Shared category</string>
     <string name="component_relations_shared_authority">Shared authority</string>
+    <string name="component_relations_shared_scheme">Shared scheme</string>
     <string name="component_relations_tree_a11y">Tree of components related to the selected component</string>
     <string name="component_relations_activity">Activity</string>
     <string name="component_relations_service">Service</string>

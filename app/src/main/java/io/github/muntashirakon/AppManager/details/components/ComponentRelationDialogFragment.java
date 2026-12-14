@@ -72,6 +72,9 @@ public class ComponentRelationDialogFragment extends DialogFragment {
     @NonNull private final Set<Integer> mPendingToggleProperties = new HashSet<>();
     @NonNull private final Set<String> mCollapsedGroups = new HashSet<>();
     @NonNull private String mSearchQuery = "";
+    // Last seen size of each tab list (ACTIVITIES/SERVICES/RECEIVERS/PROVIDERS): a change means a
+    // tab finished loading (or refreshed) since the tree was built, so group counts are stale.
+    @NonNull private final int[] mLastTabSizes = {-1, -1, -1, -1};
     private String mComponentName = "";
     @AppDetailsFragment.Property private int mProperty = AppDetailsFragment.ACTIVITIES;
 
@@ -115,7 +118,14 @@ public class ComponentRelationDialogFragment extends DialogFragment {
                 AppDetailsFragment.RECEIVERS, AppDetailsFragment.PROVIDERS};
         for (int property : allProperties) {
             Observer<List<AppDetailsItem<?>>> observer = values -> {
-                if (mPendingToggleProperties.remove(property)) reload(viewModel);
+                int index = indexOfProperty(property);
+                int size = values == null ? 0 : values.size();
+                boolean changed = mLastTabSizes[index] != size;
+                mLastTabSizes[index] = size;
+                // Rebuild when a freeze toggle lands (pending) OR when a tab finishes loading after
+                // the dialog opened: group membership is counted from the already-loaded tab lists,
+                // so without this the same group could read 68 components on first open and 74 later.
+                if (mPendingToggleProperties.remove(property) || changed) reload(viewModel);
             };
             mTabObservers.put(property, observer);
             viewModel.get(property).observeForever(observer);
@@ -465,6 +475,7 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
                     context.getString(R.string.component_relations_shared_action),
                     context.getString(R.string.component_relations_shared_category),
                     context.getString(R.string.component_relations_shared_authority),
+                    context.getString(R.string.component_relations_shared_scheme),
                     context.getString(R.string.component_relations_components),
                     context.getString(R.string.component_relations_blocked),
                     context.getString(R.string.component_relations_root),
@@ -490,6 +501,16 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         mEmptyView.setText(searching ? R.string.component_relations_no_results
                 : R.string.component_relations_no_links);
         mEmptyView.setVisibility(visible.size() > 1 ? View.GONE : View.VISIBLE);
+    }
+
+    private static int indexOfProperty(@AppDetailsFragment.Property int property) {
+        switch (property) {
+            case AppDetailsFragment.SERVICES: return 1;
+            case AppDetailsFragment.RECEIVERS: return 2;
+            case AppDetailsFragment.PROVIDERS: return 3;
+            case AppDetailsFragment.ACTIVITIES:
+            default: return 0;
+        }
     }
 
     @NonNull

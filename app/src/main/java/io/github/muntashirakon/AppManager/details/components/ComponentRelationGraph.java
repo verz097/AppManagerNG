@@ -82,6 +82,7 @@ public final class ComponentRelationGraph {
         @NonNull final Set<String> actions;
         @NonNull final Set<String> categories;
         @NonNull final Set<String> hosts;
+        @NonNull final Set<String> schemes;
         @Nullable final String process;
         final boolean exported;
         @Nullable final String permission;
@@ -98,6 +99,7 @@ public final class ComponentRelationGraph {
             actions = intentDetails == null ? Collections.emptySet() : intentDetails.actions;
             categories = intentDetails == null ? Collections.emptySet() : intentDetails.categories;
             hosts = intentDetails == null ? Collections.emptySet() : intentDetails.hosts;
+            schemes = intentDetails == null ? Collections.emptySet() : intentDetails.schemes;
             process = item.item.processName;
             exported = item.item.exported;
             permission = permissionOf(item.item);
@@ -141,6 +143,7 @@ public final class ComponentRelationGraph {
                                    @NonNull String[] kindLabels,
                                    @NonNull String processLabel, @NonNull String actionLabel,
                                    @NonNull String categoryLabel, @NonNull String authorityLabel,
+                                   @NonNull String schemeLabel,
                                    @NonNull String componentsLabel, @NonNull String blockedLabel,
                                    @NonNull String rootLabel, @NonNull String exportedLabel) {
         List<Node> nodes = new ArrayList<>();
@@ -158,6 +161,7 @@ public final class ComponentRelationGraph {
         Map<String, List<Candidate>> byAction = new LinkedHashMap<>();
         Map<String, List<Candidate>> byCategory = new LinkedHashMap<>();
         Map<String, List<Candidate>> byAuthority = new LinkedHashMap<>();
+        Map<String, List<Candidate>> byScheme = new LinkedHashMap<>();
         for (Candidate candidate : all) {
             if (candidate.item == root || candidate.item.name.equals(root.name)) continue;
             if (candidate.process != null && !candidate.process.isEmpty()
@@ -173,6 +177,9 @@ public final class ComponentRelationGraph {
             for (String authority : sharedAuthorities(rootCandidate, candidate)) {
                 add(byAuthority, authority, candidate);
             }
+            for (String scheme : intersection(rootCandidate.schemes, candidate.schemes)) {
+                add(byScheme, scheme, candidate);
+            }
         }
 
         // A component can be linked for several reasons at once; count them so a leaf can show how many
@@ -182,6 +189,7 @@ public final class ComponentRelationGraph {
         countLinks(linkCounts, byAction);
         countLinks(linkCounts, byCategory);
         countLinks(linkCounts, byAuthority);
+        countLinks(linkCounts, byScheme);
 
         addGroup(nodes, processLabel, byProcess, kindLabels, componentsLabel, blockedLabel, exportedLabel,
                 linkCounts, true);
@@ -190,6 +198,8 @@ public final class ComponentRelationGraph {
         addGroup(nodes, categoryLabel, byCategory, kindLabels, componentsLabel, blockedLabel, exportedLabel,
                 linkCounts, false);
         addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel, exportedLabel,
+                linkCounts, false);
+        addGroup(nodes, schemeLabel, byScheme, kindLabels, componentsLabel, blockedLabel, exportedLabel,
                 linkCounts, false);
         return nodes;
     }

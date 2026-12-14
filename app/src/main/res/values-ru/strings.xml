@@ -2359,6 +2359,7 @@
     <string name="component_relations_shared_action">Общее действие</string>
     <string name="component_relations_shared_category">Общая категория</string>
     <string name="component_relations_shared_authority">Общий authority</string>
+    <string name="component_relations_shared_scheme">Общая схема URI</string>
     <string name="component_relations_tree_a11y">Дерево компонентов, связанных с выбранным компонентом</string>
     <string name="component_relations_activity">Активность</string>
     <string name="component_relations_service">Служба</string>

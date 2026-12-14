@@ -147,8 +147,10 @@ public class AppUsageDetailsDialog extends CapsuleBottomSheetDialogFragment {
             UsageDataProcessor.updateChartWithAppUsage(barChartView, usageInfo.entries, intervalType, date);
         }
 
-        // Load the body
-        view.postDelayed(mFinishLoadingRunnable, 300);
+        // Load the body. Post on the attached fragment root view, not on `view` (the body):
+        // the body is only attached by finishLoading() itself, so a delayed runnable posted on
+        // the detached body view would queue forever and the loader would spin indefinitely (#173).
+        requireView().postDelayed(mFinishLoadingRunnable, 300);
     }
 
     @Override

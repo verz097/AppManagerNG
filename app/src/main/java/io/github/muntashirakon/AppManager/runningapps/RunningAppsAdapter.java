@@ -33,6 +33,7 @@ import com.google.android.material.color.MaterialColors;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.muntashirakon.AppManager.details.AppDetailsActivity;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.compat.ManifestCompat;
 import io.github.muntashirakon.AppManager.i18n.LanguagePackCompat;
@@ -40,7 +41,6 @@ import io.github.muntashirakon.AppManager.logcat.LogViewerActivity;
 import io.github.muntashirakon.AppManager.logcat.struct.SearchCriteria;
 import io.github.muntashirakon.AppManager.self.SelfPermissions;
 import io.github.muntashirakon.AppManager.self.imagecache.ImageLoader;
-import io.github.muntashirakon.AppManager.settings.FeatureController;
 import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.settings.Prefs;
 import io.github.muntashirakon.AppManager.utils.LangUtils;
@@ -252,16 +252,16 @@ public class RunningAppsAdapter extends MultiSelectionView.Adapter<MultiSelectio
             holder.processKind.setText(R.string.running_apps_system_process);
             holder.packageName.setText(R.string.running_apps_system_process_summary);
         }
-        // Set process IDs
+        // Set process IDs: PID and PPID both visible (the metrics line alone hid PPID entirely;
+        // it only ever reached the TalkBack description). RAM/VM stay on the memory line below.
         String processIds = mActivity.getString(R.string.pid_and_ppid, processItem.pid, processItem.ppid);
-        holder.processIds.setText(mActivity.getString(R.string.running_apps_process_metrics,
-                processItem.pid, Formatter.formatFileSize(mActivity, processItem.getMemory()),
-                Formatter.formatFileSize(mActivity, processItem.getVirtualMemory())));
+        holder.processIds.setText(processIds);
         // Set memory usage
         String memoryUsage = mActivity.getString(R.string.memory_virtual_memory,
                 Formatter.formatFileSize(mActivity, processItem.getMemory()),
                 Formatter.formatFileSize(mActivity, processItem.getVirtualMemory()));
         holder.memoryUsage.setText(memoryUsage);
+        holder.memoryUsage.setVisibility(View.VISIBLE);
         // Set user info
         String userInfo = mActivity.getString(R.string.user_and_uid, processItem.user, processItem.uid);
         String stateInfo;
@@ -278,6 +278,7 @@ public class RunningAppsAdapter extends MultiSelectionView.Adapter<MultiSelectio
                 processItem.user, processItem.uid, compactState));
         holder.selinuxContext.setText(String.format("SELinux%s %s", LangUtils.getSeparatorString(),
                 processItem.context));
+        holder.selinuxContext.setVisibility(TextUtils.isEmpty(processItem.context) ? View.GONE : View.VISIBLE);
         holder.more.setContentDescription(mActivity.getString(R.string.running_apps_more_actions_for_process, processName));
         holder.itemView.setContentDescription(mActivity.getString(R.string.running_apps_process_content_description,
                 processName, packageName, processIds, memoryUsage, String.format("%s, %s", userInfo, stateInfo)));
@@ -296,9 +297,11 @@ public class RunningAppsAdapter extends MultiSelectionView.Adapter<MultiSelectio
                     return true;
                 });
             } else killItem.setVisible(false);
-            // Set view logs
+            // Set view logs (always offered: viewing logs needs no privilege, and guaranteeing at
+            // least one visible item keeps the popup from silently never opening in no-root mode,
+            // where kill/force-stop/background items are all hidden — issue #174)
             MenuItem viewLogsItem = menu.findItem(R.id.action_view_logs);
-            if (FeatureController.isLogViewerEnabled()) {
+            if (true) {
                 viewLogsItem.setVisible(true).setOnMenuItemClickListener(item -> {
                     Intent logViewerIntent = new Intent(mActivity.getApplicationContext(), LogViewerActivity.class)
                             .putExtra(LogViewerActivity.EXTRA_FILTER, SearchCriteria.PID_KEYWORD + processItem.pid)
@@ -317,6 +320,20 @@ public class RunningAppsAdapter extends MultiSelectionView.Adapter<MultiSelectio
                     return true;
                 });
             } else scanVtIem.setVisible(false);
+            // Set app info (always available for app processes, another guaranteed menu entry)
+            MenuItem appInfoItem = menu.findItem(R.id.action_app_info);
+            if (appInfoItem != null) {
+                boolean showAppInfo = applicationInfo != null;
+                appInfoItem.setVisible(showAppInfo);
+                if (showAppInfo) {
+                    appInfoItem.setOnMenuItemClickListener(item -> {
+                        mActivity.startActivity(AppDetailsActivity.getIntent(mActivity,
+                                applicationInfo.packageName,
+                                android.os.UserHandleHidden.getUserId(processItem.uid)));
+                        return true;
+                    });
+                }
+            }
             // Set force-stop
             MenuItem forceStopItem = menu.findItem(R.id.action_force_stop);
             boolean canForceStop = applicationInfo != null

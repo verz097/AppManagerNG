@@ -2339,6 +2339,9 @@ public class AppDetailsViewModel extends AndroidViewModel {
                         if (data.host != null && !data.host.isEmpty()) {
                             details.hosts.add(data.host);
                         }
+                        if (data.scheme != null && !data.scheme.isEmpty()) {
+                            details.schemes.add(data.scheme);
+                        }
                     }
                 }
             }
@@ -2367,6 +2370,7 @@ public class AppDetailsViewModel extends AndroidViewModel {
         @NonNull public final Set<String> actions = new LinkedHashSet<>();
         @NonNull public final Set<String> categories = new LinkedHashSet<>();
         @NonNull public final Set<String> hosts = new LinkedHashSet<>();
+        @NonNull public final Set<String> schemes = new LinkedHashSet<>();
     }
 
     @NonNull
