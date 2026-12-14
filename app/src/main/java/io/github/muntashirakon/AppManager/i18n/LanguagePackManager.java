@@ -962,9 +962,12 @@ public final class LanguagePackManager {
     @Nullable
     DebloatTranslations debloatTranslations(@NonNull String code) {
         File pack = packFile(code);
-        if (!pack.isFile()) {
+        boolean builtinRussian = code.equals("ru") || code.startsWith("ru-") || code.startsWith("ru_");
+        if (!pack.isFile() && !builtinRussian) {
             return null;
         }
+        // With only the built-in Russian asset (no installed pack), readDebloatEntries still
+        // returns those entries: readStored fails soft below and the asset merge runs first.
         File addOn = debloatFile(code);
         String stamp = code + ':' + pack.length() + ':' + pack.lastModified() + ':' + addOn.length() + ':'
                 + addOn.lastModified();

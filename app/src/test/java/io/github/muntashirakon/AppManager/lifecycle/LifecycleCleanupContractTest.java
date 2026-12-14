@@ -58,7 +58,7 @@ public class LifecycleCleanupContractTest {
     @Test
     public void delayedUsageDetailsLoaderIsRemovedWithView() throws IOException {
         assertContains("app/src/main/java/io/github/muntashirakon/AppManager/usage/AppUsageDetailsDialog.java",
-                "view.postDelayed(mFinishLoadingRunnable, 300);",
+                "requireView().postDelayed(mFinishLoadingRunnable, 300);",
                 "public void onDestroyView()",
                 "view.removeCallbacks(mFinishLoadingRunnable);");
     }
