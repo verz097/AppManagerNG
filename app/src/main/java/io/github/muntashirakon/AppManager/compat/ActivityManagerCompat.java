@@ -7,6 +7,7 @@ import android.annotation.UserIdInt;
 import android.app.ActivityManager;
 import android.app.ActivityManagerNative;
 import android.app.ApplicationExitInfo;
+import android.app.ApplicationStartInfo;
 import android.app.IActivityManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
@@ -277,6 +278,23 @@ public final class ActivityManagerCompat {
         } catch (Throwable th) {
             if (th instanceof LinkageError) {
                 HiddenApiFallbacks.log("ActivityManagerCompat", "getHistoricalProcessExitReasons", th);
+            } else {
+                Log.w("ActivityManagerCompat", th);
+            }
+            return Collections.emptyList();
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @NonNull
+    public static List<ApplicationStartInfo> getHistoricalProcessStartReasons(int maxNum) {
+        try {
+            ParceledListSlice<ApplicationStartInfo> result = getActivityManager()
+                    .getHistoricalProcessStartReasons(maxNum);
+            return result != null ? result.getList() : Collections.emptyList();
+        } catch (Throwable th) {
+            if (th instanceof LinkageError) {
+                HiddenApiFallbacks.log("ActivityManagerCompat", "getHistoricalProcessStartReasons", th);
             } else {
                 Log.w("ActivityManagerCompat", th);
             }

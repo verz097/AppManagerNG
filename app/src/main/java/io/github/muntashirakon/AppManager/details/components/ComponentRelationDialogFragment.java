@@ -39,6 +39,7 @@ import java.util.Set;
 import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.compat.ActivityManagerCompat;
 import io.github.muntashirakon.AppManager.details.AppDetailsFragment;
 import io.github.muntashirakon.AppManager.details.AppDetailsViewModel;
 import io.github.muntashirakon.AppManager.details.struct.AppDetailsComponentItem;
@@ -298,6 +299,19 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
     @NonNull
     private String collectStartReasons(@NonNull Context context, @Nullable String processName,
                                        @Nullable String packageName, @NonNull String unavailable) {
+        // Privileged route first: through the root/Shizuku/ADB server process the system returns
+        // other packages' starts too (same path as historical exit reasons). In no-root mode the
+        // proxy falls back to a direct call and the list comes back empty or own-UID only.
+        try {
+            List<ApplicationStartInfo> privileged = ActivityManagerCompat
+                    .getHistoricalProcessStartReasons(200);
+            if (!privileged.isEmpty()) {
+                String scanned = scanStartReasons(context, processName, packageName, privileged);
+                if (!scanned.isEmpty()) return scanned;
+            }
+        } catch (Throwable ignored) {
+            // fall through to the public API below
+        }
         ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         if (manager == null) return unavailable;
         List<ApplicationStartInfo> infos;
@@ -308,7 +322,8 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         }
         if (infos == null || infos.isEmpty()) return unavailable;
         try {
-            return scanStartReasons(context, processName, packageName, unavailable, infos);
+            String scanned = scanStartReasons(context, processName, packageName, infos);
+            return scanned.isEmpty() ? unavailable : scanned;
         } catch (RuntimeException e) {
             return unavailable;
         }
@@ -317,7 +332,7 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     @NonNull
     private String scanStartReasons(@NonNull Context context, @Nullable String processName,
-                                    @Nullable String packageName, @NonNull String unavailable,
+                                    @Nullable String packageName,
                                     @NonNull List<ApplicationStartInfo> infos) {
         DateFormat format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
         long nowWall = System.currentTimeMillis();
@@ -328,6 +343,11 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
             String proc = info.getProcessName();
             boolean matches = proc != null && (proc.equals(processName) || proc.equals(packageName)
                     || (packageName != null && proc.startsWith(packageName + ":")));
+            if (!matches && packageName != null) {
+                Intent intent = info.getIntent();
+                matches = intent != null && intent.getComponent() != null
+                        && packageName.equals(intent.getComponent().getPackageName());
+            }
             if (!matches) continue;
             if (out.length() > 0) out.append('\n');
             out.append(startReasonLabel(context, info.getReason()));
@@ -340,7 +360,7 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
             }
             if (++shown >= 10) break;
         }
-        return out.length() == 0 ? unavailable : out.toString();
+        return out.toString();
     }
 
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)

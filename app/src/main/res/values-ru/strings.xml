@@ -2337,7 +2337,7 @@
     <string name="component_relations_collapse_group">Свернуть группу</string>
     <string name="component_relations_expand_group">Развернуть группу</string>
     <string name="component_relations_why_launched">Почему запускался процесс</string>
-    <string name="component_relations_start_reasons_unavailable">Система не отдала историю запусков этого процесса. Нужно Android 15+, а для чужих приложений записи могут быть вообще недоступны.</string>
+    <string name="component_relations_start_reasons_unavailable">Система не отдала историю запусков этого процесса. С рутом, Shizuku или ADB привилегированный сервер может читать запуски чужих приложений; без них видны только собственные запуски (Android 15+).</string>
     <string name="component_start_reason_alarm">По будильнику</string>
     <string name="component_start_reason_backup">Бэкап</string>
     <string name="component_start_reason_boot_complete">Загрузка завершена</string>
@@ -5097,4 +5097,879 @@
     <string name="internet_access_reason_platform">Платформа не поддерживает</string>
     <string name="internet_access_reason_platform_error">файрвол устройства отклонил правило (%1$s)</string>
     <string name="internet_access_reason_shared_uid">%1$s использует тот же UID, что и это приложение, и всё ещё заблокирован</string>
+    <string name="_null" translatable="false">null</string>
+    <string name="about_device_amount_available">%1$s всего, доступно %2$s</string>
+    <string name="about_device_amount_free">%1$s всего, свободно %2$s</string>
+    <string name="about_device_amount_used">%1$s всего, используется %2$s</string>
+    <string name="about_device_build">Сборка</string>
+    <string name="about_device_density_dpi">%1$s (%2$d DPI)</string>
+    <string name="about_device_keystore_software">Программное</string>
+    <string name="about_device_ram">RAM</string>
+    <string name="about_device_refresh_rate_hz">%1$s Hz</string>
+    <string name="about_device_refresh_rate_supported">%1$s Hz (поддерживается: %2$s Hz)</string>
+    <string name="about_device_size_px">%1$d × %2$d px</string>
+    <string name="adb" translatable="false">ADB</string>
+    <string name="android_tv">Android TV</string>
+    <string name="apex_and_mainline">APEX и Mainline</string>
+    <string name="apex_status_apex">Пакет APEX</string>
+    <string name="apex_status_mainline_apex">Модуль Mainline, поставляемый как APEX</string>
+    <string name="apex_status_mainline_apk">Модуль Mainline, поставляемый как APK</string>
+    <string name="apex_status_regular">Обычное приложение</string>
+    <string name="apk_contents">Внутри APK</string>
+    <string name="app_change_feed_default_filename" translatable="false">app-change-feed-%1$s.json</string>
+    <string name="app_change_feed_entry_meta">%1$s · %2$s · %3$s</string>
+    <string name="app_details_empty_message_run_filter">Выберите «Все» в фильтре, чтобы видеть каждое объявленное приложением.</string>
+    <string name="app_details_empty_title_run_filter_activities">Нет активити под этот фильтр</string>
+    <string name="app_details_empty_title_run_filter_providers">Нет провайдеров под этот фильтр</string>
+    <string name="app_details_empty_title_run_filter_receivers">Нет приёмников под этот фильтр</string>
+    <string name="app_details_empty_title_run_filter_services">Нет служб под этот фильтр</string>
+    <string name="app_details_tracker_dialog_message">Блокировка отключает известные рекламные, аналитические и трекинговые компоненты этого приложения. Разблокировка восстанавливает эти компоненты, если приложение перестало работать корректно.</string>
+    <string name="app_language_several">Несколько языков</string>
+    <string name="app_languages_in_order">Выберите языки в порядке, в котором приложение должно их пробовать</string>
+    <string name="app_op_desc_accept_handover">Продолжать звонок, начавшийся в другом приложении.</string>
+    <string name="app_op_desc_access_accessibility">Использовать функции доступности.</string>
+    <string name="app_op_desc_access_hid">Доступ к устройствам ввода, таким как клавиатуры и геймпады.</string>
+    <string name="app_op_desc_access_local_network">Подключаться к устройствам в вашей локальной сети.</string>
+    <string name="app_op_desc_access_media_location">Читать местоположение, сохранённое в фотографиях и видео.</string>
+    <string name="app_op_desc_access_notifications">Читать уведомления, публикуемые другими приложениями.</string>
+    <string name="app_op_desc_access_restricted_settings">Разрешать ограниченные настройки, такие как доступ доступности, для приложения не из магазина.</string>
+    <string name="app_op_desc_activate_platform_vpn">Запускать VPN, встроенный в Android.</string>
+    <string name="app_op_desc_activate_vpn">Запускать VPN-подключение.</string>
+    <string name="app_op_desc_activity_recognition">Обнаруживать физическую активность, такую как ходьба или вождение.</string>
+    <string name="app_op_desc_activity_recognition_source">Данные физической активности, полученные через другое приложение.</string>
+    <string name="app_op_desc_add_voicemail">Добавлять голосовые сообщения.</string>
+    <string name="app_op_desc_answer_phone_calls">Отвечать на входящие телефонные звонки.</string>
+    <string name="app_op_desc_archive_icon_overlay">Показывать значок на иконках заархивированных приложений.</string>
+    <string name="app_op_desc_assist_screenshot">Как приложение-ассистент, делать скриншот текущего экрана.</string>
+    <string name="app_op_desc_assist_structure">Как приложение-ассистент, читать текст и раскладку текущего экрана.</string>
+    <string name="app_op_desc_audio_accessibility_volume">Изменять громкость доступности.</string>
+    <string name="app_op_desc_audio_alarm_volume">Изменять громкость будильника.</string>
+    <string name="app_op_desc_audio_bluetooth_volume">Изменять громкость Bluetooth-аудио.</string>
+    <string name="app_op_desc_audio_master_volume">Изменять общую громкость.</string>
+    <string name="app_op_desc_audio_media_volume">Изменять громкость медиа.</string>
+    <string name="app_op_desc_audio_notification_volume">Изменять громкость уведомлений.</string>
+    <string name="app_op_desc_audio_ring_volume">Изменять громкость звонка (рингтона).</string>
+    <string name="app_op_desc_audio_voice_volume">Изменять громкость звонка.</string>
+    <string name="app_op_desc_auto_revoke_managed_by_installer">Позволять установщику решать, отзываются ли неиспользуемые разрешения.</string>
+    <string name="app_op_desc_auto_revoke_permissions_if_unused">Автоматически отзывать разрешения приложения, если оно несколько месяцев не используется.</string>
+    <string name="app_op_desc_bind_accessibility_service">Работать как служба доступности.</string>
+    <string name="app_op_desc_bluetooth_advertise">Делать устройство видимым для ближайших Bluetooth-устройств.</string>
+    <string name="app_op_desc_bluetooth_connect">Подключаться к сопряжённым Bluetooth-устройствам.</string>
+    <string name="app_op_desc_bluetooth_scan">Сканировать ближайшие Bluetooth-устройства.</string>
+    <string name="app_op_desc_body_sensors">Читать данные датчиков тела, например сердечный ритм.</string>
+    <string name="app_op_desc_call_phone">Совершать телефонные звонки напрямую.</string>
+    <string name="app_op_desc_camera">Использовать камеру.</string>
+    <string name="app_op_desc_camera_sandboxed">Использовать камеру из изолированного процесса.</string>
+    <string name="app_op_desc_capture_consentless_bugreport_on_userdebug_build">Снимать отчёты об ошибках без запроса на userdebug-сборках.</string>
+    <string name="app_op_desc_change_wifi_state">Включать или выключать Wi-Fi и менять Wi-Fi-подключения.</string>
+    <string name="app_op_desc_coarse_location">Примерное местоположение по Wi-Fi и сотовым сетям.</string>
+    <string name="app_op_desc_coarse_location_source">Примерное местоположение, полученное через другое приложение.</string>
+    <string name="app_op_desc_continue_across_devices">Продолжать задачу с этого устройства на другом.</string>
+    <string name="app_op_desc_control_audio">Управлять воспроизведением и записью звука на устройстве.</string>
+    <string name="app_op_desc_control_audio_partial">Управлять некоторыми настройками звука на устройстве.</string>
+    <string name="app_op_desc_create_accessibility_overlay">Рисовать оверлеи доступности.</string>
+    <string name="app_op_desc_emergency_location">Читать ваше местоположение во время экстренного звонка или сообщения.</string>
+    <string name="app_op_desc_enable_mobile_data_by_user">Включать мобильные данные для пользователя.</string>
+    <string name="app_op_desc_establish_vpn_manager">Настраивать VPN через менеджер VPN.</string>
+    <string name="app_op_desc_establish_vpn_service">Запускать службу VPN.</string>
+    <string name="app_op_desc_eye_tracking_coarse">Примерное отслеживание взгляда в XR-шлемах.</string>
+    <string name="app_op_desc_eye_tracking_fine">Точное отслеживание взгляда в XR-шлемах.</string>
+    <string name="app_op_desc_face_tracking">Отслеживание лица в XR-шлемах.</string>
+    <string name="app_op_desc_fine_location">Точное местоположение, например по GPS.</string>
+    <string name="app_op_desc_fine_location_source">Точное местоположение, полученное через другое приложение.</string>
+    <string name="app_op_desc_foreground_service_special_use">Запускать foreground-службу для специального использования.</string>
+    <string name="app_op_desc_get_accounts">Видеть аккаунты на устройстве.</string>
+    <string name="app_op_desc_get_usage_stats">Читать статистику использования приложений.</string>
+    <string name="app_op_desc_gps">Использовать оборудование GPS.</string>
+    <string name="app_op_desc_hand_tracking">Отслеживание рук в XR-шлемах.</string>
+    <string name="app_op_desc_head_tracking">Отслеживание головы в XR-шлемах.</string>
+    <string name="app_op_desc_instant_app_start_foreground">Позволять instant-приложению запускать foreground-службу.</string>
+    <string name="app_op_desc_interact_across_profiles">Взаимодействовать с тем же приложением в другом профиле, например рабочем.</string>
+    <string name="app_op_desc_legacy_storage">Использовать старый неограниченный доступ к хранилищу вместо scoped storage.</string>
+    <string name="app_op_desc_loader_usage_stats">Сообщать статистику загрузки приложений.</string>
+    <string name="app_op_desc_manage_credentials">Управлять учётными данными безопасности, такими как сертификаты и ключи.</string>
+    <string name="app_op_desc_manage_external_storage">Управлять всеми файлами в общем хранилище (доступ ко всем файлам).</string>
+    <string name="app_op_desc_manage_ipsec_tunnels">Создавать туннели IPsec и управлять ими.</string>
+    <string name="app_op_desc_manage_media">Изменять или удалять медиафайлы без запроса каждый раз.</string>
+    <string name="app_op_desc_manage_ongoing_calls">Управлять текущими звонками.</string>
+    <string name="app_op_desc_media_routing_control">Выбирать, какое устройство воспроизводит медиа из других приложений.</string>
+    <string name="app_op_desc_mock_location">Предоставлять поддельные (mock) местоположения другим приложениям.</string>
+    <string name="app_op_desc_monitor_high_power_location">Продолжать отслеживать ваше местоположение энергоёмкими источниками, такими как GPS.</string>
+    <string name="app_op_desc_monitor_location">Продолжать отслеживать ваше местоположение.</string>
+    <string name="app_op_desc_mute_microphone">Отключать или включать звук микрофона.</string>
+    <string name="app_op_desc_nearby_wifi_devices">Находить и подключаться к ближайшим Wi-Fi устройствам.</string>
+    <string name="app_op_desc_neighboring_cells">Читать данные ближайших сотовых вышек, что может раскрыть ваше местоположение.</string>
+    <string name="app_op_desc_no_isolated_storage">Работать без изолированного (scoped) хранилища.</string>
+    <string name="app_op_desc_phone_call_camera">Использовать камеру во время телефонного звонка.</string>
+    <string name="app_op_desc_phone_call_microphone">Использовать микрофон во время телефонного звонка.</string>
+    <string name="app_op_desc_picture_in_picture">Показывать окно «картинка в картинке».</string>
+    <string name="app_op_desc_play_audio">Воспроизводить звук.</string>
+    <string name="app_op_desc_post_notification">Показывать уведомления.</string>
+    <string name="app_op_desc_post_promoted_notifications">Публиковать продвигаемые уведомления, такие как живые обновления.</string>
+    <string name="app_op_desc_process_outgoing_calls">Видеть, перенаправлять или отменять исходящие звонки.</string>
+    <string name="app_op_desc_project_media">Захватывать или транслировать экран.</string>
+    <string name="app_op_desc_query_all_packages">Видеть каждое установленное на устройстве приложение.</string>
+    <string name="app_op_desc_ranging">Измерять расстояние до ближайших устройств.</string>
+    <string name="app_op_desc_rapid_clear_notifications_by_listener">Быстро очищать множество уведомлений как слушатель уведомлений.</string>
+    <string name="app_op_desc_read_blood_pressure">Читать данные кровяного давления.</string>
+    <string name="app_op_desc_read_calendar">Читать события календаря.</string>
+    <string name="app_op_desc_read_call_log">Читать историю звонков.</string>
+    <string name="app_op_desc_read_cell_broadcasts">Читать cell broadcast-сообщения.</string>
+    <string name="app_op_desc_read_cell_identity">Читать идентичность подключённой сотовой вышки, что может раскрыть ваше местоположение.</string>
+    <string name="app_op_desc_read_cell_info">Читать данные сотовых вышек, что может раскрыть ваше местоположение.</string>
+    <string name="app_op_desc_read_clipboard">Читать буфер обмена.</string>
+    <string name="app_op_desc_read_contacts">Читать ваши контакты.</string>
+    <string name="app_op_desc_read_device_identifiers">Читать идентификаторы устройства, такие как IMEI или серийный номер.</string>
+    <string name="app_op_desc_read_external_storage">Читать общее хранилище.</string>
+    <string name="app_op_desc_read_heart_rate">Читать данные сердечного ритма.</string>
+    <string name="app_op_desc_read_heart_rate_variability">Читать данные вариабельности сердечного ритма.</string>
+    <string name="app_op_desc_read_icc_sms">Читать текстовые сообщения, хранящиеся на SIM-карте.</string>
+    <string name="app_op_desc_read_media_audio">Читать аудиофайлы в общем хранилище.</string>
+    <string name="app_op_desc_read_media_images">Читать изображения в общем хранилище.</string>
+    <string name="app_op_desc_read_media_video">Читать видео в общем хранилище.</string>
+    <string name="app_op_desc_read_media_visual_user_selected">Читать только выбранные вами фотографии и видео.</string>
+    <string name="app_op_desc_read_otp_sms">Читать текстовые сообщения с одноразовыми кодами.</string>
+    <string name="app_op_desc_read_oxygen_saturation">Читать данные насыщения крови кислородом.</string>
+    <string name="app_op_desc_read_phone_numbers">Читать номера телефонов устройства.</string>
+    <string name="app_op_desc_read_phone_state">Читать статус телефона, например мобильную сеть и активен ли звонок.</string>
+    <string name="app_op_desc_read_respiratory_rate">Читать данные частоты дыхания.</string>
+    <string name="app_op_desc_read_skin_temperature">Читать данные температуры кожи.</string>
+    <string name="app_op_desc_read_sms">Читать текстовые сообщения.</string>
+    <string name="app_op_desc_read_system_grammatical_gender">Читать грамматический род, установленный для системы.</string>
+    <string name="app_op_desc_read_vo2_max">Читать данные VO2 max.</string>
+    <string name="app_op_desc_read_write_health_data">Читать или писать данные Health Connect.</string>
+    <string name="app_op_desc_receive_emergency_broadcast">Получать экстренные broadcast-сообщения.</string>
+    <string name="app_op_desc_receive_explicit_user_interaction_audio">Получать звук после вашего намеренного взаимодействия с устройством, например нажатия кнопки.</string>
+    <string name="app_op_desc_receive_mms">Получать входящие мультимедийные сообщения.</string>
+    <string name="app_op_desc_receive_sandbox_trigger_audio">Получать звук от изолированного детектора пробуждающего слова.</string>
+    <string name="app_op_desc_receive_sensitive_notifications">Читать уведомления с чувствительным содержимым, таким как одноразовые коды.</string>
+    <string name="app_op_desc_receive_sms">Получать входящие текстовые сообщения.</string>
+    <string name="app_op_desc_receive_soundtrigger_audio">Получать звук после звукового триггера, такого как пробуждающее слово.</string>
+    <string name="app_op_desc_receive_wap_push">Получать WAP push-сообщения.</string>
+    <string name="app_op_desc_record_audio">Записывать звук микрофоном.</string>
+    <string name="app_op_desc_record_audio_hotword">Слушать пробуждающее слово, такое как Hey Google.</string>
+    <string name="app_op_desc_record_audio_output">Записывать звук, который воспроизводят другие приложения.</string>
+    <string name="app_op_desc_record_audio_sandboxed">Записывать звук из изолированного процесса.</string>
+    <string name="app_op_desc_record_incoming_phone_audio">Записывать другую сторону телефонного звонка.</string>
+    <string name="app_op_desc_request_delete_packages">Запрашивать удаление приложений.</string>
+    <string name="app_op_desc_request_install_packages">Устанавливать другие приложения (установка неизвестных приложений).</string>
+    <string name="app_op_desc_run_any_in_background">Выполнять любую работу в фоне. Игнорирование помещает приложение под фоновые ограничения.</string>
+    <string name="app_op_desc_run_in_background">Продолжать работу в фоне.</string>
+    <string name="app_op_desc_run_user_initiated_jobs">Выполнять длинные задачи, запущенные вами, такие как загрузки.</string>
+    <string name="app_op_desc_scene_understanding_coarse">Примерное картирование окружения в XR-шлемах.</string>
+    <string name="app_op_desc_scene_understanding_fine">Детальное картирование окружения в XR-шлемах.</string>
+    <string name="app_op_desc_schedule_exact_alarm">Ставить будильники на точное время.</string>
+    <string name="app_op_desc_send_sms">Отправлять текстовые сообщения.</string>
+    <string name="app_op_desc_sms_financial_transactions">Читать текстовые сообщения о финансовых транзакциях, например платные SMS.</string>
+    <string name="app_op_desc_start_foreground">Запускать foreground-службы.</string>
+    <string name="app_op_desc_system_alert_window">Рисовать поверх других приложений.</string>
+    <string name="app_op_desc_system_application_overlay">Рисовать системные оверлеи поверх других приложений.</string>
+    <string name="app_op_desc_system_exempt_from_activity_bg_start_restriction">Открывать экраны, работая в фоне.</string>
+    <string name="app_op_desc_system_exempt_from_dismissible_notifications">Публиковать уведомления, которые нельзя отклонить.</string>
+    <string name="app_op_desc_system_exempt_from_hibernation">Никогда не уходить в спячку при неиспользовании.</string>
+    <string name="app_op_desc_system_exempt_from_power_restrictions">Пропускать ограничения батареи и фонового питания.</string>
+    <string name="app_op_desc_system_exempt_from_suspension">Никогда не приостанавливаться системой.</string>
+    <string name="app_op_desc_take_audio_focus">Забирать аудиофокус у других приложений, воспроизводящих звук.</string>
+    <string name="app_op_desc_take_media_buttons">Получать нажатия медиа-кнопок, таких как воспроизведение, пауза и пропуск.</string>
+    <string name="app_op_desc_toast_window">Показывать короткие всплывающие (toast) сообщения.</string>
+    <string name="app_op_desc_turn_screen_on">Включать экран.</string>
+    <string name="app_op_desc_unarchival_confirmation">Спрашивать перед восстановлением заархивированного приложения.</string>
+    <string name="app_op_desc_use_biometric">Использовать биометрическое оборудование, такое как отпечаток пальца или разблокировка по лицу.</string>
+    <string name="app_op_desc_use_fingerprint">Использовать датчик отпечатков пальцев.</string>
+    <string name="app_op_desc_use_full_screen_intent">Показывать полноэкранные уведомления, такие как входящие звонки и будильники.</string>
+    <string name="app_op_desc_use_icc_auth_with_device_identifier">Аутентифицироваться SIM-картой с идентификатором устройства.</string>
+    <string name="app_op_desc_use_sip">Совершать и принимать интернет-звонки (SIP).</string>
+    <string name="app_op_desc_uwb_ranging">Измерять расстояние до ближайших устройств сверхширокополосной связи (UWB).</string>
+    <string name="app_op_desc_vibrate">Вибрировать устройство.</string>
+    <string name="app_op_desc_wake_lock">Держать устройство в бодрствующем состоянии.</string>
+    <string name="app_op_desc_wifi_scan">Сканировать ближайшие Wi-Fi сети, что может раскрыть ваше местоположение.</string>
+    <string name="app_op_desc_write_calendar">Добавлять или изменять события календаря.</string>
+    <string name="app_op_desc_write_call_log">Изменять историю звонков.</string>
+    <string name="app_op_desc_write_clipboard">Изменять буфер обмена.</string>
+    <string name="app_op_desc_write_contacts">Добавлять или изменять контакты.</string>
+    <string name="app_op_desc_write_external_storage">Изменять или удалять файлы в общем хранилище.</string>
+    <string name="app_op_desc_write_icc_sms">Изменять текстовые сообщения, хранящиеся на SIM-карте.</string>
+    <string name="app_op_desc_write_media_audio">Изменять аудиофайлы в общем хранилище.</string>
+    <string name="app_op_desc_write_media_images">Изменять изображения в общем хранилище.</string>
+    <string name="app_op_desc_write_media_video">Изменять видео в общем хранилище.</string>
+    <string name="app_op_desc_write_settings">Изменять системные настройки.</string>
+    <string name="app_op_desc_write_sms">Изменять или удалять сохранённые текстовые сообщения.</string>
+    <string name="app_op_desc_write_system_preferences">Изменять системные предпочтения.</string>
+    <string name="app_op_desc_write_wallpaper">Изменять обои.</string>
+    <string name="app_op_mode_allow">Разрешено</string>
+    <string name="app_op_mode_default">По умолчанию</string>
+    <string name="app_op_mode_deny">Запрещено</string>
+    <string name="app_op_mode_foreground">Только на переднем плане</string>
+    <string name="app_op_mode_ignore">Игнорировать</string>
+    <string name="archive_extract_folder_lost">Потеряли архив из виду, пока был открыт выбор папки. Запустите распаковку снова.</string>
+    <string name="attention_badge_content_description">%1$s · %2$s</string>
+    <string name="audio_player_playback_speed_default">1x</string>
+    <string name="audio_player_unknown_length" translatable="false">--:--</string>
+    <string name="automation_request_component_target">%1$s / %2$s</string>
+    <string name="backup_dialog_meta">%1$s · %2$s</string>
+    <string name="backup_extras_item_ssaid">SSAID</string>
+    <string name="backup_extras_skip_dialog_item">%1$s (%2$s)</string>
+    <string name="backup_tag_policy_aes_encryption">AES</string>
+    <string name="backup_tag_policy_ecc_encryption">ECC</string>
+    <string name="backup_tag_policy_manual_preview_line">%1$s — %2$s — %3$s</string>
+    <string name="backup_tag_policy_pgp_encryption">OpenPGP</string>
+    <string name="backup_tag_policy_preview_line">%1$s — %2$s</string>
+    <string name="backup_tag_policy_rsa_encryption">RSA</string>
+    <string name="backup_volume_add_folder">Добавить папку</string>
+    <string name="batch_rename_preview_row">%1$s → %2$s</string>
+    <string name="batch_rename_result_success_row">%1$s → %2$s</string>
+    <string name="batch_results_failed_title">Операции нужно внимание</string>
+    <string name="batch_results_failure_summary">%1$s\n%2$s · %3$s</string>
+    <string name="batch_results_meta">%1$s · %2$s</string>
+    <string name="battery_capacity_mah">%1$s мА·ч</string>
+    <string name="battery_capacity_mah_estimated">%1$s мА·ч (оценка)</string>
+    <string name="battery_capacity_mah_with_estimate">%1$s мА·ч (оценка по заряду: %2$s мА·ч)</string>
+    <string name="battery_health_cold">Холодная</string>
+    <string name="battery_health_dead">Мёртвая батарея</string>
+    <string name="battery_health_failure">Сбой</string>
+    <string name="battery_health_good">Хорошее</string>
+    <string name="battery_health_over_voltage">Перенапряжение</string>
+    <string name="battery_health_overheat">Перегрев</string>
+    <string name="bootloader_locked">Загрузчик заблокирован</string>
+    <string name="component_run_filter_can_run">Может запускаться в текущем режиме</string>
+    <string name="component_run_filter_needs_privilege">Нужны рут, Shizuku или ADB</string>
+    <string name="copyright_message" translatable="false">© 2020–2025 Muntashir Al-Islam\n© 2026 SysAdminDoc (форк AppManagerNG)</string>
+    <string name="cpu_profile_confirm">Записать CPU-профиль simpleperf длительностью ~10 секунд для этого приложения? Сырой perf.data сохраняется в Загрузки. simpleperf поставляется с платформой; сэмплирование использует DWARF call graph.</string>
+    <string name="credits_code">Код</string>
+    <string name="credits_person_detail">%1$s (%2$s)</string>
+    <string name="credits_projects_title">Проекты</string>
+    <string name="credits_reports_and_ideas">Сообщения об ошибках и идеи</string>
+    <string name="credits_supporters">Поддерживающие</string>
+    <string name="credits_translations">Переводы</string>
+    <string name="credits_upstream">Muntashir Al-Islam и все, кто работал над App Manager, приложением, которое продолжает AppManagerNG</string>
+    <string name="credits_upstream_title">Оригинальный App Manager</string>
+    <string name="dangerous_permissions_only">Только опасные</string>
+    <string name="debloat_details_dependency">Зависимость</string>
+    <string name="debloat_details_references">Ссылается</string>
+    <string name="debloat_details_required_by">Требуется для</string>
+    <string name="debloat_details_source">Источник</string>
+    <string name="debloat_known_preinstall_oem">OEM: %1$s</string>
+    <string name="default_app_role_sms">SMS</string>
+    <string name="delete_base_backups_confirmation">Удалить базовые бэкапы этих приложений? Именованные бэкапы сохранятся.</string>
+    <string name="delete_duplicate_backups_confirm">Удалить избыточные копии бэкапов той же версии, оставив выбранную копию каждого пакета? Это нельзя отменить.</string>
+    <string name="dhizuku_capability_clear_app_data">очищать данные приложений</string>
+    <string name="dhizuku_capability_hide_apps">скрывать и показывать приложения</string>
+    <string name="dhizuku_capability_install_apps">устанавливать APK без запроса</string>
+    <string name="dhizuku_capability_runtime_permissions">выдавать и отзывать разрешения времени выполнения</string>
+    <string name="dhizuku_capability_suspend_apps">приостанавливать и возобновлять приложения</string>
+    <string name="dhizuku_capability_uninstall_apps">удалять приложения без запроса</string>
+    <string name="dhizuku_request_not_allowed">Dhizuku не разрешил AppManagerNG. Если Dhizuku не спросил, AppManagerNG там заблокирован. Разблокируйте его в Dhizuku в разделе Управление приложениями.</string>
+    <string name="dhizuku_runs_through">Через Dhizuku AppManagerNG может %1$s.</string>
+    <string name="dhizuku_status_checking">Проверяем Dhizuku</string>
+    <string name="dhizuku_status_no_owner">Dhizuku установлен, но ещё не является владельцем устройства.</string>
+    <string name="dhizuku_status_not_connected">Dhizuku — владелец устройства, но не ответил. Откройте Dhizuku и проверьте снова.</string>
+    <string name="dhizuku_status_not_installed">Dhizuku не установлен.</string>
+    <string name="dhizuku_status_not_permitted">Dhizuku — владелец устройства, но ещё не разрешил AppManagerNG.</string>
+    <string name="dhizuku_status_permitted">Dhizuku разрешает AppManagerNG.</string>
+    <string name="dhizuku_status_unsupported">Dhizuku нужен Android 6.0 или новее.</string>
+    <string name="dhizuku_still_needs_other_mode">Принудительная остановка, очистка кэша, блокировка компонентов, app ops, отключение приложений и shell-команды по-прежнему требуют рут, ADB или Shizuku. Когда метод заморозки — Отключить, Dhizuku вместо этого скрывает приложение.</string>
+    <string name="diagnostic_ready">Диагностический отчёт готов. Нажмите, чтобы поделиться.</string>
+    <string name="discussions_site" translatable="false">https://github.com/SysAdminDoc/AppManagerNG/issues</string>
+    <string name="editor_show_invisible_chars">Показывать невидимые символы</string>
+    <string name="editor_unsaved_edits_lost">Android закрыл App Manager, пока он был в фоне, поэтому несохранённые изменения потеряны. Здесь файл таким, каким был сохранён в последний раз.</string>
+    <string name="empty" translatable="false"></string>
+    <string name="exit_subreason_excessive_binder_objects">Слишком много binder-объектов</string>
+    <string name="exit_subreason_excessive_cpu_usage">Чрезмерное использование CPU</string>
+    <string name="exit_subreason_force_stop">Принудительно остановлен</string>
+    <string name="exit_subreason_freezer_binder_async_full">Заморожен с полным binder-буфером</string>
+    <string name="exit_subreason_freezer_binder_ioctl">Заморожен во время binder-вызова</string>
+    <string name="exit_subreason_freezer_binder_transaction">Binder-вызов в замороженном состоянии</string>
+    <string name="exit_subreason_imperceptible">Убит, пока незаметен</string>
+    <string name="exit_subreason_invalid_start">Недопустимый запуск</string>
+    <string name="exit_subreason_invalid_state">Недопустимое состояние</string>
+    <string name="exit_subreason_isolated_not_needed">Изолированный процесс больше не нужен</string>
+    <string name="exit_subreason_kill_all_bg_except">Убиты все background-приложения</string>
+    <string name="exit_subreason_kill_all_fg">Убиты все foreground-приложения</string>
+    <string name="exit_subreason_kill_background">Фоновый процесс убит по запросу</string>
+    <string name="exit_subreason_kill_pid">Процесс убит</string>
+    <string name="exit_subreason_kill_uid">Убиты все процессы приложения</string>
+    <string name="exit_subreason_large_cached">Большой кэшированный процесс</string>
+    <string name="exit_subreason_memory_pressure">Давление памяти</string>
+    <string name="exit_subreason_oom_kill">Нехватка памяти</string>
+    <string name="exit_subreason_package_update">Пакет обновлён</string>
+    <string name="exit_subreason_remove_lru">Убран из списка недавних</string>
+    <string name="exit_subreason_remove_task">Убран из недавних приложений</string>
+    <string name="exit_subreason_sdk_sandbox_died">SDK-песочница остановлена</string>
+    <string name="exit_subreason_sdk_sandbox_not_needed">SDK-песочница больше не нужна</string>
+    <string name="exit_subreason_stop_app">Остановлен из менеджера задач</string>
+    <string name="exit_subreason_system_update_done">Системное обновление завершено</string>
+    <string name="exit_subreason_too_many_cached_procs">Слишком много кэшированных процессов</string>
+    <string name="exit_subreason_too_many_empty_procs">Слишком много пустых процессов</string>
+    <string name="exit_subreason_trim_empty">Пустой процесс обрезан</string>
+    <string name="exit_subreason_undelivered_broadcast">Broadcast не удалось доставить</string>
+    <string name="exit_subreason_unknown">Неизвестно</string>
+    <string name="exit_subreason_wait_for_debugger">Ожидание отладчика</string>
+    <string name="exit_subreason_with_details">%1$s: %2$s</string>
+    <string name="extract_to_another_folder">Выбрать папку</string>
+    <string name="fdroid" translatable="false">F-Droid</string>
+    <string name="filter_apps_block_capture">Блокирует захват экрана или звука</string>
+    <string name="filter_apps_tv">Приложения TV</string>
+    <string name="health_connect_dialog_title">Health Connect</string>
+    <string name="health_connect_info">Health Connect — общее хранилище Android для данных о здоровье и фитнесе. Приложению нужно ваше разрешение читать или писать каждый вид данных, например шаги или сердечный ритм.</string>
+    <string name="install_sandbox_create_failed">Android не создал пользователя песочницы: %1$s</string>
+    <string name="install_sandbox_empty">Песочниц пока нет. Чтобы создать, выберите «Новая изолированная песочница» пользователем в параметрах установщика.</string>
+    <string name="install_sandbox_explanation">Каждая песочница — отдельный пользователь Android с одним приложением, собственными данными и аккаунтами. На Android 7.0 и новее Android сам удаляет песочницу, когда этот пользователь останавливается или устройство перезагружается.</string>
+    <string name="install_sandbox_needs_privileges">Песочницам нужны режим рута или ADB. Только shell или рут могут создавать и удалять пользователей Android.</string>
+    <string name="install_sandbox_new">Новая изолированная песочница</string>
+    <string name="install_sandbox_promote">Переместить в основной профиль</string>
+    <string name="install_sandbox_promote_failed">Не удалось установить приложение в ваш профиль: %1$s</string>
+    <string name="install_sandbox_promoted">%1$s теперь установлено в вашем профиле, а его песочница исчезла.</string>
+    <string name="install_sandbox_purge">Удалить</string>
+    <string name="install_sandbox_purged">Песочница удалена со всем содержимым.</string>
+    <string name="install_sandbox_remove_failed">Не удалось удалить пользователя песочницы: %1$s</string>
+    <string name="install_sandbox_row_summary">Пользователь %1$d, %2$s</string>
+    <string name="install_sandbox_selected">Устанавливается в нового собственного пользователя Android, стартующего в фоне. Управляйте им в Настройки, Установщик, Песочницы.</string>
+    <string name="install_sandboxes">Песочницы</string>
+    <string name="install_sandboxes_summary">Приложения, установленные в изолированных пользователей. Переместите одно в свой профиль или удалите.</string>
+    <string name="installer_aab_needs_conversion">Это Android App Bundle (.aab). Android не может установить его как есть, а превратить его в APK нужны инструмент aapt2 от Google, работающий только на компьютере. Конвертируйте там с помощью bundletool и откройте здесь файл .apks.</string>
+    <string name="installer_cannot_replace_self">%1$s не может удалить само себя, чтобы поставить на своё место эту копию, поскольку закрылось бы на полпути и вы остались бы вообще без копии. Сначала сделайте бэкап, затем удалите %1$s и установите эту копию установщиком Android или через adb.</string>
+    <string name="installer_file_name_checksum_differs">Контрольная сумма имени файла не совпадает с этим файлом</string>
+    <string name="installer_file_name_checksum_matches">Контрольная сумма имени файла совпадает</string>
+    <string name="installer_hint_low_target_sdk">Android 14 и новее отказываются от приложений под старые версии Android. Установка в режиме рута, ADB или Shizuku пропускает этот блок — так же, как adb install --bypass-low-target-sdk-block. Android блокирует такие приложения, потому что у них нет новых защит приватности и безопасности, поэтому продолжайте, только если доверяете этому приложению.</string>
+    <string name="installer_no_package_in_archive">В этом архиве нет APK, набора сплит-APK или бандла приложения.</string>
+    <string name="installer_not_a_package">Этот файл — не пакет приложения и не архив с ним.</string>
+    <string name="installer_obb_without_apk">Этот архив содержит только игровые данные OBB и ни одного APK для их установки.</string>
+    <string name="installer_privilege_cascade_chip_info">%1$s</string>
+    <string name="installer_privilege_cascade_chip_root">Рут</string>
+    <string name="installer_privilege_cascade_chip_shizuku">Shizuku</string>
+    <string name="installer_session_kind_total">%1$s: %2$d</string>
+    <string name="installer_split_unreadable">Не удалось прочитать %1$s в этом пакете. Файл может быть повреждён.</string>
+    <string name="installer_status_conflicting_provider">Провайдер контента %1$s в %2$s уже используется %3$s.</string>
+    <string name="installer_status_deprecated_sdk">Приложение ориентировано на API level %2$s, но эта версия Android устанавливает только приложения с API level %1$s или новее.</string>
+    <string name="installer_status_duplicate_permission">%1$s объявляет разрешение %2$s, которым уже владеет %3$s.</string>
+    <string name="installer_status_full_install_needs_base">Полная установка должна включать базовый APK.</string>
+    <string name="installer_status_missing_base">Базовое приложение не установлено, поэтому нельзя добавить в него сплит-APK.</string>
+    <string name="installer_status_missing_split">Не хватает сплит-APK, который нужен %1$s.</string>
+    <string name="installer_status_no_matching_abis">У APK нет нативного кода под процессор этого устройства.</string>
+    <string name="installer_status_older_sdk">Приложению нужен API level %1$s или новее. На этом устройстве API level %2$s.</string>
+    <string name="installer_status_signatures_mismatch">Установленное %1$s подписано другим ключом, чем этот APK.</string>
+    <string name="installer_status_test_only">APK помечен как test-only, и Android устанавливает его только с тестовым флагом.</string>
+    <string name="installer_status_version_downgrade">У APK код версии %1$s — он старше установленного кода версии %2$s.</string>
+    <string name="installer_tip_screen_lock">Совет: на этом устройстве нет блокировки экрана. На некоторых устройствах, включая Huawei и Honor, системный установщик тогда вместо локальной проверки спрашивает онлайн-пароль аккаунта. PIN, графический ключ или пароль в системных настройках позволят подтверждать установку без рута или ADB офлайн.</string>
+    <string name="lan_sync_needs_newer_android">Нужен Android %1$s или новее. На этом устройстве Android %2$s.</string>
+    <string name="lan_sync_own_address">Это устройство: %1$s</string>
+    <string name="lan_sync_own_address_no_port">Это устройство: %1$s (включите «Делиться этим устройством», чтобы получить порт)</string>
+    <string name="lan_sync_own_address_none">У этого устройства сейчас нет Wi-Fi адреса</string>
+    <string name="language_files_compat_note">На Android 10 и старше языковые файлы работают через режим совместимости. Несколько экранов могут остаться на английском.</string>
+    <string name="language_files_error_no_file_in_zip">В zip нет языкового .json файла.</string>
+    <string name="language_files_export_debloat">Экспортировать как zip с описаниями Деблоатера</string>
+    <string name="language_files_export_zip">Экспортировать как zip</string>
+    <string name="language_files_import_summary">Выберите .json файл, которым кто-то поделился или который сделали вы, либо .zip с одним или несколькими. В нём только текст, поэтому он ничего не может запустить.</string>
+    <string name="language_files_instructions">Заполните каждое поле перевода и оставьте оригинал как есть. Плейсхолдеры, начинающиеся со знака процента, должны остаться точно как в оригинале, а HTML-теги должны оборачивать совпадающие слова. Пустой перевод сохраняет английский. Для множественных форм заполните формы вашего языка и оставьте остальные пустыми. Укажите language_code (как de или pt-BR) и language_name, затем импортируйте файл в Настройки, Внешний вид, Языковые файлы.</string>
+    <string name="language_files_instructions_debloat">Раздел debloat содержит описания Деблоатера по именам пакетов. Переводите их так же или оставьте пустыми, чтобы сохранить английский.</string>
+    <string name="language_files_start_debloat">Только описания Деблоатера, чтобы добавить в языковой файл</string>
+    <string name="language_files_zip_choose">Импортировать из zip</string>
+    <string name="language_files_zip_file_failed">Не удалось импортировать %1$s. %2$s</string>
+    <string name="language_files_zip_part_app">%1$s, строки приложения</string>
+    <string name="language_files_zip_part_debloat">%1$s, описания Деблоатера</string>
+    <string name="launchable_only">Только запускаемые</string>
+    <string name="lib_search_hint">Поиск по имени, производителю или пакету</string>
+    <string name="lib_search_no_matches">Совпадающих библиотек нет</string>
+    <string name="lib_type_advertisement">Реклама</string>
+    <string name="lib_type_app_market">Магазин приложений</string>
+    <string name="lib_type_development_aid">Средство разработки</string>
+    <string name="lib_type_development_framework">Фреймворк разработки</string>
+    <string name="lib_type_game_engine">Игровой движок</string>
+    <string name="lib_type_map">Карты</string>
+    <string name="lib_type_mobile_analytics">Мобильная аналитика</string>
+    <string name="lib_type_payment">Платежи</string>
+    <string name="lib_type_social_network">Социальная сеть</string>
+    <string name="lib_type_ui_component">UI-компонент</string>
+    <string name="lib_type_utility">Утилита</string>
+    <string name="license_files">Файлы лицензий</string>
+    <string name="license_message" translatable="false">GNU General\n        Public License v3.0</string>
+    <string name="license_not_recognized">Не распознана</string>
+    <string name="lineage_certificate">Сертификат цепочки подписи</string>
+    <string name="log_export_csv">CSV</string>
+    <string name="log_export_json">JSON</string>
+    <string name="main_list_sort_dangerous">выдано опасных: %1$d из %2$d</string>
+    <string name="main_list_sort_data">Данные %1$s</string>
+    <string name="main_list_sort_installed">Установлено %1$s</string>
+    <string name="main_list_sort_last_action">Последнее действие %1$s</string>
+    <string name="main_list_sort_last_used">Использовано %1$s</string>
+    <string name="main_list_sort_screen_time">Экранное время %1$s</string>
+    <string name="main_list_sort_signer">Подписано: %1$s</string>
+    <string name="main_list_sort_size">Размер %1$s</string>
+    <string name="main_list_sort_updated">Обновлено %1$s</string>
+    <string name="main_list_sorted_value_a11y">%1$s.</string>
+    <string name="main_list_uid_a11y">UID %1$s.</string>
+    <string name="main_list_uid_label">UID %1$s</string>
+    <string name="main_status_breakdown_calculating">Считаем разбивку…</string>
+    <string name="main_status_filter_permissions_a11y">Нажмите, чтобы показать только приложения с выданными опасными разрешениями.</string>
+    <string name="main_status_filter_trackers_a11y">Нажмите, чтобы показать только приложения с незаблокированными трекерами.</string>
+    <string name="main_status_guided_details_hint">Нажмите приложение для сведений. Долгое нажатие выбирает приложения.</string>
+    <string name="main_status_guided_permissions_hint">Нажмите эту панель, чтобы сфокусироваться на приложениях с выданными опасными разрешениями.</string>
+    <string name="main_status_guided_trackers_hint">Нажмите эту панель, чтобы сфокусироваться на приложениях с трекерами.</string>
+    <string name="main_status_with_category_breakdown" translatable="false">%1$s\n%2$s</string>
+    <string name="main_status_with_guided_hint" translatable="false">%1$s\n%2$s</string>
+    <string name="main_status_with_tracker_suffix">%1$s · %2$s</string>
+    <string name="media_capture">Захват медиа</string>
+    <string name="media_capture_audio">Захват воспроизведения звука</string>
+    <string name="media_capture_audio_allowed">Другие приложения могут записывать его воспроизведение</string>
+    <string name="media_capture_audio_blocked">Приложение не позволяет другим приложениям записывать его воспроизведение</string>
+    <string name="media_capture_audio_policy_in_code">Вероятно, также ограничено в его коде</string>
+    <string name="media_capture_audio_unsupported">Android предлагает это только начиная с версии 10</string>
+    <string name="media_capture_drm">DRM</string>
+    <string name="media_capture_drm_found">Вероятно использует DRM через MediaDrm, Widevine или ExoPlayer</string>
+    <string name="media_capture_drm_none">Код DRM не найден</string>
+    <string name="media_capture_scanning">Читаем код приложения</string>
+    <string name="media_capture_screen">Захват экрана</string>
+    <string name="media_capture_screen_blocked_now">Сейчас заблокировано одним из его защищённых окон</string>
+    <string name="media_capture_screen_hides_recents">Вероятно скрыто в недавних</string>
+    <string name="media_capture_screen_likely_blocked">Вероятно заблокировано. Его код помечает окна или видео как защищённые.</string>
+    <string name="media_capture_screen_no_evidence">Нет признаков блокировки в его коде</string>
+    <string name="media_capture_unreadable">Не удалось прочитать код приложения</string>
+    <string name="memory_tagging_dialog_title">Теги памяти</string>
+    <string name="mode_of_op_capability_dhizuku">• Dhizuku: %1$s</string>
+    <string name="mode_of_op_capability_root">• Рут: %1$s</string>
+    <string name="mode_of_op_capability_shizuku">• Shizuku: %1$s</string>
+    <string name="mode_of_op_capability_status_needs_android_6">нужен Android 6.0 или новее</string>
+    <string name="mode_of_op_capability_status_not_owner">установлен, не владелец устройства</string>
+    <string name="modify">Изменить</string>
+    <string name="network_ledger_compiled_out">вырезано при компиляции (floss)</string>
+    <string name="not_declared">Не объявлено</string>
+    <string name="notification_filter_action_keep_icon">Тихо с иконкой статус-бара</string>
+    <string name="notification_filter_action_keep_icon_summary">Показывается в шторке с иконкой приложения в статус-баре. Без звука, вибрации и всплываний.</string>
+    <string name="notification_filter_action_pin_summary">Держится в шторке без звука, с кнопкой «Открепить». Если смахнут, возвращается.</string>
+    <string name="notification_filter_channel_icon">Отфильтровано, иконка статус-бара</string>
+    <string name="notification_filter_channel_silent_low">Отфильтровано, тихо, низкий приоритет</string>
+    <string name="notification_filter_copy_sub_text">%1$s, %2$s</string>
+    <string name="notification_filter_ongoing_none">На этой версии Android текущие уведомления можно убрать только с рутом, поэтому это правило оставляет их как есть.</string>
+    <string name="notification_filter_ongoing_root">Текущие уведомления удаляются с рутом. Текущее от запущенной службы убрать нельзя, поэтому оно остаётся как есть.</string>
+    <string name="notification_filter_ongoing_snooze">На этой версии Android текущее уведомление нельзя убрать навсегда. Оно скрывается на время и проверяется снова, когда возвращается, так что время от времени может мелькать. Если его приложение завершит его, пока оно скрыто, копия может остаться до этой проверки, поскольку Android не сообщит раньше.</string>
+    <string name="notification_filter_pin_one_hour">На час</string>
+    <string name="notification_filter_pin_today">До конца сегодня</string>
+    <string name="notification_filter_pin_until_unpinned">Пока не открепите</string>
+    <string name="notification_filter_priority_high">Высокий</string>
+    <string name="notification_filter_priority_low">Низкий</string>
+    <string name="notification_filter_priority_normal">Средний</string>
+    <string name="notification_filter_reevaluate">Перепроверить уведомления</string>
+    <string name="notification_filter_reevaluate_no_access">Доступ к уведомлениям выключен, проверять нечего</string>
+    <string name="notification_filter_reevaluated">Проверяем показанное и отложенное по правилам</string>
+    <string name="notification_filter_rule_default_name">%1$s: %2$s</string>
+    <string name="notification_filter_rule_ongoing">И текущие уведомления тоже</string>
+    <string name="notification_filter_rule_pin_for">Оставлять закреплённым</string>
+    <string name="notification_filter_rule_priority_note">Порядок применяется к уведомлениям, которыми управляет фильтр.</string>
+    <string name="notification_filter_rule_summary">%1$s. %2$s. %3$s</string>
+    <string name="notification_filter_unpin">Открепить</string>
+    <string name="notification_history_pin">Закрепить в шторке</string>
+    <string name="notification_history_pin_needs_permission">Разрешите уведомления, чтобы можно было закрепить.</string>
+    <string name="notification_history_pinned">Закреплено в шторке.</string>
+    <string name="oid_desc_acceptable_cert_policies">Допустимые идентификаторы политик сертификатов</string>
+    <string name="oid_desc_acceptable_privilege_policies">Допустимые идентификаторы политик привилегий</string>
+    <string name="oid_desc_attribute_descriptor">Дескриптор атрибутов сертификата</string>
+    <string name="oid_desc_authority_attribute_identifier">Идентификатор издателя сертификата атрибутов авторитета</string>
+    <string name="oid_desc_authority_info_access">Методы доступа к OCSP и сертификату издателя</string>
+    <string name="oid_desc_authority_key_identifier">Идентификатор ключа издателя, подписавшего этот сертификат</string>
+    <string name="oid_desc_base_update_time">Базовое время обновления данных статуса</string>
+    <string name="oid_desc_basic_att_constraints">Ограничения авторитета сертификата атрибутов</string>
+    <string name="oid_desc_basic_constraints">Статус удостоверяющего центра и ограничения длины пути</string>
+    <string name="oid_desc_certificate_issuer">Имя издателя сертификата для непрямых CRL</string>
+    <string name="oid_desc_certificate_policies">Идентификаторы политик издателя для этого сертификата</string>
+    <string name="oid_desc_crl_distribution_points">Точки распространения списков отзыва сертификатов</string>
+    <string name="oid_desc_crl_number">Монотонный номер, идентифицирующий выпущенный CRL</string>
+    <string name="oid_desc_crl_scope">Область, охватываемая CRL</string>
+    <string name="oid_desc_crl_stream_identifier">Идентификатор потока CRL</string>
+    <string name="oid_desc_delegated_name_constraints">Ограничения на имена, делегированные сертификатам атрибутов</string>
+    <string name="oid_desc_delta_crl_indicator">Номер базового CRL для дельта-CRL</string>
+    <string name="oid_desc_delta_info">Дельта-информация для данных статуса или отзыва</string>
+    <string name="oid_desc_ext_key_usage">Назначения применения, разрешённые для этого сертификата</string>
+    <string name="oid_desc_freshest_crl">Точки распространения дельта-CRL</string>
+    <string name="oid_desc_indirect_issuer">Идентифицирует непрямого издателя</string>
+    <string name="oid_desc_inhibit_any_policy">Число пропуска сертификатов перед запретом anyPolicy</string>
+    <string name="oid_desc_instruction_code">Код инструкции обработки сертификата</string>
+    <string name="oid_desc_invalidity_date">Дата, когда приватный ключ стал недействителен</string>
+    <string name="oid_desc_issuer_alt_name">Альтернативные идентичности издателя сертификата</string>
+    <string name="oid_desc_issuing_distribution_point">Область действия и точка распространения выпущенного CRL</string>
+    <string name="oid_desc_key_usage">Ограничения на разрешённые криптографические операции</string>
+    <string name="oid_desc_name_constraints">Допустимые и исключённые ограничения на имена субъекта</string>
+    <string name="oid_desc_no_rev_avail">Объявляет, что информация об отзыве недоступна</string>
+    <string name="oid_desc_ocsp_no_check">Позволяет сертификатам ответчика OCSP пропускать проверки отзыва</string>
+    <string name="oid_desc_ordered_list">Информация о порядке для списков сертификатов</string>
+    <string name="oid_desc_policy_constraints">Ограничения сопоставления политик и требования явной политики</string>
+    <string name="oid_desc_policy_mappings">Соответствия между политиками доменов издателя и субъекта</string>
+    <string name="oid_desc_private_key_usage_period">Период действия связанного приватного ключа</string>
+    <string name="oid_desc_reason_code">Причина отзыва сертификата</string>
+    <string name="oid_desc_role_spec_cert_identifier">Идентификатор сертификата спецификации роли</string>
+    <string name="oid_desc_soa_identifier">Идентификатор источника авторитета</string>
+    <string name="oid_desc_status_referrals">Альтернативные перенаправления службы статуса сертификатов</string>
+    <string name="oid_desc_subject_alt_name">Альтернативные DNS, email, IP или URI идентичности субъекта</string>
+    <string name="oid_desc_subject_directory_attributes">Атрибуты каталога, связанные с субъектом сертификата</string>
+    <string name="oid_desc_subject_info_access">Методы доступа к информации о субъекте</string>
+    <string name="oid_desc_subject_key_identifier">Идентификатор открытого ключа этого сертификата</string>
+    <string name="oid_desc_target_information">Ограничения таргетинга для сертификатов атрибутов</string>
+    <string name="oid_desc_time_specification">Ограничения спецификации времени</string>
+    <string name="oid_desc_user_notice">Текст пользовательского уведомления или ссылка на него</string>
+    <string name="onboarding_confidence_mode_no_root_dhizuku">С Dhizuku AppManagerNG может %1$s. Всё остальное требует рут, ADB или Shizuku.</string>
+    <string name="onboarding_mode_root_title">Рут</string>
+    <string name="onboarding_mode_shizuku_title">Shizuku</string>
+    <string name="op_history_detail_header_summary">%1$s · %2$s</string>
+    <string name="op_history_detail_line">%1$s: %2$s</string>
+    <string name="op_history_execute_confirmation">Запустить эту операцию снова с сохранёнными параметрами.</string>
+    <string name="op_history_export_filename_csv" translatable="false">appmanagerng-operation-history.csv</string>
+    <string name="op_history_export_filename_json" translatable="false">appmanagerng-operation-history.json</string>
+    <string name="op_history_item_content_description">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="op_history_item_metadata">%1$s · %2$s · %3$s</string>
+    <string name="open_in_aurora_store" translatable="false">Магазин</string>
+    <string name="os_revert_doze_detail">Пакет больше не находится в запрошенном состоянии allowlist Doze. Политика OEM, allowlist только системных приложений или политика простоя устройства могли изменить его после того, как AppManagerNG записал состояние.</string>
+    <string name="os_revert_operation_appop">AppOp %1$s</string>
+    <string name="package_user_state_short">u%1$d %2$s</string>
+    <string name="perfetto_trace_confirm">Захватить системную трассу Perfetto длительностью ~10 секунд с фокусом на этом приложении? Файл .perfetto-trace сохраняется в Загрузки.</string>
+    <string name="perm_desc_bind_accessibility_service">Позволяет Android запускать службу доступности приложения, которая может читать экран и действовать за вас.</string>
+    <string name="perm_desc_bind_notification_listener_service">Позволяет Android запускать слушатель уведомлений приложения, который может читать и отклонять ваши уведомления.</string>
+    <string name="perm_desc_manage_external_storage">Позволяет приложению читать, изменять и удалять каждый файл в общем хранилище.</string>
+    <string name="perm_desc_package_usage_stats">Позволяет приложению видеть, какие приложения вы используете, как часто и как долго.</string>
+    <string name="perm_desc_request_ignore_battery_optimizations">Позволяет приложению запрашивать пропуск оптимизации батареи, чтобы продолжать работу в фоне.</string>
+    <string name="perm_desc_request_install_packages">Позволяет приложению запрашивать установку других приложений.</string>
+    <string name="perm_desc_schedule_exact_alarm">Позволяет приложению ставить будильники и напоминания на точное время.</string>
+    <string name="perm_desc_system_alert_window">Позволяет приложению рисовать поверх других приложений.</string>
+    <string name="perm_desc_use_exact_alarm">Позволяет приложению будильника или календаря ставить точные будильники без вашего предварительного запроса.</string>
+    <string name="perm_desc_write_settings">Позволяет приложению изменять системные настройки, такие как яркость или рингтон.</string>
+    <string name="perm_group_sms">SMS</string>
+    <string name="perm_inspector_count_short_fmt">%1$d/%2$d</string>
+    <string name="perm_inspector_group_a11y">%1$s. %2$s. %3$s.</string>
+    <string name="perm_protection_appop">appop</string>
+    <string name="perm_protection_pre23">pre23</string>
+    <string name="perm_protection_setup">setup</string>
+    <string name="permission_watcher_feed_change_failed">Вернуть обратно не удалось: %1$s</string>
+    <string name="permission_watcher_feed_changed_back">Это было возвращено обратно.</string>
+    <string name="permission_watcher_feed_found_allowed">Это было разрешено, а ваше правило говорит запретить.</string>
+    <string name="permission_watcher_feed_found_denied">Это было запрещено, а ваше правило говорит разрешить.</string>
+    <string name="permission_watcher_feed_title">%1$s: %2$s не совпало с вашим правилом</string>
+    <string name="permission_watcher_feed_title_op">%1$s: app op %2$s не совпал с вашим правилом</string>
+    <string name="permission_watcher_feed_title_op_user">%1$s (пользователь %3$d): app op %2$s не совпал с вашим правилом</string>
+    <string name="permission_watcher_feed_title_user">%1$s (пользователь %3$d): %2$s не совпало с вашим правилом</string>
+    <string name="pref_auto_update_debloat_definitions_msg_floss_disabled">Эта FLOSS-сборка использует только встроенные определения дебаута.</string>
+    <string name="pref_cat_settings_foundation_summary">Язык, тема, режим доступа и настройки безопасности приложений.</string>
+    <string name="pref_cat_settings_package_workflows_summary">Установка, бэкап, подпись, сканирование и управление приложениями.</string>
+    <string name="pref_cat_settings_support_summary">Сведения об устройстве, информация о приложениях и инструменты восстановления.</string>
+    <string name="pref_cat_settings_tools_summary">Логи, файлы, правила и продвинутое системное поведение.</string>
+    <string name="pref_check_tracker_database_msg_floss_disabled">Эта FLOSS-сборка использует только встроенную базу трекеров.</string>
+    <string name="pref_copy_bug_report">Копировать для отчёта об ошибке</string>
+    <string name="pref_copy_bug_report_summary">Копирует сведения о приложении и устройстве, которые просит форма отчёта GitHub, готовые к вставке</string>
+    <string name="pref_filter_pattern_default" translatable="false">ResourceType|memtrack|android.os.Debug|BufferItemConsumer|DPM.*|MDM.*|ChimeraUtils|BatteryExternalStats.*|chatty.*|DisplayPowerController|WidgetHelper|WearableService|DigitalWidget.*|^ANDR-PERF-.*</string>
+    <string name="pref_glossary_appops_title">App ops</string>
+    <string name="pref_glossary_root_title">Рут</string>
+    <string name="pref_hide_partial_select_help" translatable="false">pref_hide_partial_select_help</string>
+    <string name="pref_include_device_info" translatable="false">device_info</string>
+    <string name="pref_include_dmesg" translatable="false">dmesg</string>
+    <string name="pref_main_list_cross_script_search">Поиск между кириллицей и латиницей</string>
+    <string name="pref_main_list_cross_script_search_msg">Поиск в списке приложений также находит имена, написанные другим алфавитом, как они звучат, так что ввод Telegram кириллицей найдёт его. Буквы, похожие в обоих алфавитах, считаются одинаковыми.</string>
+    <string name="pref_main_list_details_follow_sort">Строки приложений следуют за порядком сортировки</string>
+    <string name="pref_main_list_details_follow_sort_msg">Строка сведений каждого приложения показывает значение, по которому сортируется список, например дату установки или размер. Отключите это, чтобы сохранить одни и те же сведения при любой сортировке.</string>
+    <string name="pref_mode_toast">Показывать тост о режиме при подключении</string>
+    <string name="pref_mode_toast_summary">Показывает, в каком режиме работает AppManagerNG, один раз, пока открыт один из его экранов. Никогда не показывает поверх других приложений.</string>
+    <string name="pref_preview_new_design">Предпросмотр нового дизайна (BETA)</string>
+    <string name="pref_preview_new_design_msg">Применить обновлённый визуальный язык: уточнённая типографика, более спокойные поверхности, плотнее отступы и ограниченные элементы управления. Перезапустите приложение после переключения. Раскладки в этом релизе не изменены.</string>
+    <string name="pref_saved_apk_name_format_tokens">%1$s называет ABI нативного кода, например arm64-v8a, или говорит universal. %2$s — первые 8 символов SHA-256 сохранённого файла, который установщик проверяет при открытии файла.</string>
+    <string name="pref_toggle_internet_msg_floss_disabled">Необязательные интернет-функции отключены в этой FLOSS-сборке. Установите полную сборку с GitHub Releases, чтобы включить VirusTotal и автообновления определений дебаута.</string>
+    <string name="pref_use_vt_floss_disabled">VirusTotal отключён в этой FLOSS-сборке. Установите полную сборку с GitHub Releases, чтобы включить необязательные онлайн-отчёты сканирования.</string>
+    <string name="privilege_health_bootstrap_smoke_test_no_root">Неприменимо в режиме без рута. В этом режиме привилегированный сервер не работает.</string>
+    <string name="privilege_health_capability_dropping_magisk_version">%1$s (%2$s)</string>
+    <string name="privilege_health_capability_feature_app_ops">app ops</string>
+    <string name="privilege_health_dhizuku_allow">Разрешить в Dhizuku</string>
+    <string name="privilege_health_dhizuku_details_message">Установленная версия: %1$s\nВладелец-компонент: %2$s\n\n%3$s\n\nDhizuku работает рядом с выбранным вами режимом работы. Команда активации:\n%4$s</string>
+    <string name="privilege_health_dhizuku_owner_summary">Версия Dhizuku: %1$s. Владелец: %2$s.</string>
+    <string name="privilege_health_dhizuku_title">Dhizuku</string>
+    <string name="privilege_health_kernelsu_details_seccomp">Seccomp: %1$s</string>
+    <string name="privilege_health_kernelsu_details_sulog">Sulog: %1$s</string>
+    <string name="privilege_health_modules_title">Модули</string>
+    <string name="privilege_health_root_extra_sui"> + Sui</string>
+    <string name="privilege_health_root_extra_zygisk_next"> + ZygiskNext</string>
+    <string name="privilege_health_shizuku_title">Shizuku</string>
+    <string name="profile_apply_review_id">ID: %1$s</string>
+    <string name="profile_trigger_filter_suffix" translatable="false">%1$s · отфильтровано</string>
+    <string name="profile_trigger_last_run_format">%1$s: %2$s</string>
+    <string name="profile_trigger_package_filter_suffix" translatable="false">%1$s · %2$s</string>
+    <string name="profile_trigger_recovery_continue">Продолжить</string>
+    <string name="profile_trigger_summary">%1$s\n%2$s\n%3$s</string>
+    <string name="provider_query_uri_preview">URI: %1$s</string>
+    <string name="quick_assist_history_route">Маршрут</string>
+    <string name="receiver_broadcast_unavailable">Отправка недоступна: приёмник отключён или заблокирован, или нужен режим рута, Shizuku или ADB.</string>
+    <string name="restore_dialog_meta">%1$s · %2$s</string>
+    <string name="rules_apply_failed">Android не применил не все правила. Они сохранены, а журнал перечисляет компоненты, в которых было отказано.</string>
+    <string name="running_apps_memory_overview_summary">Текущее использование RAM и подкачки.</string>
+    <string name="running_apps_process_content_description">%1$s, %2$s. %3$s. %4$s. %5$s.</string>
+    <string name="running_apps_process_details_title">Сведения о процессе</string>
+    <string name="running_apps_process_metrics">PID %1$d · %2$s RAM · %3$s VM</string>
+    <string name="running_apps_state_with_extra_compact">%1$s (%2$s)</string>
+    <string name="running_apps_user_state_compact">%1$s (%2$d) · %3$s</string>
+    <string name="runtime_telemetry_wifi_data">Wi-Fi — RX %1$s · TX %2$s</string>
+    <string name="saf_info">SAF (Storage Access Framework) grants позволяют приложению продолжать использовать файлы или папки, выбранные вами в системном файловом пикере. Доступ к папке покрывает всё внутри этой папки.</string>
+    <string name="saf_type_document">Документ</string>
+    <string name="saf_type_tree">Дерево папки</string>
+    <string name="scanner_category_chip">%1$s (%2$d)</string>
+    <string name="scanner_category_summary">%1$s %2$d</string>
+    <string name="scanner_export_filename" translatable="false">appmanagerng-scan-report-%1$s.json</string>
+    <string name="scanner_no_classes_to_list">В этом сканировании нет классов для списка.</string>
+    <string name="sdk" translatable="false">SDK</string>
+    <string name="sdk_sandbox_dialog_title">SDK Runtime</string>
+    <string name="sdk_sandbox_info">SDK Runtime (Android 14 и новее) позволяет приложению запускать сторонние SDK, такие как рекламные библиотеки, в отдельном изолированном процессе. У этих SDK собственные ограниченные разрешения, и они не могут напрямую читать данные приложения.</string>
+    <string name="search_regex_help">Справка по regex</string>
+    <string name="search_regex_help_text">Регулярное выражение ищется в любом месте имени и сохраняет регистр. Совпадения подсвечиваются.\n\n.   любой один символ, a.p\n?   предыдущий символ или ничего, ng?\n*   предыдущий символ любое число раз\n+   предыдущий символ один или более раз, ap+\n\. \? \+   сам символ\n[abc]   один из этих символов\n[^abc]   любой символ, кроме этих\n^   начало имени, ^com\n$   конец имени, app$\n\d   цифра\n\w   буква, цифра или _\n\s   пробел\n(app|file)   одно из двух\n(?i)   в начале — игнорировать регистр\n^[^a]*$   имена без a</string>
+    <string name="search_type">Тип поиска</string>
+    <string name="search_type_related">Связанные слова</string>
+    <string name="settings_editor_categories">Категории</string>
+    <string name="settings_editor_category_accessibility">Доступность</string>
+    <string name="settings_editor_category_animations">Анимации</string>
+    <string name="settings_editor_category_connectivity">Связность</string>
+    <string name="settings_editor_category_developer">Разработчик</string>
+    <string name="settings_editor_category_display">Экран</string>
+    <string name="settings_editor_category_input">Клавиатура и ввод</string>
+    <string name="settings_editor_category_sound">Звук и вибрация</string>
+    <string name="settings_editor_change_key">%1$s в %2$s</string>
+    <string name="settings_editor_change_values">%1$s → %2$s</string>
+    <string name="settings_editor_changes_empty_summary">Каждая изменённая здесь настройка перечислена со своим старым значением, чтобы вы могли вернуть её обратно.</string>
+    <string name="settings_editor_changes_empty_title">Изменений пока нет</string>
+    <string name="settings_editor_counts">Ключей: %1$d · Изменено здесь: %2$d</string>
+    <string name="settings_editor_counts_filtered">Показано %3$d · Ключей: %1$d · Изменено здесь: %2$d</string>
+    <string name="settings_editor_deleted">Удалено %1$s</string>
+    <string name="settings_editor_deleted_value">(удалено)</string>
+    <string name="settings_editor_empty_summary">Ничто в этой таблице не совпадает, или Android не позволяет приложению читать её без рута, ADB или Shizuku.</string>
+    <string name="settings_editor_empty_title">Нет настроек для показа</string>
+    <string name="settings_editor_export">Экспортировать снимок</string>
+    <string name="settings_editor_export_failed">Не удалось сохранить снимок: %1$s</string>
+    <string name="settings_editor_exported">Снимок сохранён</string>
+    <string name="settings_editor_failed">Не удалось изменить %1$s: %2$s</string>
+    <string name="settings_editor_invalid_key">Используйте только буквы, цифры, точки, двоеточия, дефисы и подчёркивания</string>
+    <string name="settings_editor_not_set">(не задано)</string>
+    <string name="settings_editor_note_limited">Без рута, ADB или Shizuku здесь можно сохранять только настройки, которые Android позволяет изменять приложениям.</string>
+    <string name="settings_editor_note_read_only">Только чтение. Изменения требуют рут, ADB или Shizuku.</string>
+    <string name="settings_editor_note_read_only_system">Только чтение. Разрешите AppManagerNG «Изменять системные настройки» или используйте рут, ADB или Shizuku. Нажмите, чтобы открыть.</string>
+    <string name="settings_editor_read_failed">Не удалось прочитать эту таблицу: %1$s</string>
+    <string name="settings_editor_revert">Вернуть</string>
+    <string name="settings_editor_reverted">%1$s возвращено обратно</string>
+    <string name="settings_editor_risk_adb">Отключение этого может завершить сессию ADB или беспроводной отладки, на которую опирается AppManagerNG.</string>
+    <string name="settings_editor_risk_hidden_api">Меняет, какие скрытые API могут вызывать приложения. Приложения могут вылетать или вести себя странно.</string>
+    <string name="settings_editor_risk_lock_screen">Может изменить поведение экрана блокировки или сломать его.</string>
+    <string name="settings_editor_risk_radio">Это меняет только сохранённое значение. Радио может не последовать, и система может с ним рассинхронизироваться.</string>
+    <string name="settings_editor_risk_setup">Установка значения 0 может отправить телефон обратно к мастеру настройки или оставить домашний экран недостижимым.</string>
+    <string name="settings_editor_risk_verifier">Решает, проверяются ли новые установки верификатором пакетов.</string>
+    <string name="settings_editor_risky">Рискованно</string>
+    <string name="settings_editor_saved">Сохранено %1$s</string>
+    <string name="settings_editor_tab_changes">Изменения</string>
+    <string name="settings_editor_tab_global">Global</string>
+    <string name="settings_editor_tab_secure">Secure</string>
+    <string name="settings_editor_title">Редактор настроек</string>
+    <string name="settings_editor_unchanged">У %1$s уже такое значение</string>
+    <string name="settings_key_accelerometer_rotation">Автоповорот экрана. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_accessibility_display_daltonizer">Вид цветокоррекции. -1 = выкл, 0 = оттенки серого, 11 = красно-зелёная (протаномалия), 12 = зелёно-красная (дейтераномалия), 13 = сине-жёлтая (тританомалия).</string>
+    <string name="settings_key_accessibility_display_daltonizer_enabled">Цветокоррекция. 0 = выкл, 1 = вкл. Вид — в accessibility_display_daltonizer.</string>
+    <string name="settings_key_accessibility_display_inversion_enabled">Инверсия цветов. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_accessibility_display_magnification_enabled">Увеличивать экран тройным касанием. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_accessibility_enabled">Включена ли какая-нибудь служба доступности. 0 = нет, 1 = да.</string>
+    <string name="settings_key_adaptive_battery_management_enabled">Адаптивная батарея, ограничивающая редко используемые приложения. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_adb_enabled">Отладка по USB. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_adb_wifi_enabled">Беспроводная отладка, Android 11 и новее. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_airplane_mode_on">Авиарежим. 0 = выкл, 1 = вкл. Запись не сообщает радиомодулям, используйте вместо этого тайл быстрых настроек.</string>
+    <string name="settings_key_alarm_alert">Звук будильника по умолчанию как content URI.</string>
+    <string name="settings_key_always_finish_activities">Не держать активити: закрывать каждый экран, как только вы его покидаете. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_android_id">ID, который приложения видят для этого устройства. Каждое приложение на Android 8 и новее получает свой. Меняется после сброса к заводским.</string>
+    <string name="settings_key_animator_duration_scale">Скорость анимаций внутри приложений. 1.0 = нормально, 0.5 = вдвое быстрее, 0 = выкл.</string>
+    <string name="settings_key_app_standby_enabled">Ожидание приложений, сдерживающее приложения, давно не использовавшиеся. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_assistant">Приложение-ассистент как пакет/служба. Пусто — нет.</string>
+    <string name="settings_key_auto_time">Брать дату и время из сети. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_auto_time_zone">Брать часовой пояс из сети. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_backup_enabled">Бэкап Android. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_ble_scan_always_enabled">Позволять приложениям сканировать Bluetooth устройства для поиска вашего местоположения даже при выключенном Bluetooth. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_bluetooth_name">Имя, которое другие устройства видят по Bluetooth.</string>
+    <string name="settings_key_bluetooth_on">Включён ли Bluetooth. 0 = выкл, 1 = вкл. Запись не включает и не выключает Bluetooth.</string>
+    <string name="settings_key_boot_count">Сколько раз запускалось устройство. Android считает это сам, менять не нужно.</string>
+    <string name="settings_key_camera_double_tap_power_gesture_disabled">Нажать кнопку питания дважды, чтобы открыть камеру. 0 = жест включён, 1 = жест выключен.</string>
+    <string name="settings_key_captive_portal_http_url">HTTP-адрес, который Android загружает, чтобы проверить, что сеть достигает интернета.</string>
+    <string name="settings_key_captive_portal_https_url">HTTPS-адрес, который Android загружает, чтобы проверить, что сеть достигает интернета.</string>
+    <string name="settings_key_captive_portal_mode">Обнаружение страницы входа в Wi-Fi. 0 = не проверять, 1 = спрашивать вход (по умолчанию), 2 = избегать сетей, которым он нужен.</string>
+    <string name="settings_key_charging_sounds_enabled">Звук и вибрация при начале зарядки. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_data_roaming">Роуминг данных. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_debug_app">Имя пакета приложения, выбранного для отладки в параметрах разработчика.</string>
+    <string name="settings_key_default_input_method">Используемая клавиатура как пакет/служба.</string>
+    <string name="settings_key_development_settings_enabled">Параметры разработчика. 0 = скрыты и выключены, 1 = показаны и включены.</string>
+    <string name="settings_key_device_name">Имя устройства, которое видят другие устройства и сеть.</string>
+    <string name="settings_key_device_provisioned">Устанавливается в 1, когда устройство завершило первую настройку.</string>
+    <string name="settings_key_dim_screen">Старый переключатель затемнения экрана, не используется с Android 4.2.</string>
+    <string name="settings_key_display_density_forced">Переопределение размера экрана в dpi. Удалите, чтобы вернуться к размеру по умолчанию.</string>
+    <string name="settings_key_doze_always_on">Always-on дисплей. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_doze_enabled">Ambient display: тускло будить экран при входящем уведомлении. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_dtmf_tone">Тоны клавиатуры набора. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_dtmf_tone_type">Как долго тоны клавиатуры набора звучат в сетях CDMA. 0 = нормально, 1 = долго.</string>
+    <string name="settings_key_enable_freeform_support">Разрешать свободные (плавающие) окна. 0 = выкл, 1 = вкл. Вступает в силу после перезапуска.</string>
+    <string name="settings_key_enabled_accessibility_services">Включённые службы доступности как записи пакет/служба через двоеточия.</string>
+    <string name="settings_key_enabled_input_methods">Включённые клавиатуры как записи пакет/служба через двоеточия.</string>
+    <string name="settings_key_enabled_notification_listeners">Приложениям разрешено читать уведомления, как записи пакет/служба через двоеточия.</string>
+    <string name="settings_key_font_scale">Размер текста. 1.0 — по умолчанию, 1.3 делает текст на 30 процентов больше.</string>
+    <string name="settings_key_haptic_feedback_enabled">Вибрация при касании клавиш и других элементов. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_heads_up_notifications_enabled">Всплывающие (heads-up) уведомления. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_hearing_aid">Совместимость со слуховыми аппаратами для звонков. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_hidden_api_policy">Какие скрытые API Android могут вызывать приложения. 0 = все, 1 = все, но каждое использование логируется, 2 = заблокированы, как обычно у Android. Удалите, чтобы вернуться к умолчанию.</string>
+    <string name="settings_key_hide_rotation_lock_toggle_for_accessibility">Скрыть переключатель блокировки поворота из настроек доступности. 0 = показан, 1 = скрыт.</string>
+    <string name="settings_key_high_text_contrast_enabled">Высококонтрастный текст. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_immersive_mode_confirmations">Приложения, уже показавшие подсказку полноэкранного режима. Удалите, чтобы снова видеть подсказки.</string>
+    <string name="settings_key_install_non_market_apps">Неизвестные источники, до Android 8. 0 = устанавливать могут только магазины, 1 = любое приложение может. Поздние версии спрашивают для каждого приложения.</string>
+    <string name="settings_key_location_mode">Местоположение. 0 = выкл, 1 = только датчики (GPS), 2 = экономия батареи (сеть), 3 = высокая точность. Новые Android различают только выкл (0) и вкл (3).</string>
+    <string name="settings_key_lock_screen_allow_private_notifications">Показывать, что говорят уведомления на экране блокировки, а не только что они пришли. 0 = скрывать, 1 = показывать.</string>
+    <string name="settings_key_lock_screen_show_notifications">Показывать уведомления на экране блокировки. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_lockscreen_sounds_enabled">Звук при блокировке и разблокировке экрана. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_long_press_timeout">Сколько длится касание с удержанием, в миллисекундах. 400 — короткое, 1000 и 1500 — длинные варианты.</string>
+    <string name="settings_key_low_power">Экономия батареи. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_low_power_trigger_level">Включать экономию батареи при этом проценте батареи. 0 = никогда.</string>
+    <string name="settings_key_min_refresh_rate">Самая низкая частота обновления, до которой может опускаться экран, в Гц. Установка её равной пиковой держит экран на максимальной частоте.</string>
+    <string name="settings_key_mobile_data">Мобильные данные. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_mobile_data_always_on">Держать мобильные данные даже на Wi-Fi для более быстрого переключения. 0 = выкл, 1 = вкл. Расходует больше батареи.</string>
+    <string name="settings_key_mock_location">Разрешать поддельные местоположения, до Android 6. 0 = выкл, 1 = вкл. Поздние версии выбирают приложение поддельного местоположения в параметрах разработчика.</string>
+    <string name="settings_key_navigation_mode">Системная навигация. 0 = три кнопки, 1 = две кнопки, 2 = жесты. Изменение здесь может не сработать, пока не включён совпадающий оверлей.</string>
+    <string name="settings_key_night_display_activated">Night Light сейчас включён. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_night_display_auto_mode">Когда Night Light включается сам. 0 = никогда, 1 = в заданное время, 2 = от заката до рассвета.</string>
+    <string name="settings_key_night_display_color_temperature">Насколько тёплым Night Light делает экран, в кельвинах. Ниже — теплее.</string>
+    <string name="settings_key_notification_badging">Точки уведомлений на иконках приложений. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_notification_light_pulse">Мигать индикатором уведомлений при входящем уведомлении на телефонах, у которых он есть. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_notification_sound">Звук уведомления по умолчанию как content URI. Пусто — тихо.</string>
+    <string name="settings_key_ota_disable_automatic_update">Не давать системным обновлениям устанавливаться самим при перезагрузке. 0 = устанавливать, 1 = ждать.</string>
+    <string name="settings_key_package_verifier_enable">Проверять приложения при установке (Play Protect на телефонах Google). 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_peak_refresh_rate">Самая высокая частота обновления, на которой может работать экран, в Гц, например 60, 90 или 120.</string>
+    <string name="settings_key_pointer_location">Опция разработчика, рисующая поверх экрана координаты и след каждого касания. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_pointer_speed">Скорость указателя мыши и тачпада от -7 (медленнее всего) до 7 (быстрее всего). 0 — по умолчанию.</string>
+    <string name="settings_key_policy_control">Правила полноэкранного (immersive) режима до Android 11, например immersive.full=* скрывает обе панели в каждом приложении. Удалите, чтобы вернуться к обычному.</string>
+    <string name="settings_key_preferred_network_mode">Предпочитаемый тип мобильной сети, число из списка радиомодуля (например, 9 = LTE, 3G или 2G на многих телефонах). Одно значение на SIM через запятую.</string>
+    <string name="settings_key_private_dns_mode">Приватный DNS. off, opportunistic (автоматически) или hostname (использовать сервер из private_dns_specifier).</string>
+    <string name="settings_key_private_dns_specifier">Имя хоста сервера приватного DNS, используется когда private_dns_mode равен hostname.</string>
+    <string name="settings_key_ringtone">Рингтон по умолчанию как content URI, например content://media/internal/audio/media/42. Пусто — тихо.</string>
+    <string name="settings_key_screen_auto_brightness_adj">Насколько ярче или темнее работает адаптивная яркость, от -1.0 до 1.0. 0 — по умолчанию.</string>
+    <string name="settings_key_screen_brightness">Яркость экрана при ручной установке. Обычно 1–255, некоторые телефоны используют шире диапазон.</string>
+    <string name="settings_key_screen_brightness_for_vr">Яркость экрана в VR-режиме, 1–255.</string>
+    <string name="settings_key_screen_brightness_mode">Как задаётся яркость. 0 = вручную, 1 = адаптивно (автоматически).</string>
+    <string name="settings_key_screen_off_timeout">Сколько экран остаётся включённым без касания перед выключением, в миллисекундах. 30000 — это 30 секунд.</string>
+    <string name="settings_key_screensaver_enabled">Заставка при зарядке или в доке. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_settings_enable_monitor_phantom_procs">Android 12L и новее останавливает приложения, запускающие слишком много дочерних процессов. false = не останавливать (Termux и подобные приложения), true = по умолчанию.</string>
+    <string name="settings_key_show_ime_with_hard_keyboard">Держать экранную клавиатуру поднятой при подключённой физической клавиатуре. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_show_password">Показывать каждый символ ненадолго при вводе пароля. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_show_touches">Опция разработчика, показывающая точку в месте касания экрана. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_skip_first_use_hints">Пропускать подсказки, которые приложения показывают при первом использовании. 0 = показывать, 1 = пропускать.</string>
+    <string name="settings_key_sound_effects_enabled">Звуки касания. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_sound_set">Устанавливается в 1, когда медиасканер выбрал звук по умолчанию из системного образа, чтобы не выбирать снова. 0 = ещё не выбран.</string>
+    <string name="settings_key_status_bar_show_battery_percent">Показывать процент батареи в статус-баре. 0 = выкл, 1 = вкл. Некоторые версии держат это в другом месте.</string>
+    <string name="settings_key_stay_on_while_plugged_in">Держать экран включённым на зарядке. Суммируйте источники: 1 = зарядка AC, 2 = USB, 4 = беспроводная, 8 = док. 0 = выкл, 7 = все три зарядных.</string>
+    <string name="settings_key_system_locales">Языки телефона по порядку, теги языка через запятую, например ru-RU,en-US.</string>
+    <string name="settings_key_sysui_qs_tiles">Тайлы быстрых настроек по порядку через запятую. Сторонние тайлы выглядят как custom(пакет/служба).</string>
+    <string name="settings_key_time_12_24">Формат часов. 12 или 24, пусто — следовать языку.</string>
+    <string name="settings_key_transition_animation_scale">Скорость переходов экранов. 1.0 = нормально, 0.5 = вдвое быстрее, 0 = выкл.</string>
+    <string name="settings_key_tts_default_pitch">Высота синтеза речи. 100 — нормально.</string>
+    <string name="settings_key_tts_default_rate">Скорость синтеза речи. 100 — нормально, 200 — вдвое быстрее.</string>
+    <string name="settings_key_ui_night_mode">Тёмная тема. 0 = автоматически, 1 = выкл, 2 = вкл, 3 = по расписанию.</string>
+    <string name="settings_key_user_rotation">Поворот экрана при выключенном автоповороте. 0 = портрет, 1 = 90 градусов, 2 = вверх ногами, 3 = 270 градусов.</string>
+    <string name="settings_key_user_setup_complete">Устанавливается в 1, когда этот пользователь завершил мастер настройки.</string>
+    <string name="settings_key_verifier_verify_adb_installs">Проверять также приложения, установленные по ADB. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_vibrate_when_ringing">Вибрация для звонков так же, как звонок. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_volume">Громкость одного аудиопотока (звонок, музыка, будильник, уведомление, голосовой вызов и т.д.) от 0 до максимума потока, часто 15. Суффикс вроде _speaker или _headset — уровень для этого выхода.</string>
+    <string name="settings_key_wait_for_debugger">Заставлять отладочное приложение ждать отладчик перед запуском. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_wifi_on">Включён ли Wi-Fi. 0 = выкл, другие значения — вкл. Запись не включает и не выключает Wi-Fi.</string>
+    <string name="settings_key_wifi_scan_always_enabled">Позволять приложениям сканировать Wi-Fi сети для поиска вашего местоположения даже при выключенном Wi-Fi. 0 = выкл, 1 = вкл.</string>
+    <string name="settings_key_window_animation_scale">Скорость анимаций окон. 1.0 = нормально, 0.5 = вдвое быстрее, 0 = выкл.</string>
+    <string name="settings_key_zen_mode">Не беспокоить. 0 = выкл, 1 = только приоритетные, 2 = полная тишина, 3 = только будильники.</string>
+    <string name="shizuku">Shizuku</string>
+    <string name="shizuku_root">Shizuku (root)</string>
+    <string name="shizuku_shell">Shizuku (shell)</string>
+    <string name="shortcut_one_click_ops_short">1-Click Ops</string>
+    <string name="signer_certificate">Сертификат подписанта</string>
+    <string name="snapshot_default_filename">AppManagerNG-snapshot-%1$s.zip</string>
+    <string name="snapshot_import_confirm_message">Это добавит включённую историю операций, сольёт предпочтения и правила блокировки/заморозки в текущую установку и перезапишет профили и теги содержимым пакета. Сначала снимите свежий снимок, если нужен путь отката.</string>
+    <string name="snapshot_import_confirm_title">Импортировать пакет снимка?</string>
+    <string name="soft_input_flag_adjust_unspecified">Корректировка не указана</string>
+    <string name="soft_input_flag_state_unspecified">Не указано</string>
+    <string name="source_stamp_certificate">Сертификат штампа источника</string>
+    <string name="special_access_vpn">VPN</string>
+    <string name="split_group_summary">%1$s: %2$s (%3$s)</string>
+    <string name="split_type_abi">Архитектуры CPU</string>
+    <string name="split_type_density">Плотности экрана</string>
+    <string name="split_type_feature">Модули функций</string>
+    <string name="split_type_other">Другие сплиты</string>
+    <string name="sys_config_actor">Актёр</string>
+    <string name="sys_config_associated_packages">Связанные пакеты</string>
+    <string name="sys_config_dependencies">Зависимости</string>
+    <string name="sys_config_desc_allow_association">Какие пакеты могут подключаться к компонентам данного пакета.</string>
+    <string name="sys_config_desc_allow_ignore_location_settings">Приложения, которые могут читать местоположение даже при выключенном местоположении, обычно для экстренных звонков.</string>
+    <string name="sys_config_desc_allow_implicit_broadcast">Broadcast, которые всё ещё достигают приёмников, объявленных в манифестах приложений, несмотря на ограничения Android 8.</string>
+    <string name="sys_config_desc_allow_in_data_usage_save">Приложения, сохраняющие фоновые данные при включённом Data Saver.</string>
+    <string name="sys_config_desc_allow_in_power_save">Приложения, освобождённые от Doze, App Standby и Battery Saver, поэтому могут работать и использовать сеть в фоне в любое время. Они могут разряжать батарею.</string>
+    <string name="sys_config_desc_allow_in_power_save_except_idle">Приложения, освобождённые от ограничений App Standby и Battery Saver. Doze к ним по-прежнему применяется.</string>
+    <string name="sys_config_desc_allow_unthrottled_location">Приложения, получающие обновления местоположения так часто, как просят, без ограничений Android на фоновое местоположение.</string>
+    <string name="sys_config_desc_app_data_isolation_whitelisted_app">Приложения, освобождённые от изоляции данных приложений, поэтому могут видеть папки данных других приложений.</string>
+    <string name="sys_config_desc_app_link">Приложения, чьи веб-ссылки открываются в приложении без запроса.</string>
+    <string name="sys_config_desc_assign_permission">Разрешения, выдаваемые напрямую системным UID, которые не являются приложениями, например media или cameraserver.</string>
+    <string name="sys_config_desc_backup_transport_whitelisted_service">Транспорты бэкапа, которым разрешено бэкапить данные приложений. Транспорт здесь может читать данные каждого приложения, которое он бэкапит.</string>
+    <string name="sys_config_desc_bugreport_whitelisted">Приложениям разрешено снимать багрепорты, содержащие логи и много персональных данных.</string>
+    <string name="sys_config_desc_component_override">Компоненты приложений, которые системный образ включает или отключает вопреки собственному манифесту приложения.</string>
+    <string name="sys_config_desc_default_enabled_vr_app">Службы-слушатели VR, включённые по умолчанию.</string>
+    <string name="sys_config_desc_disabled_until_used_preinstalled_carrier_app">Приложения операторов, остающиеся отключёнными, пока не вставлена SIM этого оператора.</string>
+    <string name="sys_config_desc_disabled_until_used_preinstalled_carrier_associated_app">Приложения, остающиеся отключёнными, пока не используется приложение оператора, к которому они принадлежат, обычно после установки SIM этого оператора.</string>
+    <string name="sys_config_desc_feature">Аппаратные и программные функции, о которых устройство сообщает приложениям. Приложения и магазины используют их, чтобы решить, что здесь может запускаться.</string>
+    <string name="sys_config_desc_group">Linux-группы (GID), в которые вступает каждый процесс приложения.</string>
+    <string name="sys_config_desc_hidden_api_whitelisted_app">Приложения, которым разрешено вызывать скрытые (не-SDK) API Android.</string>
+    <string name="sys_config_desc_install_in_user_type">Какие виды пользователей (полные пользователи, гости, рабочие профили и т.д.) получают каждое системное приложение.</string>
+    <string name="sys_config_desc_library">Общие Java-библиотеки в системном образе, которые приложения могут запрашивать через uses-library.</string>
+    <string name="sys_config_desc_named_actor">Именованные актёры и пакеты за ними, которые могут управлять оверлеями для других.</string>
+    <string name="sys_config_desc_oem_permissions">Разрешения, которые производитель устройства выдаёт своим приложениям или удерживает от них.</string>
+    <string name="sys_config_desc_permission">Платформенные разрешения, привязанные к Linux-группам. Приложение с разрешением вступает в эти группы и может достигать их файлов или сокетов.</string>
+    <string name="sys_config_desc_privapp_permissions">Привилегированные разрешения, выданные приложениям в папке priv-app системного образа или удержанные от них. Эти разрешения глубоко влезают в систему.</string>
+    <string name="sys_config_desc_rollback_whitelisted_app">Приложениям разрешено откатывать собственные обновления.</string>
+    <string name="sys_config_desc_split_permission">Старые разрешения, разделённые на новые. Приложение под SDK ниже показанного также получает новые разрешения, чтобы продолжать работать.</string>
+    <string name="sys_config_desc_system_user_blacklisted_app">Приложения, удерживаемые от системного пользователя на устройствах, где этот пользователь работает только в фоне.</string>
+    <string name="sys_config_desc_system_user_whitelisted_app">Приложения, установленные для системного пользователя на устройствах, где этот пользователь работает только в фоне.</string>
+    <string name="sys_config_desc_unavailable_feature">Функции, снятые со списка устройства, даже когда другой файл их добавляет.</string>
+    <string name="sys_config_desc_unknown_feature">Функции, о которых система сообщает во время выполнения, но которых нет ни в одном конфигурационном файле.</string>
+    <string name="sys_config_desc_whitelisted_staged_installer">Установщики, которым разрешено готовить установки на следующую перезагрузку, как системные и модульные обновления.</string>
+    <string name="sys_config_gid">GID</string>
+    <string name="sys_config_per_user">Для каждого пользователя</string>
+    <string name="sys_config_revoked">Отозвано</string>
+    <string name="sys_config_risk_high">Высокий риск</string>
+    <string name="sys_config_risk_low">Низкий риск</string>
+    <string name="sys_config_risk_medium">Средний риск</string>
+    <string name="sys_config_user_types">Типы пользователей</string>
+    <string name="terminal_extra_keys">Дополнительные клавиши</string>
+    <string name="terminal_route_adb">ADB</string>
+    <string name="terminal_route_root">Рут</string>
+    <string name="terminal_route_shizuku">Shizuku</string>
+    <string name="termux_external_apps_off">Termux не запустил это. Сначала включите allow-external-apps в Termux.</string>
+    <string name="termux_not_installed">Termux не установлен. Установите приложение Termux (пакет %1$s) и попробуйте снова.</string>
+    <string name="termux_permission_steps">Termux выполняет команды от других приложений только после двух шагов.\n\n1. Откройте Сведения о приложении, затем Разрешения, затем Дополнительные разрешения и разрешите «Запускать команды в окружении Termux».\n\n2. В Termux добавьте строку allow-external-apps = true в ~/.termux/termux.properties, затем выполните termux-reload-settings.</string>
+    <string name="termux_permission_title">Разрешить команды в Termux</string>
+    <string name="third_party_message" translatable="false">-\n        AndroidFastScroll (Apache 2.0)\n        \n- AndroidHiddenApiBypass (Apache 2.0)\n        \n- APK-parser (BSD 2-Clause)\n        \n- apksig for android (Apache 2.0)\n        \n- ARSCLib (Apache 2.0)\n        \n- Bouncy Castle (MIT)\n        \n- Commons Compress (Apache 2.0)\n        \n- Frost Icons (GPLv3.0)\n        \n- HiddenApiRefinePlugin (MIT)\n        \n- JADX (Apache 2.0)\n        \n- LibADB (Apache 2.0/GPLv3.0)\n        \n- libsu (Apache 2.0)\n        \n- Material Components (Apache 2.0)\n        \n- Material Design Icons (Apache 2.0)\n        \n- smali/baksmali (BSD 3-Clause и Apache 2.0)\n        \n- sora-editor (LGPL-2.1)\n        \n- SPAKE2 for Java (GPLv3.0)\n        \n- sun.security for Android (GPL-2.0 «Classpath Exception»)\n        \n- UnAPKM Android (Apache 2.0)</string>
+    <string name="toast_history_filter_item">%1$s (%2$d)</string>
+    <string name="toast_history_shade_keep">Вернуть, если смахнут</string>
+    <string name="toast_history_shade_line">%1$s  %2$s: %3$s</string>
+    <string name="toast_history_test">Тестовый тост</string>
+    <string name="toast_history_test_background">Показать из фонового потока</string>
+    <string name="toast_history_test_burst">Показать три за 300 мс</string>
+    <string name="toast_history_test_burst_item">%1$s (%2$d из %3$d)</string>
+    <string name="toast_history_test_long">Длинный тост</string>
+    <string name="toast_history_test_note">Показывает тост от AppManagerNG. Собственные тосты этого приложения также записываются, так что он должен появиться в списке.</string>
+    <string name="toast_history_test_sample" translatable="false">Тест: &lt;b&gt; &amp; "кавычки" 'одинарные' #@*~ ✓ 🎉 مرحبا بالعالم שלום עולם. Эта строка намеренно длинная, чтобы посмотреть, сохранит ли история всё после того, как тост на экране обрежет её.</string>
+    <string name="toast_history_test_show">Показать тост</string>
+    <string name="toast_history_test_text_hint">Текст тоста</string>
+    <string name="top_app_overlay_recent_row">%1$s (%2$s)</string>
+    <string name="tracker_category_push">Push</string>
+    <string name="tracker_chip_with_category" translatable="false">%1$s · %2$s</string>
+    <string name="tv_support_made_for_tv">Сделано для ТВ</string>
+    <string name="tv_support_touch_only">Только касание</string>
+    <string name="tv_support_works_without_touch">Работает без касания</string>
+    <string name="use_system_uninstaller">Использовать деинсталлятор Android</string>
+    <string name="user_profile_kind_private_space">Личное пространство</string>
+    <string name="user_unnamed_other">Другой пользователь</string>
+    <string name="user_unnamed_this">Этот пользователь</string>
+    <string name="verified_boot">Проверенная загрузка</string>
+    <string name="verified_boot_state_green">зелёный (проверено)</string>
+    <string name="verified_boot_state_orange">оранжевый (непроверено)</string>
+    <string name="verified_boot_state_other">%1$s (непроверено)</string>
+    <string name="verified_boot_state_red">красный (сбой)</string>
+    <string name="verified_boot_state_yellow">жёлтый (самоподписано)</string>
+    <string name="version_name_change_with_code">Версия %1$s → %2$s (%3$d)</string>
+    <string name="version_with_apk_sha">%1$s · SHA %2$s</string>
+    <string name="website_message" translatable="false">https://github.com/SysAdminDoc/AppManagerNG</string>
+    <string name="xposed_module">Модуль Xposed</string>
+    <string name="xposed_module_legacy_summary">Наследный API, нужна версия %1$d или новее</string>
+    <string name="xposed_module_modern_summary">Современный API %1$d, собран для %2$d</string>
 </resources>

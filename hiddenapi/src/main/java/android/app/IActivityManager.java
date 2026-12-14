@@ -613,6 +613,16 @@ public interface IActivityManager extends IInterface {
                                                                            int pid, int maxNum, int userId) throws RemoteException;
 
     /*
+     * API 35+: most recent process starts across packages, most recent first. The public
+     * ActivityManager wrapper filters to the caller's own UID; called through the privileged
+     * proxy binder (root/Shizuku/ADB server process) the system side sees a privileged caller
+     * and returns other packages' records too, which the component tree's "why did it start"
+     * uses. Signature must match AOSP IActivityManager or the runtime proxy will not dispatch;
+     * callers fall back to the public API on any linkage failure.
+     */
+    ParceledListSlice<ApplicationStartInfo> getHistoricalProcessStartReasons(int maxNum) throws RemoteException;
+
+    /*
      * Kill the given PIDs, but the killing will be delayed until the device is idle
      * and the given process is imperceptible.
      */
