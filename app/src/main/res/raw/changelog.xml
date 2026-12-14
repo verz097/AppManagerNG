@@ -8,6 +8,36 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.6"
+        code="40"
+        date="14 December 2026">
+        <fix title="Component freeze">Batch-freezing a component group now covers every member the header announces, not just the first 40 shown.</fix>
+    </release>
+    <release
+        type="stable release"
+        version="v0.10.0-verz097.5"
+        code="39"
+        date="14 December 2026">
+        <improve title="Component tree">Tap a group header to collapse or expand it right away; long-press it to freeze or unfreeze the whole group. Process names no longer repeat on every leaf, and tree redraws are faster.</improve>
+    </release>
+    <release
+        type="stable release"
+        version="v0.10.0-verz097.4"
+        code="38"
+        date="14 December 2026">
+        <new title="Component tree filter">A filter field above the relations tree matches by component name, process or action; matching leaves keep their group headers.</new>
+        <new title="Why it started">On Android 15 and newer, a component menu item shows why its process was started (broadcast, job, push and more). For other apps the system may return no records without root.</new>
+    </release>
+    <release
+        type="stable release"
+        version="v0.10.0-verz097.3"
+        code="37"
+        date="13 December 2026">
+        <new title="Batch freeze">Long-press handled in the group menu: freeze or unfreeze a whole relation group at once, with a confirmation.</new>
+        <improve title="Fork updates">Fork releases now carry real version numbers (verz097.N), so update checkers see them, and the app shows as "AppManagerNG Fork" next to the original.</improve>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0"
         code="36"
         date="6 December 2026">
