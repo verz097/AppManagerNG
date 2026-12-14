@@ -27,6 +27,7 @@ import com.google.android.material.color.MaterialColors;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.details.components.ComponentRelationGraph.Node;
@@ -51,6 +52,7 @@ public class ComponentRelationTreeView extends View {
     };
 
     @NonNull private List<Node> mNodes = Collections.emptyList();
+    @NonNull private Set<String> mCollapsedGroups = Collections.emptySet();
     @Nullable private OnNodeClickListener mListener;
 
     private final Paint mLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -160,6 +162,12 @@ public class ComponentRelationTreeView extends View {
         ViewCompat.setAccessibilityDelegate(this, mAccessibilityHelper);
     }
 
+    /** Depth-1 group titles currently collapsed in the dialog; drawn as a ▸/▾ suffix on their headers. */
+    public void setCollapsedGroups(@NonNull Set<String> collapsedGroups) {
+        mCollapsedGroups = collapsedGroups;
+        invalidate();
+    }
+
     public void setNodes(@NonNull List<Node> nodes) {
         mNodes = nodes;
         mAccessibilityFocusedIndex = ExploreByTouchHelper.INVALID_ID;
@@ -234,8 +242,14 @@ public class ComponentRelationTreeView extends View {
             // children does not strike through the first characters of a group header's text.
             float textLeft = left + (node.depth > 0 ? mIndent : 10 * mDensity);
             float textWidth = right - textLeft - 10 * mDensity;
-            String title = TextUtils.ellipsize(node.title, mTitlePaint, textWidth,
-                    TextUtils.TruncateAt.MIDDLE).toString();
+            // Collapsible group headers carry a ▸ (collapsed) / ▾ (expanded) suffix.
+            String suffix = "";
+            if (node.kind == ComponentRelationGraph.KIND_GROUP && node.depth == 1) {
+                suffix = mCollapsedGroups.contains(node.title) ? " \u25b8" : " \u25be";
+            }
+            String title = TextUtils.ellipsize(node.title, mTitlePaint,
+                    Math.max(0, textWidth - mTitlePaint.measureText(suffix)),
+                    TextUtils.TruncateAt.MIDDLE).toString() + suffix;
             String subtitle = TextUtils.ellipsize(node.subtitle, mSubtitlePaint, textWidth,
                     TextUtils.TruncateAt.MIDDLE).toString();
             canvas.drawText(title, textLeft, top + 25 * mDensity, mTitlePaint);

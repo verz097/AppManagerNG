@@ -157,6 +157,75 @@ public class ComponentRelationGraphTest {
         assertTrue(hasLeaf(nodes, "DataProvider"));
     }
 
+    @Test
+    public void filter_keeps_match_and_ancestors_only() {
+        AppDetailsComponentItem root = component(new ActivityInfo(), "Main", "com.example:remote",
+                Collections.emptyList());
+        AppDetailsComponentItem service = component(new ServiceInfo(), "SyncService", "com.example:remote",
+                Collections.emptyList());
+        AppDetailsComponentItem other = component(new ServiceInfo(), "OtherService", "com.example:remote",
+                Collections.emptyList());
+        List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
+                Collections.singletonList(root), listOf(service, other),
+                Collections.emptyList(), Collections.emptyList(), detailsOf(root, service, other), KIND_LABELS,
+                "Same process", "Shared action", "Shared category", "Shared authority",
+                "components", "blocked", "root", "exported");
+
+        List<Node> visible = ComponentRelationGraph.visibleNodes(nodes, "syncservice",
+                Collections.emptySet());
+        assertEquals("Main", visible.get(0).title);
+        assertTrue(hasLeaf(visible, "SyncService"));
+        assertFalse(hasLeaf(visible, "OtherService"));
+        // The matching leaf keeps a valid parent pointing at its (remapped) group header.
+        Node leaf = findLeaf(visible, "SyncService");
+        assertTrue(leaf.parent > 0 && leaf.parent < visible.size());
+        assertEquals(1, visible.get(leaf.parent).depth);
+        // No match at all leaves just the root.
+        assertEquals(1, ComponentRelationGraph.visibleNodes(nodes, "no-such-thing",
+                Collections.emptySet()).size());
+    }
+
+    @Test
+    public void collapsed_group_hides_children_but_filter_overrides() {
+        AppDetailsComponentItem root = component(new ActivityInfo(), "Main", "com.example:remote",
+                Collections.emptyList());
+        AppDetailsComponentItem service = component(new ServiceInfo(), "SyncService", "com.example:remote",
+                Collections.emptyList());
+        List<Node> nodes = ComponentRelationGraph.build(root, AppDetailsFragment.ACTIVITIES,
+                Collections.singletonList(root), Collections.singletonList(service),
+                Collections.emptyList(), Collections.emptyList(), detailsOf(root, service), KIND_LABELS,
+                "Same process", "Shared action", "Shared category", "Shared authority",
+                "components", "blocked", "root", "exported");
+        String groupTitle = null;
+        for (Node node : nodes) {
+            if (node.depth == 1 && node.kind == ComponentRelationGraph.KIND_GROUP) groupTitle = node.title;
+        }
+        assertTrue(groupTitle != null);
+
+        List<Node> collapsed = ComponentRelationGraph.visibleNodes(nodes, "",
+                Collections.singleton(groupTitle));
+        assertFalse(hasLeaf(collapsed, "SyncService"));
+        assertTrue(hasGroup(collapsed, groupTitle));
+
+        List<Node> filtered = ComponentRelationGraph.visibleNodes(nodes, "SyncService",
+                Collections.singleton(groupTitle));
+        assertTrue(hasLeaf(filtered, "SyncService"));
+    }
+
+    private static boolean hasGroup(List<Node> nodes, String title) {
+        for (Node node : nodes) {
+            if (node.kind == ComponentRelationGraph.KIND_GROUP && title.equals(node.title)) return true;
+        }
+        return false;
+    }
+
+    @SafeVarargs
+    private static List<AppDetailsItem<?>> listOf(AppDetailsItem<?>... items) {
+        java.util.List<AppDetailsItem<?>> list = new java.util.ArrayList<>();
+        Collections.addAll(list, items);
+        return list;
+    }
+
     private static void assertHasLeaf(List<Node> nodes, String title, int depth, int kind, int property) {
         Node leaf = findLeaf(nodes, title);
         assertEquals(title, leaf.title);

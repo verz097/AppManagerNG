@@ -15,6 +15,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -182,6 +184,67 @@ public final class ComponentRelationGraph {
         addGroup(nodes, authorityLabel, byAuthority, kindLabels, componentsLabel, blockedLabel, exportedLabel,
                 linkCounts);
         return nodes;
+    }
+
+    /**
+     * Computes the rows to actually draw from a built tree: a text filter (matching leaves keep their
+     * ancestor groups, so a hit is never orphaned) and/or collapsed depth-1 groups (their children are
+     * hidden). An active filter overrides collapsing, so matches inside a collapsed group still show.
+     * Parent indexes are remapped to the returned list; the input list is not modified.
+     */
+    @NonNull
+    public static List<Node> visibleNodes(@NonNull List<Node> nodes, @Nullable String query,
+                                          @NonNull Set<String> collapsedGroupTitles) {
+        if (nodes.isEmpty()) return nodes;
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        Set<Integer> keep = new HashSet<>();
+        keep.add(0);
+        if (needle.isEmpty()) {
+            for (int i = 1; i < nodes.size(); i++) {
+                if (!isUnderCollapsedGroup(nodes, i, collapsedGroupTitles)) keep.add(i);
+            }
+        } else {
+            for (int i = 1; i < nodes.size(); i++) {
+                Node node = nodes.get(i);
+                if (node.title.toLowerCase(Locale.ROOT).contains(needle)
+                        || node.subtitle.toLowerCase(Locale.ROOT).contains(needle)) {
+                    keep.add(i);
+                    int parent = node.parent;
+                    while (parent > 0 && parent < nodes.size()) {
+                        keep.add(parent);
+                        parent = nodes.get(parent).parent;
+                    }
+                }
+            }
+        }
+        List<Node> visible = new ArrayList<>(keep.size());
+        Map<Integer, Integer> remap = new LinkedHashMap<>();
+        for (int i = 0; i < nodes.size(); i++) {
+            if (!keep.contains(i)) continue;
+            Node node = nodes.get(i);
+            int newIndex = visible.size();
+            remap.put(i, newIndex);
+            int newParent = node.parent >= 0 && remap.containsKey(node.parent) ? remap.get(node.parent) : -1;
+            visible.add(newParent == node.parent ? node
+                    : new Node(node.title, node.subtitle, node.depth, newParent, node.kind,
+                            node.property, node.blocked, node.item));
+        }
+        return visible;
+    }
+
+    private static boolean isUnderCollapsedGroup(@NonNull List<Node> nodes, int index,
+                                                 @NonNull Set<String> collapsedGroupTitles) {
+        if (collapsedGroupTitles.isEmpty() || index < 1 || index >= nodes.size()) return false;
+        int parent = nodes.get(index).parent;
+        while (parent >= 0 && parent < nodes.size()) {
+            Node ancestor = nodes.get(parent);
+            if (ancestor.depth == 1 && ancestor.kind == KIND_GROUP
+                    && collapsedGroupTitles.contains(ancestor.title)) {
+                return true;
+            }
+            parent = ancestor.parent;
+        }
+        return false;
     }
 
     private static void addCandidates(@NonNull List<Candidate> out, @NonNull List<AppDetailsItem<?>> items,

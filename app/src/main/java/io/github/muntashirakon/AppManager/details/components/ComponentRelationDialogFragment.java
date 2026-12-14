@@ -2,15 +2,23 @@
 
 package io.github.muntashirakon.AppManager.details.components;
 
+import android.app.ActivityManager;
+import android.app.ApplicationStartInfo;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
@@ -20,7 +28,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.lifecycle.Observer;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -59,6 +69,8 @@ public class ComponentRelationDialogFragment extends DialogFragment {
     // toggle or dialog visit. Instead, the observer below rebuilds once the tab emits fresh values.
     @NonNull private final Map<Integer, Observer<List<AppDetailsItem<?>>>> mTabObservers = new HashMap<>();
     @NonNull private final Set<Integer> mPendingToggleProperties = new HashSet<>();
+    @NonNull private final Set<String> mCollapsedGroups = new HashSet<>();
+    @NonNull private String mSearchQuery = "";
     private String mComponentName = "";
     @AppDetailsFragment.Property private int mProperty = AppDetailsFragment.ACTIVITIES;
 
@@ -86,6 +98,15 @@ public class ComponentRelationDialogFragment extends DialogFragment {
         View view = View.inflate(context, R.layout.dialog_component_relations, null);
         mTreeView = view.findViewById(R.id.component_relations_tree);
         mEmptyView = view.findViewById(R.id.component_relations_empty);
+        EditText searchView = view.findViewById(R.id.component_relations_search);
+        searchView.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable editable) {
+                mSearchQuery = editable == null ? "" : editable.toString();
+                applyView();
+            }
+        });
 
         AppDetailsViewModel viewModel = new ViewModelProvider(requireActivity()).get(AppDetailsViewModel.class);
         mViewModel = viewModel;
@@ -107,18 +128,28 @@ public class ComponentRelationDialogFragment extends DialogFragment {
             if (node.item == null) return;
             // A tap must not freeze on the spot: offer re-rooting into the tapped component's own relations,
             // or toggling it after an explicit confirmation.
-            String[] actions = {
-                    context.getString(R.string.component_relations_show_relations),
-                    context.getString(node.blocked ? R.string.unfreeze : R.string.freeze)};
+            List<String> actions = new ArrayList<>();
+            List<Integer> codes = new ArrayList<>();
+            actions.add(context.getString(R.string.component_relations_show_relations));
+            codes.add(0);
+            actions.add(context.getString(node.blocked ? R.string.unfreeze : R.string.freeze));
+            codes.add(1);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                actions.add(context.getString(R.string.component_relations_why_launched));
+                codes.add(2);
+            }
             new MaterialAlertDialogBuilder(context)
                     .setTitle(node.title)
-                    .setItems(actions, (dialog, which) -> {
-                        if (which == 0) {
+                    .setItems(actions.toArray(new String[0]), (dialog, which) -> {
+                        int code = codes.get(which);
+                        if (code == 0) {
                             mComponentName = node.item.name;
                             mProperty = node.property;
                             reload(viewModel);
-                        } else {
+                        } else if (code == 1) {
                             confirmToggle(context, viewModel, node);
+                        } else {
+                            showStartReasons(context, node);
                         }
                     })
                     .setNegativeButton(R.string.close, null)
@@ -159,7 +190,15 @@ public class ComponentRelationDialogFragment extends DialogFragment {
 
 private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel viewModel,
                               @NonNull ComponentRelationGraph.Node group) {
-        int groupIndex = mNodes.indexOf(group);
+        int groupIndex = -1;
+        for (int i = 0; i < mNodes.size(); i++) {
+            ComponentRelationGraph.Node candidate = mNodes.get(i);
+            if (candidate.depth == 1 && candidate.kind == ComponentRelationGraph.KIND_GROUP
+                    && candidate.title.equals(group.title)) {
+                groupIndex = i;
+                break;
+            }
+        }
         if (groupIndex < 0) return;
         List<ComponentRelationGraph.Node> members = new ArrayList<>();
         for (ComponentRelationGraph.Node node : mNodes) {
@@ -171,20 +210,31 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
             if (member.blocked) blockedCount++;
         }
         List<String> actions = new ArrayList<>();
-        List<Boolean> freezeActions = new ArrayList<>();
+        List<Integer> codes = new ArrayList<>();
+        actions.add(context.getString(mCollapsedGroups.contains(group.title)
+                ? R.string.component_relations_expand_group
+                : R.string.component_relations_collapse_group));
+        codes.add(0);
         if (blockedCount < members.size()) {
             actions.add(context.getString(R.string.component_relations_freeze_all,
                     members.size() - blockedCount));
-            freezeActions.add(Boolean.TRUE);
+            codes.add(1);
         }
         if (blockedCount > 0) {
             actions.add(context.getString(R.string.component_relations_unfreeze_all, blockedCount));
-            freezeActions.add(Boolean.FALSE);
+            codes.add(2);
         }
         new MaterialAlertDialogBuilder(context)
                 .setTitle(group.title)
-                .setItems(actions.toArray(new String[0]), (dialog, which) ->
-                        confirmToggleAll(context, viewModel, members, freezeActions.get(which)))
+                .setItems(actions.toArray(new String[0]), (dialog, which) -> {
+                    int code = codes.get(which);
+                    if (code == 0) {
+                        if (!mCollapsedGroups.remove(group.title)) mCollapsedGroups.add(group.title);
+                        applyView();
+                    } else {
+                        confirmToggleAll(context, viewModel, members, code == 1);
+                    }
+                })
                 .setNegativeButton(R.string.close, null)
                 .show();
     }
@@ -213,6 +263,98 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
                 })
                 .setNegativeButton(R.string.close, null)
                 .show();
+    }
+
+    private void showStartReasons(@NonNull Context context, @NonNull ComponentRelationGraph.Node node) {
+        if (node.item == null) return;
+        String processName = node.item.item.processName;
+        String packageName = node.item.item.packageName;
+        ThreadUtils.postOnBackgroundThread(() -> {
+            String unavailable = context.getString(
+                    R.string.component_relations_start_reasons_unavailable);
+            String message = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+                    ? collectStartReasons(context, processName, packageName, unavailable)
+                    : unavailable;
+            ThreadUtils.postOnMainThread(() -> {
+                if (!isAdded()) return;
+                new MaterialAlertDialogBuilder(context)
+                        .setTitle(node.title)
+                        .setMessage(message)
+                        .setPositiveButton(R.string.close, null)
+                        .show();
+            });
+        });
+    }
+
+    // Android 15+ only. The public API has no package filter and, for a third-party caller, the system
+    // may only hand back this app's own starts, so an empty result is reported honestly instead of
+    // inventing a reason. Matching is by the component's process name (package or package:sub).
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @NonNull
+    private String collectStartReasons(@NonNull Context context, @Nullable String processName,
+                                       @Nullable String packageName, @NonNull String unavailable) {
+        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager == null) return unavailable;
+        List<ApplicationStartInfo> infos;
+        try {
+            infos = manager.getHistoricalProcessStartReasons(100);
+        } catch (RuntimeException e) {
+            return unavailable;
+        }
+        if (infos == null || infos.isEmpty()) return unavailable;
+        DateFormat format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
+        long nowWall = System.currentTimeMillis();
+        long nowMono = SystemClock.elapsedRealtimeNanos();
+        StringBuilder out = new StringBuilder();
+        int shown = 0;
+        for (ApplicationStartInfo info : infos) {
+            String proc = info.getProcessName();
+            boolean matches = proc != null && (proc.equals(processName) || proc.equals(packageName)
+                    || (packageName != null && proc.startsWith(packageName + ":")));
+            if (!matches) continue;
+            if (out.length() > 0) out.append('\n');
+            out.append(startReasonLabel(context, info.getReason()));
+            Map<Integer, Long> timestamps = info.getStartupTimestamps();
+            Long launch = timestamps == null ? null
+                    : timestamps.get(ApplicationStartInfo.START_TIMESTAMP_LAUNCH);
+            if (launch != null) {
+                long wall = nowWall - (nowMono - launch);
+                out.append(" \u00b7 ").append(format.format(new Date(wall)));
+            }
+            if (++shown >= 10) break;
+        }
+        return out.length() == 0 ? unavailable : out.toString();
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @NonNull
+    private String startReasonLabel(@NonNull Context context, int reason) {
+        switch (reason) {
+            case ApplicationStartInfo.START_REASON_ALARM:
+                return context.getString(R.string.component_start_reason_alarm);
+            case ApplicationStartInfo.START_REASON_BACKUP:
+                return context.getString(R.string.component_start_reason_backup);
+            case ApplicationStartInfo.START_REASON_BOOT_COMPLETE:
+                return context.getString(R.string.component_start_reason_boot_complete);
+            case ApplicationStartInfo.START_REASON_BROADCAST:
+                return context.getString(R.string.component_start_reason_broadcast);
+            case ApplicationStartInfo.START_REASON_CONTENT_PROVIDER:
+                return context.getString(R.string.component_start_reason_content_provider);
+            case ApplicationStartInfo.START_REASON_JOB:
+                return context.getString(R.string.component_start_reason_job);
+            case ApplicationStartInfo.START_REASON_LAUNCHER:
+                return context.getString(R.string.component_start_reason_launcher);
+            case ApplicationStartInfo.START_REASON_LAUNCHER_RECENTS:
+                return context.getString(R.string.component_start_reason_launcher_recents);
+            case ApplicationStartInfo.START_REASON_PUSH:
+                return context.getString(R.string.component_start_reason_push);
+            case ApplicationStartInfo.START_REASON_SERVICE:
+                return context.getString(R.string.component_start_reason_service);
+            case ApplicationStartInfo.START_REASON_START_ACTIVITY:
+                return context.getString(R.string.component_start_reason_start_activity);
+            default:
+                return context.getString(R.string.component_start_reason_other);
+        }
     }
 
     private void shareTree() {
@@ -290,9 +432,19 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
 
     private void showNodes(@NonNull List<ComponentRelationGraph.Node> nodes) {
         mNodes = nodes;
+        applyView();
+    }
+
+    private void applyView() {
         if (mTreeView == null || mEmptyView == null) return;
-        mTreeView.setNodes(nodes);
-        mEmptyView.setVisibility(nodes.size() > 1 ? View.GONE : View.VISIBLE);
+        List<ComponentRelationGraph.Node> visible = ComponentRelationGraph.visibleNodes(mNodes,
+                mSearchQuery, mCollapsedGroups);
+        mTreeView.setCollapsedGroups(mCollapsedGroups);
+        mTreeView.setNodes(visible);
+        boolean searching = !mSearchQuery.trim().isEmpty();
+        mEmptyView.setText(searching ? R.string.component_relations_no_results
+                : R.string.component_relations_no_links);
+        mEmptyView.setVisibility(visible.size() > 1 ? View.GONE : View.VISIBLE);
     }
 
     @NonNull

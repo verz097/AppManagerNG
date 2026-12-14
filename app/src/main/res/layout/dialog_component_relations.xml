@@ -15,6 +15,21 @@
         android:text="@string/component_relations_tap_to_toggle"
         android:textAppearance="?attr/textAppearanceBodySmall" />
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:hint="@string/component_relations_search_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/component_relations_search"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
     <android.widget.ScrollView
         android:id="@+id/component_relations_scroll"
         android:layout_width="match_parent"
