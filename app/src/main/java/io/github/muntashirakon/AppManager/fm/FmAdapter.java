@@ -393,16 +393,36 @@ class FmAdapter extends MultiSelectionView.Adapter<FmAdapter.ViewHolder> {
                     .setMessage(R.string.are_you_sure)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.confirm_file_deletion, (dialog, which) -> {
-                        if (item.path.delete()) {
-                            UIUtils.displayShortToast(R.string.deleted_successfully);
-                            mViewModel.reload();
-                        } else {
-                            UIUtils.displayShortToast(R.string.failed);
-                        }
+                        ThreadUtils.postOnBackgroundThread(() -> {
+                            int result = FmTrash.trashOrDelete(item.path);
+                            ThreadUtils.postOnMainThread(() -> {
+                                if (result == FmTrash.RESULT_TRASHED) {
+                                    UIUtils.displayShortToast(R.string.moved_to_trash);
+                                    mViewModel.reload();
+                                } else if (result == FmTrash.RESULT_DELETED) {
+                                    UIUtils.displayShortToast(R.string.deleted_successfully);
+                                    mViewModel.reload();
+                                } else {
+                                    UIUtils.displayShortToast(R.string.failed);
+                                }
+                            });
+                        });
                     })
                     .show();
             return true;
         });
+        if (FmTrash.isInTrash(item.path)) {
+            menu.add(R.string.fm_trash_restore).setOnMenuItemClickListener(menuItem -> {
+                ThreadUtils.postOnBackgroundThread(() -> {
+                    boolean restored = FmTrash.restore(item.path);
+                    ThreadUtils.postOnMainThread(() -> {
+                        UIUtils.displayShortToast(restored ? R.string.fm_trash_restored : R.string.failed);
+                        if (restored) mViewModel.reload();
+                    });
+                });
+                return true;
+            });
+        }
         shareAction.setOnMenuItemClickListener(menuItem -> {
             mViewModel.shareFiles(Collections.singletonList(item.path));
             return true;

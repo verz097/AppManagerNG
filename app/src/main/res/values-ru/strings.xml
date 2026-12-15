@@ -5980,4 +5980,11 @@
     <string name="file_properties_set_date_now">Установить сейчас</string>
     <string name="file_properties_date_not_in_name">Дата в имени файла не найдена</string>
     <string name="fm_open_document_tree">Системный выбор папки</string>
+    <string name="moved_to_trash">Перемещено в корзину</string>
+    <string name="fm_trash">Корзина</string>
+    <string name="fm_trash_restore">Восстановить</string>
+    <string name="fm_trash_restored">Восстановлено</string>
+    <string name="fm_empty_trash">Очистить корзину</string>
+    <string name="fm_empty_trash_confirm">Удалить всё в корзине навсегда? Файлы из корзины после этого восстановить нельзя.</string>
+    <string name="fm_trash_emptied">Корзина очищена</string>
 </resources>

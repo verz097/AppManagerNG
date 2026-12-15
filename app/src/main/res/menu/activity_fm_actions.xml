@@ -90,6 +90,12 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_empty_trash"
+        android:icon="@drawable/ic_trash_can"
+        android:title="@string/fm_empty_trash"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/settings"

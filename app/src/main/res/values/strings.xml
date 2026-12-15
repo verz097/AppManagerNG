@@ -5777,4 +5777,11 @@ Components removed: %8$s</string>
     <string name="file_properties_set_date_now">Set to now</string>
     <string name="file_properties_date_not_in_name">No date found in the file name</string>
     <string name="fm_open_document_tree">Open system folder picker</string>
+    <string name="moved_to_trash">Moved to Trash</string>
+    <string name="fm_trash">Trash</string>
+    <string name="fm_trash_restore">Restore</string>
+    <string name="fm_trash_restored">Restored</string>
+    <string name="fm_empty_trash">Empty Trash</string>
+    <string name="fm_empty_trash_confirm">Delete everything in Trash permanently? Files in Trash are not restored afterwards.</string>
+    <string name="fm_trash_emptied">Trash emptied</string>
 </resources>

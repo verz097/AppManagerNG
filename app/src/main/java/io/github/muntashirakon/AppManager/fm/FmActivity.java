@@ -393,6 +393,20 @@ public class FmActivity extends BaseActivity {
                     drawerItem.icon = icon;
                     drawerItems.add(drawerItem);
                 }
+                // Trash (same volume as primary storage; created on first use by FmTrash, shown
+                // always so the bin is discoverable even while empty)
+                try {
+                    java.io.File trashDirFile = FmTrash.primaryTrashDir();
+                    trashDirFile.mkdirs();
+                    Options trashOptions = new Options(Uri.fromFile(trashDirFile));
+                    FmDrawerItem trashItem = new FmDrawerItem(-5,
+                            context.getString(R.string.fm_trash), trashOptions,
+                            FmDrawerItem.ITEM_TYPE_LOCATION);
+                    trashItem.iconRes = R.drawable.ic_trash_can;
+                    drawerItems.add(trashItem);
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not add Trash drawer item", e);
+                }
                 mDrawerItemsLiveData.postValue(drawerItems);
             });
         }

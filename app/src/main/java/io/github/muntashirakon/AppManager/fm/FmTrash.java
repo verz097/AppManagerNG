@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package io.github.muntashirakon.AppManager.fm;
+
+import android.os.Environment;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+import io.github.muntashirakon.AppManager.logs.Log;
+import io.github.muntashirakon.io.Path;
+import io.github.muntashirakon.io.Paths;
+
+/**
+ * Recycle bin for physical files: deleting a file moves it into a {@code .AppManagerNGTrash}
+ * folder on the same volume and records its original location in a small JSON manifest there,
+ * so it can be restored exactly or purged for good. Virtual (SAF/VFS) paths and anything whose
+ * volume cannot be determined fall back to a plain delete.
+ */
+public final class FmTrash {
+    public static final String TRASH_DIR_NAME = ".AppManagerNGTrash";
+    private static final String MANIFEST_NAME = ".appmanagerng-trash.json";
+    private static final Object LOCK = new Object();
+
+    public static final int RESULT_FAILED = 0;
+    public static final int RESULT_TRASHED = 1;
+    public static final int RESULT_DELETED = 2;
+
+    private FmTrash() {
+    }
+
+    @WorkerThread
+    public static boolean canTrash(@NonNull Path path) {
+        String filePath = path.getFilePath();
+        return !path.isVirtual() && filePath != null && volumeRootFor(filePath) != null
+                && !isInTrash(path) && !TRASH_DIR_NAME.equals(path.getName());
+    }
+
+    @WorkerThread
+    public static int trashOrDelete(@NonNull Path path) {
+        if (canTrash(path) && trash(path)) {
+            return RESULT_TRASHED;
+        }
+        return path.delete() ? RESULT_DELETED : RESULT_FAILED;
+    }
+
+    @WorkerThread
+    public static boolean trash(@NonNull Path source) {
+        String filePath = source.getFilePath();
+        String volumeRoot = filePath == null ? null : volumeRootFor(filePath);
+        if (volumeRoot == null) return false;
+        synchronized (LOCK) {
+            try {
+                Path trashDir = Paths.get(new File(volumeRoot, TRASH_DIR_NAME));
+                trashDir.mkdirs();
+                String baseName = System.currentTimeMillis() + "_" + source.getName();
+                String trashName = baseName;
+                int suffix = 1;
+                while (new File(volumeRoot, TRASH_DIR_NAME + "/" + trashName).exists()) {
+                    trashName = baseName + "_" + suffix++;
+                }
+                Path dest = Paths.get(new File(volumeRoot, TRASH_DIR_NAME + "/" + trashName));
+                if (!source.moveTo(dest, false)) return false;
+                appendManifest(trashDir, trashName, filePath);
+                return true;
+            } catch (Exception e) {
+                Log.w("FmTrash", "Could not trash " + filePath, e);
+                return false;
+            }
+        }
+    }
+
+    @WorkerThread
+    public static boolean restore(@NonNull Path trashItem) {
+        synchronized (LOCK) {
+            try {
+                Path trashDir = trashItem.getParent();
+                if (trashDir == null) return false;
+                JSONArray manifest = readManifest(trashDir);
+                String original = null;
+                int foundIndex = -1;
+                for (int i = 0; i < manifest.length(); i++) {
+                    JSONObject entry = manifest.optJSONObject(i);
+                    if (entry != null && trashItem.getName().equals(entry.optString("trash"))) {
+                        original = entry.optString("original");
+                        foundIndex = i;
+                        break;
+                    }
+                }
+                if (original == null || original.isEmpty()) return false;
+                Path dest = Paths.get(original);
+                Path parent = dest.getParent();
+                if (parent != null) parent.mkdirs();
+                if (!trashItem.moveTo(dest, false)) return false;
+                manifest.remove(foundIndex);
+                writeManifest(trashDir, manifest);
+                return true;
+            } catch (Exception e) {
+                Log.w("FmTrash", "Could not restore " + trashItem.getName(), e);
+                return false;
+            }
+        }
+    }
+
+    @WorkerThread
+    public static int emptyTrash(@NonNull Path trashDir) {
+        synchronized (LOCK) {
+            int removed = 0;
+            Path[] children = trashDir.listFiles();
+            if (children != null) {
+                for (Path child : children) {
+                    if (MANIFEST_NAME.equals(child.getName())) continue;
+                    if (child.delete()) removed++;
+                }
+            }
+            try {
+                writeManifest(trashDir, new JSONArray());
+            } catch (Exception e) {
+                Log.w("FmTrash", "Could not clear trash manifest", e);
+            }
+            return removed;
+        }
+    }
+
+    public static boolean isInTrash(@NonNull Path path) {
+        Path parent = path.getParent();
+        return parent != null && TRASH_DIR_NAME.equals(parent.getName());
+    }
+
+    public static boolean isTrashPathString(@Nullable String filePath) {
+        return filePath != null && filePath.contains("/" + TRASH_DIR_NAME + "/");
+    }
+
+    @NonNull
+    public static File primaryTrashDir() {
+        return new File(Environment.getExternalStorageDirectory(), TRASH_DIR_NAME);
+    }
+
+    @Nullable
+    private static String volumeRootFor(@NonNull String filePath) {
+        String best = null;
+        for (File dir : Environment.getExternalStorageDirs()) {
+            String root = dir.getAbsolutePath();
+            if ((filePath.equals(root) || filePath.startsWith(root + "/"))
+                    && (best == null || root.length() > best.length())) {
+                best = root;
+            }
+        }
+        return best;
+    }
+
+    @NonNull
+    private static JSONArray readManifest(@NonNull Path trashDir) {
+        try {
+            String filePath = trashDir.getFilePath();
+            if (filePath == null) return new JSONArray();
+            File manifestFile = new File(filePath, MANIFEST_NAME);
+            if (!manifestFile.isFile()) return new JSONArray();
+            byte[] bytes = Files.readAllBytes(manifestFile.toPath());
+            return new JSONArray(new String(bytes, StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    private static void appendManifest(@NonNull Path trashDir, @NonNull String trashName,
+                                       @NonNull String original) throws Exception {
+        JSONArray manifest = readManifest(trashDir);
+        JSONObject entry = new JSONObject();
+        entry.put("trash", trashName);
+        entry.put("original", original);
+        manifest.put(entry);
+        writeManifest(trashDir, manifest);
+    }
+
+    private static void writeManifest(@NonNull Path trashDir, @NonNull JSONArray manifest) throws IOException {
+        String filePath = trashDir.getFilePath();
+        if (filePath == null) throw new IOException("Trash dir has no file path");
+        File manifestFile = new File(filePath, MANIFEST_NAME);
+        try (FileOutputStream out = new FileOutputStream(manifestFile)) {
+            out.write(manifest.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    @NonNull
+    public static List<String> manifestOriginals(@NonNull Path trashDir) {
+        List<String> out = new ArrayList<>();
+        JSONArray manifest = readManifest(trashDir);
+        for (int i = 0; i < manifest.length(); i++) {
+            JSONObject entry = manifest.optJSONObject(i);
+            if (entry != null) out.add(entry.optString("original"));
+        }
+        return out;
+    }
+}

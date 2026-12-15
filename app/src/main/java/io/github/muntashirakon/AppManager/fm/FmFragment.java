@@ -530,6 +530,19 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
     @Override
     public void onPrepareMenu(@NonNull Menu menu) {
+        MenuItem emptyTrashItem = menu.findItem(R.id.action_empty_trash);
+        if (emptyTrashItem != null) {
+            Uri current = mPathListAdapter == null ? null : mPathListAdapter.getCurrentUri();
+            boolean inTrash = false;
+            if (current != null) {
+                try {
+                    inTrash = FmTrash.isTrashPathString(io.github.muntashirakon.io.Paths.get(current).getFilePath());
+                } catch (Exception ignored) {
+                    inTrash = false;
+                }
+            }
+            emptyTrashItem.setVisible(inTrash);
+        }
         MenuItem pasteMenu = menu.findItem(R.id.action_paste);
         if (pasteMenu != null) {
             FmTasks.FmTask fmTask = FmTasks.getInstance().peek();
@@ -579,6 +592,25 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         } else if (id == R.id.action_open_document_tree) {
             if (mActivity instanceof FmActivity) {
                 ((FmActivity) mActivity).launchDocumentTreePicker();
+            }
+            return true;
+        } else if (id == R.id.action_empty_trash) {
+            Uri current = mPathListAdapter.getCurrentUri();
+            if (current != null) {
+                new MaterialAlertDialogBuilder(mActivity)
+                        .setTitle(R.string.fm_empty_trash)
+                        .setMessage(R.string.fm_empty_trash_confirm)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.delete, (dialog, which) ->
+                                ThreadUtils.postOnBackgroundThread(() -> {
+                                    int removed = FmTrash.emptyTrash(
+                                            io.github.muntashirakon.io.Paths.get(current));
+                                    ThreadUtils.postOnMainThread(() -> {
+                                        UIUtils.displayShortToast(R.string.fm_trash_emptied);
+                                        mModel.reload();
+                                    });
+                                }))
+                        .show();
             }
             return true;
         } else if (id == R.id.action_bookmarks) {
@@ -1375,6 +1407,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     p.setIndeterminate(false);
                 }
                 int i = 1;
+                boolean anyTrashed = false;
                 for (Path path : paths) {
                     // Update label
                     TextView l = labelRef.get();
@@ -1384,8 +1417,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     if (ThreadUtils.isInterrupted()) {
                         break;
                     }
-                    // Delete, progress
-                    path.delete();
+                    // Move to trash where possible (same-volume physical files), else delete, progress
+                    if (FmTrash.trashOrDelete(path) == FmTrash.RESULT_TRASHED) anyTrashed = true;
                     TextView c = counterRef.get();
                     int finalI = i;
                     ThreadUtils.postOnMainThread(() -> {
@@ -1404,9 +1437,11 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             } finally {
                 AlertDialog d = dialogRef.get();
                 if (d != null) {
+                    boolean showTrashed = anyTrashed;
                     ThreadUtils.postOnMainThread(() -> {
                         d.dismiss();
-                        UIUtils.displayShortToast(R.string.deleted_successfully);
+                        UIUtils.displayShortToast(showTrashed ? R.string.moved_to_trash
+                                : R.string.deleted_successfully);
                         mModel.reload();
                     });
                 }
