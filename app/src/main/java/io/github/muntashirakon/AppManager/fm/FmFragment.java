@@ -1394,6 +1394,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 })
                 .setCancelable(false)
                 .show();
+        java.util.concurrent.atomic.AtomicBoolean anyTrashed = new java.util.concurrent.atomic.AtomicBoolean(false);
         deletionThread.set(ThreadUtils.postOnBackgroundThread(() -> {
             WeakReference<LinearProgressIndicator> progressRef = new WeakReference<>(progress);
             WeakReference<TextView> labelRef = new WeakReference<>(label);
@@ -1407,7 +1408,6 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     p.setIndeterminate(false);
                 }
                 int i = 1;
-                boolean anyTrashed = false;
                 for (Path path : paths) {
                     // Update label
                     TextView l = labelRef.get();
@@ -1418,7 +1418,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                         break;
                     }
                     // Move to trash where possible (same-volume physical files), else delete, progress
-                    if (FmTrash.trashOrDelete(path) == FmTrash.RESULT_TRASHED) anyTrashed = true;
+                    if (FmTrash.trashOrDelete(path) == FmTrash.RESULT_TRASHED) anyTrashed.set(true);
                     TextView c = counterRef.get();
                     int finalI = i;
                     ThreadUtils.postOnMainThread(() -> {
@@ -1437,7 +1437,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             } finally {
                 AlertDialog d = dialogRef.get();
                 if (d != null) {
-                    boolean showTrashed = anyTrashed;
+                    boolean showTrashed = anyTrashed.get();
                     ThreadUtils.postOnMainThread(() -> {
                         d.dismiss();
                         UIUtils.displayShortToast(showTrashed ? R.string.moved_to_trash

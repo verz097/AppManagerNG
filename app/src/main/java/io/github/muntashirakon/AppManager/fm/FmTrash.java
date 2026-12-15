@@ -150,9 +150,25 @@ public final class FmTrash {
 
     @Nullable
     private static String volumeRootFor(@NonNull String filePath) {
+        // Environment.getExternalStorageDirs() is gone from newer SDK stubs; derive the volume
+        // root from the path shape instead (/storage/emulated/<user>/... or /storage/<volume>/...),
+        // plus the primary external storage dir for the common case.
+        List<String> candidates = new ArrayList<>();
+        try {
+            candidates.add(Environment.getExternalStorageDirectory().getAbsolutePath());
+        } catch (Exception ignored) {
+            // fall through to the shape-based roots below
+        }
+        String[] parts = filePath.split("/");
+        // parts[0] is empty (leading slash): /storage/emulated/0/... -> index 3, /storage/<vol>/... -> index 2
+        if (parts.length > 3 && "storage".equals(parts[1]) && "emulated".equals(parts[2])) {
+            candidates.add("/storage/emulated/" + parts[3]);
+        } else if (parts.length > 2 && "storage".equals(parts[1])
+                && !"emulated".equals(parts[2]) && !"self".equals(parts[2])) {
+            candidates.add("/storage/" + parts[2]);
+        }
         String best = null;
-        for (File dir : Environment.getExternalStorageDirs()) {
-            String root = dir.getAbsolutePath();
+        for (String root : candidates) {
             if ((filePath.equals(root) || filePath.startsWith(root + "/"))
                     && (best == null || root.length() > best.length())) {
                 best = root;
