@@ -18,7 +18,7 @@ public interface FmFavoriteDao {
     List<FmFavorite> getAll();
 
     @Query("SELECT COUNT(*) FROM fm_favorite WHERE uri = :uri AND options = :options")
-    int countByUriAndOptions(@NonNull String uri, @NonNull String options);
+    int countByUriAndOptions(@NonNull String uri, int options);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insert(@NonNull FmFavorite fmFavorite);
