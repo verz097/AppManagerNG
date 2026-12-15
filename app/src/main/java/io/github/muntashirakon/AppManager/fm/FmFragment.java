@@ -725,10 +725,18 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     showBatchRenamePreview(new ArrayList<>(selectedFiles), prefix, extension));
             dialog.show(getChildFragmentManager(), RenameDialogFragment.TAG);
         } else if (id == R.id.action_delete) {
+            String deleteMessage = getResources().getQuantityString(R.plurals.file_deletion_confirmation,
+                    selectedFiles.size(), selectedFiles.size());
+            for (Path selected : selectedFiles) {
+                int warningRes = FmTrash.systemWarningRes(selected);
+                if (warningRes != 0) {
+                    deleteMessage += "\n\n" + getString(warningRes);
+                    break;
+                }
+            }
             new MaterialAlertDialogBuilder(mActivity)
                     .setTitle(R.string.title_confirm_deletion)
-                    .setMessage(getResources().getQuantityString(R.plurals.file_deletion_confirmation,
-                            selectedFiles.size(), selectedFiles.size()))
+                    .setMessage(deleteMessage)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.confirm_file_deletion, (dialog, which) -> startBatchDeletion(selectedFiles))
                     .show();

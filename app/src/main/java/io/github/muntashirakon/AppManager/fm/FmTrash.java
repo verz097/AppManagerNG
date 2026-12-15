@@ -134,6 +134,39 @@ public final class FmTrash {
         }
     }
 
+    /**
+     * Why deleting this path is dangerous, as a string resource, or 0 when there is nothing
+     * special to warn about. Shown in the delete confirmation for system partitions and
+     * system/app data locations so a root-mode delete there is never a silent accident.
+     */
+    @androidx.annotation.StringRes
+    public static int systemWarningRes(@NonNull Path path) {
+        String filePath = path.getFilePath();
+        if (filePath == null) return 0;
+        String normalized = filePath.startsWith("/") ? filePath : "/" + filePath;
+        if (isUnder(normalized, "/system") || isUnder(normalized, "/vendor")
+                || isUnder(normalized, "/product") || isUnder(normalized, "/system_ext")
+                || isUnder(normalized, "/odm") || isUnder(normalized, "/apex")
+                || isUnder(normalized, "/dev") || isUnder(normalized, "/proc")
+                || isUnder(normalized, "/sys")) {
+            return io.github.muntashirakon.AppManager.R.string.fm_delete_system_partition;
+        }
+        if (isUnder(normalized, "/data/system") || isUnder(normalized, "/data/misc")
+                || isUnder(normalized, "/data/data") || isUnder(normalized, "/data/user")
+                || isUnder(normalized, "/data/media")) {
+            return io.github.muntashirakon.AppManager.R.string.fm_delete_system_data;
+        }
+        if (normalized.contains("/Android/data/") || normalized.contains("/Android/obb/")
+                || normalized.contains("/android/data/") || normalized.contains("/android/obb/")) {
+            return io.github.muntashirakon.AppManager.R.string.fm_delete_android_data;
+        }
+        return 0;
+    }
+
+    private static boolean isUnder(@NonNull String path, @NonNull String prefix) {
+        return path.equals(prefix) || path.startsWith(prefix + "/");
+    }
+
     public static boolean isInTrash(@NonNull Path path) {
         Path parent = path.getParent();
         return parent != null && TRASH_DIR_NAME.equals(parent.getName());

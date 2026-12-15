@@ -5784,4 +5784,7 @@ Components removed: %8$s</string>
     <string name="fm_empty_trash">Empty Trash</string>
     <string name="fm_empty_trash_confirm">Delete everything in Trash permanently? Files in Trash are not restored afterwards.</string>
     <string name="fm_trash_emptied">Trash emptied</string>
+    <string name="fm_delete_system_partition">Warning: this is part of a system partition. Deleting it can break boot, core system functions, and apps that depend on it — the device may not start afterwards.</string>
+    <string name="fm_delete_system_data">Warning: this location holds system or app-private data (settings, accounts, app data). Deleting it can erase settings and app data and may destabilise the system.</string>
+    <string name="fm_delete_android_data">Warning: this is an app data folder. Deleting it erases that app's data and settings; the app itself may stop working until its data is recreated.</string>
 </resources>
