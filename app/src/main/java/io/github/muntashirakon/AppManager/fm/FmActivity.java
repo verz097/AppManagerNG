@@ -194,6 +194,72 @@ public class FmActivity extends BaseActivity {
                 }
             });
     private final StoragePermission mStoragePermission = StoragePermission.init(this);
+    private static final String DUAL_PANE_PREFS = "fm_dual_pane";
+    private boolean mDualPane;
+    @Nullable private Options mMainPaneOptions;
+
+    public boolean isDualPane() {
+        return mDualPane;
+    }
+
+    public void setDualPane(boolean enable) {
+        mDualPane = enable;
+        getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE)
+                .edit().putBoolean("enabled", enable).apply();
+        View second = findViewById(R.id.main_layout_second);
+        if (second != null) {
+            second.setVisibility(enable ? View.VISIBLE : View.GONE);
+        }
+        if (enable) {
+            if (getSupportFragmentManager().findFragmentById(R.id.main_layout_second) == null) {
+                loadSecondPane(defaultSecondPaneOptions());
+            }
+        } else {
+            Fragment secondFragment = getSupportFragmentManager().findFragmentById(R.id.main_layout_second);
+            if (secondFragment != null) {
+                getSupportFragmentManager().beginTransaction().remove(secondFragment).commit();
+            }
+        }
+    }
+
+    private void loadSecondPane(@NonNull Options options) {
+        if (ContentResolver.SCHEME_FILE.equals(options.uri.getScheme())) {
+            mStoragePermission.request(granted -> doLoadSecondPane(options));
+        } else {
+            doLoadSecondPane(options);
+        }
+    }
+
+    private void doLoadSecondPane(@NonNull Options options) {
+        Fragment fragment = FmFragment.getNewInstance(options, null, true);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.main_layout_second, fragment, FmFragment.TAG + "_second")
+                .commit();
+    }
+
+    @NonNull
+    private Options defaultSecondPaneOptions() {
+        // Prefer a different volume than the main pane: SAF locations first, then primary storage.
+        try {
+            androidx.collection.ArrayMap<String, Uri> locations = StorageUtils.getAllStorageLocations(this);
+            String mainUri = mMainPaneOptions == null ? "" : mMainPaneOptions.uri.toString();
+            for (int i = 0; i < locations.size(); i++) {
+                Uri uri = locations.valueAt(i);
+                if (uri != null && !mainUri.startsWith(uri.toString())
+                        && !uri.toString().startsWith(mainUri)) {
+                    return new Options(uri);
+                }
+            }
+            for (int i = 0; i < locations.size(); i++) {
+                Uri uri = locations.valueAt(i);
+                if (uri != null) return new Options(uri);
+            }
+        } catch (Exception ignored) {
+            // fall through to primary storage below
+        }
+        return new Options(Uri.fromFile(android.os.Environment.getExternalStorageDirectory()));
+    }
 
     /** Launches the system document-tree picker (the same flow as the drawer's Locations +). */
     void launchDocumentTreePicker() {
@@ -272,6 +338,14 @@ public class FmActivity extends BaseActivity {
             }
             loadFragment(options, position);
         }
+        mDualPane = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE).getBoolean("enabled", false);
+        if (mDualPane) {
+            View second = findViewById(R.id.main_layout_second);
+            if (second != null) second.setVisibility(View.VISIBLE);
+            if (getSupportFragmentManager().findFragmentById(R.id.main_layout_second) == null) {
+                loadSecondPane(defaultSecondPaneOptions());
+            }
+        }
     }
 
     @Override
@@ -325,6 +399,7 @@ public class FmActivity extends BaseActivity {
     }
 
     private void doLoadFragment(@NonNull Options options, @Nullable Integer position) {
+        mMainPaneOptions = options;
         Fragment fragment = FmFragment.getNewInstance(options, position);
         getSupportFragmentManager()
                 .beginTransaction()

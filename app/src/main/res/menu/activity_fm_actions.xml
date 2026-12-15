@@ -102,6 +102,13 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_dual_pane"
+        android:checkable="true"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/fm_dual_pane"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/settings"

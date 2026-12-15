@@ -118,17 +118,24 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     @NonNull
     public static FmFragment getNewInstance(@NonNull FmActivity.Options options,
                                             @Nullable Integer position) {
+        return getNewInstance(options, position, false);
+    }
+
+    public static FmFragment getNewInstance(@NonNull FmActivity.Options options,
+                                            @Nullable Integer position, boolean noMenu) {
         FmFragment fragment = new FmFragment();
         Bundle args = new Bundle();
         args.putParcelable(ARG_OPTIONS, options);
         if (position != null) {
             args.putInt(ARG_POSITION, position);
         }
+        args.putBoolean(ARG_NO_MENU, noMenu);
         fragment.setArguments(args);
         return fragment;
     }
 
     private FmViewModel mModel;
+    private boolean mNoMenu;
     @Nullable
     private RecyclerView mRecyclerView;
     private LinearLayoutCompat mEmptyView;
@@ -212,6 +219,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mModel = new ViewModelProvider(this).get(FmViewModel.class);
+        Bundle args = getArguments();
+        mNoMenu = args != null && args.getBoolean(ARG_NO_MENU, false);
     }
 
     @Nullable
@@ -334,7 +343,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         mMultiSelectionView.getViewTreeObserver().addOnGlobalLayoutListener(mMultiSelectionViewChangeListener);
         BatchOpsHandler batchOpsHandler = new BatchOpsHandler(mMultiSelectionView);
         mMultiSelectionView.setOnSelectionChangeListener(batchOpsHandler);
-        mActivity.addMenuProvider(this, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        if (!mNoMenu) {
+            mActivity.addMenuProvider(this, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        }
         // Set observer
         mModel.getLastUriLiveData().observe(getViewLifecycleOwner(), uri1 -> {
             // force disable empty view
@@ -504,7 +515,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         // Handle back press: The order MUST be kept same
-        requireActivity().getOnBackPressedDispatcher().addCallback(this, mGoUpBackPressedCallback);
+        if (!mNoMenu) {
+            requireActivity().getOnBackPressedDispatcher().addCallback(this, mGoUpBackPressedCallback);
+        }
         requireActivity().getOnBackPressedDispatcher().addCallback(this, mExitSelectionBackPressedCallback);
     }
 
@@ -542,6 +555,10 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 }
             }
             emptyTrashItem.setVisible(inTrash);
+        }
+        MenuItem dualPaneItem = menu.findItem(R.id.action_dual_pane);
+        if (dualPaneItem != null && mActivity instanceof FmActivity) {
+            dualPaneItem.setChecked(((FmActivity) mActivity).isDualPane());
         }
         MenuItem pasteMenu = menu.findItem(R.id.action_paste);
         if (pasteMenu != null) {
@@ -621,6 +638,13 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                                     });
                                 }))
                         .show();
+            }
+            return true;
+        } else if (id == R.id.action_dual_pane) {
+            if (mActivity instanceof FmActivity) {
+                FmActivity fmActivity = (FmActivity) mActivity;
+                fmActivity.setDualPane(!fmActivity.isDualPane());
+                item.setChecked(fmActivity.isDualPane());
             }
             return true;
         } else if (id == R.id.action_bookmarks) {
