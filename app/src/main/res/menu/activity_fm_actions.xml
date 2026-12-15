@@ -85,6 +85,7 @@
 
     <item
         android:id="@+id/action_tree_view"
+        android:checkable="true"
         android:icon="@drawable/ic_folder"
         android:title="@string/fm_tree_view"
         app:showAsAction="never" />

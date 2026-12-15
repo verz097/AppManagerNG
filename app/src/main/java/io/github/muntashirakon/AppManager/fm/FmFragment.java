@@ -137,6 +137,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
     private FmViewModel mModel;
     private boolean mNoMenu;
+    private boolean mTreeMode;
+    @Nullable private FmTreeAdapter mTreeAdapter;
     @Nullable
     private RecyclerView mRecyclerView;
     private LinearLayoutCompat mEmptyView;
@@ -323,6 +325,11 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             }
         });
         mRecyclerView.setAdapter(mAdapter);
+        mTreeMode = requireContext().getSharedPreferences("fm_dual_pane",
+                android.content.Context.MODE_PRIVATE).getBoolean("tree_mode", false);
+        if (mTreeMode) {
+            setTreeMode(true);
+        }
         mRecyclerView.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull androidx.recyclerview.widget.RecyclerView recyclerView, int dx, int dy) {
@@ -409,6 +416,13 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 mSwipeRefresh.setRefreshing(true);
             }
             mPathListAdapter.setCurrentUri(uri1);
+            if (mTreeAdapter != null && mTreeMode) {
+                try {
+                    mTreeAdapter.revealCurrent(io.github.muntashirakon.io.Paths.get(uri1));
+                } catch (Exception ignored) {
+                    // tree reveal is best-effort; breadcrumb already updated above
+                }
+            }
             mPathListAdapter.setAlternativeRootName(alternativeRootName);
             mGoUpBackPressedCallback.setEnabled(mPathListAdapter.getCurrentPosition() > 0);
             if (!Objects.equals(uri1, mVolumeScanWarningAcceptedUri)) {
@@ -557,6 +571,10 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             }
             emptyTrashItem.setVisible(inTrash);
         }
+        MenuItem treeItem = menu.findItem(R.id.action_tree_view);
+        if (treeItem != null) {
+            treeItem.setChecked(mTreeMode);
+        }
         MenuItem dualPaneItem = menu.findItem(R.id.action_dual_pane);
         if (dualPaneItem != null && mActivity instanceof FmActivity) {
             dualPaneItem.setChecked(((FmActivity) mActivity).isDualPane());
@@ -567,6 +585,68 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             pasteMenu.setEnabled(mFolderShortInfo != null && fmTask != null && mFolderShortInfo.canWrite && fmTask.canPaste());
         }
         updateSortMenu(menu);
+    }
+
+    private boolean isTreeMode() {
+        return mTreeMode;
+    }
+
+    private void setTreeMode(boolean enable) {
+        mTreeMode = enable;
+        requireContext().getSharedPreferences("fm_dual_pane", android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean("tree_mode", enable).apply();
+        if (enable) {
+            if (mTreeAdapter == null) {
+                mTreeAdapter = new FmTreeAdapter(new FmTreeAdapter.Listener() {
+                    @Override
+                    public void onFolderSelected(@NonNull Uri uri, @NonNull io.github.muntashirakon.io.Path path) {
+                        mModel.loadFiles(uri);
+                    }
+
+                    @Override
+                    public void onFileSelected(@NonNull io.github.muntashirakon.io.Path path) {
+                        openTreeFile(path);
+                    }
+
+                    @Override
+                    public void onFileLongPress(@NonNull io.github.muntashirakon.io.Path path) {
+                        io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment dialog =
+                                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment
+                                        .getInstance(path.getUri());
+                        dialog.show(getChildFragmentManager(),
+                                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment.TAG);
+                    }
+                });
+            }
+            mRecyclerView.setAdapter(mTreeAdapter);
+            Uri current = mPathListAdapter == null ? null : mPathListAdapter.getCurrentUri();
+            if (current == null) current = mModel.getOptions().uri;
+            try {
+                mTreeAdapter.loadInitial(requireContext(), io.github.muntashirakon.io.Paths.get(current));
+            } catch (Exception e) {
+                android.util.Log.w("FmFragment", "Could not start tree mode", e);
+            }
+        } else if (mRecyclerView != null) {
+            mRecyclerView.setAdapter(mAdapter);
+        }
+    }
+
+    private void openTreeFile(@NonNull io.github.muntashirakon.io.Path path) {
+        Intent defaultIntent = io.github.muntashirakon.AppManager.fm.FmOpenWithDefaults
+                .getDefaultIntent(requireContext(), path);
+        if (defaultIntent != null) {
+            try {
+                io.github.muntashirakon.AppManager.compat.ActivityManagerCompat.startActivity(
+                        defaultIntent, android.os.UserHandleHidden.myUserId());
+                return;
+            } catch (SecurityException e) {
+                UIUtils.displayLongToast(FmUtils.getFailureToastMessage(e));
+            }
+        }
+        io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment fragment =
+                io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.getInstance(path);
+        fragment.show(getChildFragmentManager(),
+                io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.TAG);
     }
 
     private void updateSortMenu(@NonNull Menu menu) {
@@ -608,14 +688,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             mModel.reload();
             return true;
         } else if (id == R.id.action_tree_view) {
-            Uri current = mPathListAdapter.getCurrentUri();
-            if (current != null) {
-                io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment dialog =
-                        io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment.getInstance(current);
-                dialog.setOnPathSelectedListener(uri -> mModel.loadFiles(uri));
-                dialog.show(getChildFragmentManager(),
-                        io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment.TAG);
-            }
+            setTreeMode(!mTreeMode);
+            item.setChecked(mTreeMode);
             return true;
         } else if (id == R.id.action_open_document_tree) {
             if (mActivity instanceof FmActivity) {

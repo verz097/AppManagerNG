@@ -363,7 +363,7 @@ public class FmActivity extends BaseActivity {
         }
         android.content.SharedPreferences dualPrefs = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE);
         mDualPaneMode = dualPrefs.getInt("mode",
-                dualPrefs.getBoolean("enabled", false) ? 1 : 0);
+                dualPrefs.getBoolean("enabled", false) ? 1 : 2);
         applyDualPane();
     }
 
