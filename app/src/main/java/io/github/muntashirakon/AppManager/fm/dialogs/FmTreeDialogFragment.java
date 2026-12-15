@@ -99,48 +99,6 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
         }
     }
 
-    private final class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.Holder> {
-        @NonNull private final List<Node> mNodes = new ArrayList<>();
-        @Nullable private final Uri mInitialUri;
-
-        TreeAdapter(@Nullable Uri initialUri) {
-            mInitialUri = initialUri;
-        }
-
-        void loadInitial(@NonNull Path current) {
-            ThreadUtils.postOnBackgroundThread(() -> {
-                List<Node> built = new ArrayList<>();
-                try {
-                    // One tree, every source (Twig-style): all storage locations are roots,
-                    // the branch containing the viewed folder starts expanded, the rest
-                    // expand lazily on their chevron.
-                    for (RootEntry rootEntry : collectRoots(current)) {
-                        Path root = rootEntry.path;
-                        Node rootNode = new Node(root, rootEntry.label, 0, root.equals(current));
-                        if (contains(root, current)) {
-                            List<Path> chain = new ArrayList<>();
-                            for (Path p = current; p != null; p = p.getParent()) {
-                                chain.add(p);
-                                if (p.equals(root)) break;
-                            }
-                            Collections.reverse(chain);
-                            buildChildren(rootNode, chain, 1);
-                            rootNode.expanded = true;
-                            rootNode.loaded = true;
-                        }
-                        flatten(rootNode, built);
-                    }
-                } catch (Exception e) {
-                    Log.w(TAG, "Could not build folder tree", e);
-                }
-                ThreadUtils.postOnMainThread(() -> {
-                    mNodes.clear();
-                    mNodes.addAll(built);
-                    notifyDataSetChanged();
-                });
-            });
-        }
-
         private static final class RootEntry {
             @NonNull final Path path;
             @NonNull final String label;
@@ -152,10 +110,10 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
         }
 
         @NonNull
-        private List<RootEntry> collectRoots(@NonNull Path current) {
+        private static List<RootEntry> collectRoots(@Nullable android.content.Context ctx,
+                                                        @NonNull Path current) {
             List<RootEntry> roots = new ArrayList<>();
             java.util.Set<String> seen = new java.util.HashSet<>();
-            android.content.Context ctx = getContext();
             if (ctx != null) {
                 try {
                     androidx.collection.ArrayMap<String, Uri> locations =
@@ -178,7 +136,7 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
                 try {
                     java.io.File trashDir = io.github.muntashirakon.AppManager.fm.FmTrash.primaryTrashDir();
                     if (trashDir.isDirectory() && seen.add(trashDir.getAbsolutePath())) {
-                        roots.add(new RootEntry(Paths.get(trashDir.toURI()),
+                        roots.add(new RootEntry(Paths.get(trashDir),
                                 ctx.getString(R.string.fm_trash)));
                     }
                 } catch (Exception ignored) {
@@ -209,6 +167,50 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
                     flatten(child, out);
                 }
             }
+        }
+
+
+    private final class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.Holder> {
+        @NonNull private final List<Node> mNodes = new ArrayList<>();
+        @Nullable private final Uri mInitialUri;
+
+        TreeAdapter(@Nullable Uri initialUri) {
+            mInitialUri = initialUri;
+        }
+
+        void loadInitial(@NonNull Path current) {
+            android.content.Context ctx = getContext();
+            ThreadUtils.postOnBackgroundThread(() -> {
+                List<Node> built = new ArrayList<>();
+                try {
+                    // One tree, every source (Twig-style): all storage locations are roots,
+                    // the branch containing the viewed folder starts expanded, the rest
+                    // expand lazily on their chevron.
+                    for (RootEntry rootEntry : collectRoots(ctx, current)) {
+                        Path root = rootEntry.path;
+                        Node rootNode = new Node(root, rootEntry.label, 0, root.equals(current));
+                        if (contains(root, current)) {
+                            List<Path> chain = new ArrayList<>();
+                            for (Path p = current; p != null; p = p.getParent()) {
+                                chain.add(p);
+                                if (p.equals(root)) break;
+                            }
+                            Collections.reverse(chain);
+                            buildChildren(rootNode, chain, 1);
+                            rootNode.expanded = true;
+                            rootNode.loaded = true;
+                        }
+                        flatten(rootNode, built);
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not build folder tree", e);
+                }
+                ThreadUtils.postOnMainThread(() -> {
+                    mNodes.clear();
+                    mNodes.addAll(built);
+                    notifyDataSetChanged();
+                });
+            });
         }
 
         private void buildChildren(@NonNull Node parent, @NonNull List<Path> chain, int depth) {
