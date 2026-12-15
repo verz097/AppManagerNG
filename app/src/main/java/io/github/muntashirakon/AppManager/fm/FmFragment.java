@@ -620,7 +620,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             }
             mRecyclerView.setAdapter(mTreeAdapter);
             Uri current = mPathListAdapter == null ? null : mPathListAdapter.getCurrentUri();
-            if (current == null) current = mModel.getOptions().uri;
+            if (current == null && mModel != null && mModel.getOptions() != null) {
+                current = mModel.getOptions().uri;
+            }
+            if (current == null) {
+                current = Uri.fromFile(android.os.Environment.getExternalStorageDirectory());
+            }
             try {
                 mTreeAdapter.loadInitial(requireContext(), io.github.muntashirakon.io.Paths.get(current));
             } catch (Exception e) {
