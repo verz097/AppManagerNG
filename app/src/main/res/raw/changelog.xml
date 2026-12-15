@@ -8,6 +8,13 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.13"
+        code="47"
+        date="15 December 2026">
+        <new title="File manager">The breadcrumb highlights the folder you are in, the toolbar gains a system folder-picker shortcut, and file properties can set the modification date from a picker or from the date in the file name.</new>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.12"
         code="46"
         date="15 December 2026">
