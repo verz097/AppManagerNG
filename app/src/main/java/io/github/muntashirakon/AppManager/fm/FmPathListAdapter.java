@@ -3,6 +3,7 @@
 package io.github.muntashirakon.AppManager.fm;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.DocumentsContract;
@@ -106,6 +107,14 @@ class FmPathListAdapter extends RecyclerView.Adapter<FmPathListAdapter.PathHolde
             pathPart = mAlternativeRootName != null ? getDisplayPathPart(mAlternativeRootName) : displayPathPart;
         } else pathPart = "» " + displayPathPart;
         holder.textView.setText(pathPart);
+        // Highlight the segment for the folder being viewed (#171): bold primary-colour text,
+        // ancestors stay plain so the active directory is scannable at a glance.
+        boolean isCurrent = position == mCurrentPosition;
+        holder.textView.setTypeface(isCurrent ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        holder.textView.setTextColor(MaterialColors.getColor(holder.textView,
+                isCurrent ? com.google.android.material.R.attr.colorPrimary
+                        : com.google.android.material.R.attr.colorOnSurfaceVariant,
+                android.graphics.Color.GRAY));
         if (position == 0 && pathPart.equals("/")) {
             holder.itemView.setContentDescription(holder.itemView.getContext().getString(R.string.root));
         } else holder.itemView.setContentDescription(displayPathPart);

@@ -5771,4 +5771,10 @@ Components removed: %8$s</string>
     <string name="internet_access_reason_platform_error">the device\'s firewall refused it (%1$s)</string>
     <string name="internet_access_reason_shared_uid">%1$s shares this app\'s UID and is still blocked</string>
     <string name="fm_favorite_already_exists">Already in Favorites</string>
+    <string name="file_properties_set_date_title">Set modification date</string>
+    <string name="file_properties_set_date_custom">Pick date and time…</string>
+    <string name="file_properties_set_date_from_name">From file name</string>
+    <string name="file_properties_set_date_now">Set to now</string>
+    <string name="file_properties_date_not_in_name">No date found in the file name</string>
+    <string name="fm_open_document_tree">Open system folder picker</string>
 </resources>

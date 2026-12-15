@@ -3,6 +3,7 @@
 package io.github.muntashirakon.AppManager.fm.dialogs;
 
 import android.app.Application;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -20,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +34,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -41,7 +45,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -154,13 +160,10 @@ public class FilePropertiesDialogFragment extends CapsuleBottomSheetDialogFragme
         mSizeView = bodyView.findViewById(R.id.size);
         mDateCreatedView = bodyView.findViewById(R.id.date_created);
         mDateModifiedView = bodyView.findViewById(R.id.date_modified);
+        mDateModifiedView.setOnClickListener(v -> showSetDateOptions());
         mDateModifiedLayout = TextInputLayoutCompat.fromTextInputEditText(mDateModifiedView);
         TextInputLayoutCompat.fixEndIcon(mDateModifiedLayout);
-        mDateModifiedLayout.setEndIconOnClickListener(v -> {
-            if (mFileProperties != null) {
-                mViewModel.setModificationTime(mFileProperties, System.currentTimeMillis());
-            }
-        });
+        mDateModifiedLayout.setEndIconOnClickListener(v -> showSetDateOptions());
         mDateAccessedView = bodyView.findViewById(R.id.date_accessed);
         mDateAccessedLayout = TextInputLayoutCompat.fromTextInputEditText(mDateAccessedView);
         mDateAccessedLayout.setEndIconOnClickListener(v -> {
@@ -398,6 +401,100 @@ public class FilePropertiesDialogFragment extends CapsuleBottomSheetDialogFragme
     @NonNull
     static String formatPropertyDisplayText(@Nullable String text) {
         return FmUtils.getDisplayName(text, "");
+    }
+
+
+    private void showSetDateOptions() {
+        if (mFileProperties == null) return;
+        String[] items = {
+                getString(R.string.file_properties_set_date_custom),
+                getString(R.string.file_properties_set_date_from_name),
+                getString(R.string.file_properties_set_date_now)};
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.file_properties_set_date_title)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        pickModificationDateTime();
+                    } else if (which == 1) {
+                        setModificationDateFromName();
+                    } else if (mFileProperties != null) {
+                        mViewModel.setModificationTime(mFileProperties, System.currentTimeMillis());
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void pickModificationDateTime() {
+        if (mFileProperties == null) return;
+        Calendar initial = Calendar.getInstance();
+        initial.setTimeInMillis(mFileProperties.lastModified > 0
+                ? mFileProperties.lastModified : System.currentTimeMillis());
+        MaterialDatePicker.Builder builder = MaterialDatePicker.Builder.datePicker()
+                .setSelection(initial.getTimeInMillis());
+        MaterialDatePicker<Long> picker = builder.build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            // MaterialDatePicker works in UTC midnight; rebuild the picked calendar day locally.
+            Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            utc.setTimeInMillis(selection);
+            Calendar picked = Calendar.getInstance();
+            picked.set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH),
+                    initial.get(Calendar.HOUR_OF_DAY), initial.get(Calendar.MINUTE), 0);
+            picked.set(Calendar.MILLISECOND, 0);
+            new TimePickerDialog(requireContext(), (view, hour, minute) -> {
+                picked.set(Calendar.HOUR_OF_DAY, hour);
+                picked.set(Calendar.MINUTE, minute);
+                if (mFileProperties != null) {
+                    mViewModel.setModificationTime(mFileProperties, picked.getTimeInMillis());
+                }
+            }, initial.get(Calendar.HOUR_OF_DAY), initial.get(Calendar.MINUTE), true).show();
+        });
+        picker.show(getChildFragmentManager(), "file_properties_date_picker");
+    }
+
+    private void setModificationDateFromName() {
+        if (mFileProperties == null) return;
+        long parsed = parseDateFromFileName(mFileProperties.name);
+        if (parsed > 0) {
+            mViewModel.setModificationTime(mFileProperties, parsed);
+        } else {
+            Toast.makeText(requireContext(), R.string.file_properties_date_not_in_name, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** First plausible calendar date in the name: yyyy-MM-dd, dd.MM.yyyy, yyyyMMdd or ddMMyyyy. */
+    private static long parseDateFromFileName(@Nullable String name) {
+        if (name == null) return -1;
+        java.util.regex.Pattern[] patterns = {
+                java.util.regex.Pattern.compile("(\\d{4})[-_.](\\d{2})[-_.](\\d{2})"),
+                java.util.regex.Pattern.compile("(\\d{2})\\.(\\d{2})\\.(\\d{4})"),
+                java.util.regex.Pattern.compile("(\\d{4})(\\d{2})(\\d{2})"),
+                java.util.regex.Pattern.compile("(?<!\\d)(\\d{2})(\\d{2})(\\d{4})(?!\\d)")};
+        for (int i = 0; i < patterns.length; i++) {
+            java.util.regex.Matcher m = patterns[i].matcher(name);
+            while (m.find()) {
+                int year, month, day;
+                if (i == 0 || i == 2) {
+                    year = Integer.parseInt(m.group(1));
+                    month = Integer.parseInt(m.group(2));
+                    day = Integer.parseInt(m.group(3));
+                } else {
+                    day = Integer.parseInt(m.group(1));
+                    month = Integer.parseInt(m.group(2));
+                    year = Integer.parseInt(m.group(3));
+                }
+                Calendar cal = Calendar.getInstance();
+                cal.setLenient(false);
+                cal.set(year, month - 1, day, 0, 0, 0);
+                cal.set(Calendar.MILLISECOND, 0);
+                try {
+                    return cal.getTimeInMillis();
+                } catch (IllegalArgumentException ignored) {
+                    // try the next match/pattern
+                }
+            }
+        }
+        return -1;
     }
 
     private void updateSelinuxVisibility(@NonNull FileProperties fileProperties) {

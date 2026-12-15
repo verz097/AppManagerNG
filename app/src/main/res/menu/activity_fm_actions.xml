@@ -84,6 +84,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_open_document_tree"
+        android:icon="@drawable/ic_add"
+        android:title="@string/fm_open_document_tree"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/settings"

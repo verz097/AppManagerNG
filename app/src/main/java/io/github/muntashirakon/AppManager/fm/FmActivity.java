@@ -195,6 +195,13 @@ public class FmActivity extends BaseActivity {
             });
     private final StoragePermission mStoragePermission = StoragePermission.init(this);
 
+    /** Launches the system document-tree picker (the same flow as the drawer's Locations +). */
+    void launchDocumentTreePicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .putExtra("android.provider.extra.SHOW_ADVANCED", true);
+        mAddDocumentProvider.launch(intent);
+    }
+
     @Override
     protected void onAuthenticated(@Nullable Bundle savedInstanceState) {
         setContentView(R.layout.activity_fm);
