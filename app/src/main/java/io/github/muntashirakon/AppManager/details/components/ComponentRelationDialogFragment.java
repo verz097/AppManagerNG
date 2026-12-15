@@ -374,12 +374,28 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
             Long launch = timestamps == null ? null
                     : timestamps.get(ApplicationStartInfo.START_TIMESTAMP_LAUNCH);
             if (launch != null) {
-                long wall = nowWall - (nowMono - launch);
-                out.append(" \u00b7 ").append(format.format(new Date(wall)));
+                long wall = wallTimeFromStartTimestamp(launch, nowWall, nowMono);
+                if (wall > 0) out.append(" \u00b7 ").append(format.format(new Date(wall)));
             }
             if (++shown >= 10) break;
         }
         return out.toString();
+    }
+
+
+    // START_TIMESTAMP_LAUNCH is monotonic nanoseconds since boot; wall-clock millis plus a
+    // nanosecond delta produced years like 6483 in testing, so convert units explicitly and
+    // sanity-check the window (also tolerates builds returning epoch-based nanos).
+    private static long wallTimeFromStartTimestamp(long timestampNs, long nowWallMs, long nowMonoNs) {
+        long fromMonotonic = nowWallMs - (nowMonoNs - timestampNs) / 1_000_000L;
+        if (fromMonotonic > 946684800000L && fromMonotonic <= nowWallMs + 86400000L) {
+            return fromMonotonic;
+        }
+        long fromEpoch = timestampNs / 1_000_000L;
+        if (fromEpoch > 946684800000L && fromEpoch <= nowWallMs + 86400000L) {
+            return fromEpoch;
+        }
+        return -1;
     }
 
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
