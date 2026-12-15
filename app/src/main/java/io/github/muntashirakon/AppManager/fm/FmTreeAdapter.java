@@ -450,7 +450,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             res = R.drawable.ic_folder;
             tint = Color.parseColor("#FFB300");
         } else {
-            String name = node.name.toLowerCase(Locale.ROOT);
+            String name = node.name.toLowerCase(java.util.Locale.ROOT);
             if (name.endsWith(".zip") || name.endsWith(".7z") || name.endsWith(".rar")
                     || name.endsWith(".tar") || name.endsWith(".gz") || name.endsWith(".xz")
                     || name.endsWith(".bz2") || name.endsWith(".zst")
@@ -462,7 +462,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                     || name.endsWith(".svg")) {
                 res = R.drawable.ic_image;
                 tint = Color.parseColor("#42A5F5");
-            if (node.name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
+            } else {
+                res = R.drawable.ic_description;
+                tint = Color.parseColor("#90CAF9");
+            }
+        }
+        if (!node.isDir && node.name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
             android.graphics.drawable.Drawable apkIcon = apkIconFor(holder, node);
             if (apkIcon != null) {
                 holder.iconView.setImageDrawable(apkIcon);
