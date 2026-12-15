@@ -16,6 +16,8 @@
         <fix title="Delete warnings">Deleting system partitions or system/app data now shows why it is dangerous before confirming.</fix>
         <fix title="Folder loading">A folder that fails to load now shows a proper error with retry instead of a misleading empty folder.</fix>
         <new title="Two panes">X-plore-style dual-pane mode: a second independent folder pane beside the first (menu: Two panes), so files can be browsed in one place and copied or moved to the other.</new>
+        <improve title="One tree">The folder tree now starts from every storage source at once (internal, SD card, added folders, Trash) instead of only the current volume, Twig-style.</improve>
+        <improve title="Two panes">Dual-pane mode now follows orientation by default: two panes in landscape, one in portrait; the menu entry cycles follow / always on / always off.</improve>
 </release>
     <release
         type="stable release"

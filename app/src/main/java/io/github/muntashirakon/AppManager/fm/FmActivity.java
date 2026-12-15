@@ -195,17 +195,34 @@ public class FmActivity extends BaseActivity {
             });
     private final StoragePermission mStoragePermission = StoragePermission.init(this);
     private static final String DUAL_PANE_PREFS = "fm_dual_pane";
-    private boolean mDualPane;
+    // Dual-pane mode: 0 = follow screen orientation (default, Twig-style), 1 = always on, 2 = always off.
+    private int mDualPaneMode;
     @Nullable private Options mMainPaneOptions;
 
     public boolean isDualPane() {
-        return mDualPane;
+        if (mDualPaneMode == 1) return true;
+        if (mDualPaneMode == 2) return false;
+        return getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** Cycles follow-orientation -> always on -> always off (the toolbar menu entry). */
+    public void cycleDualPaneMode() {
+        mDualPaneMode = (mDualPaneMode + 1) % 3;
+        getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE)
+                .edit().putInt("mode", mDualPaneMode).apply();
+        applyDualPane();
     }
 
     public void setDualPane(boolean enable) {
-        mDualPane = enable;
+        mDualPaneMode = enable ? 1 : 2;
         getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE)
-                .edit().putBoolean("enabled", enable).apply();
+                .edit().putInt("mode", mDualPaneMode).apply();
+        applyDualPane();
+    }
+
+    private void applyDualPane() {
+        boolean enable = isDualPane();
         View second = findViewById(R.id.main_layout_second);
         if (second != null) {
             second.setVisibility(enable ? View.VISIBLE : View.GONE);
@@ -220,6 +237,12 @@ public class FmActivity extends BaseActivity {
                 getSupportFragmentManager().beginTransaction().remove(secondFragment).commit();
             }
         }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyDualPane();
     }
 
     private void loadSecondPane(@NonNull Options options) {
@@ -338,14 +361,10 @@ public class FmActivity extends BaseActivity {
             }
             loadFragment(options, position);
         }
-        mDualPane = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE).getBoolean("enabled", false);
-        if (mDualPane) {
-            View second = findViewById(R.id.main_layout_second);
-            if (second != null) second.setVisibility(View.VISIBLE);
-            if (getSupportFragmentManager().findFragmentById(R.id.main_layout_second) == null) {
-                loadSecondPane(defaultSecondPaneOptions());
-            }
-        }
+        android.content.SharedPreferences dualPrefs = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE);
+        mDualPaneMode = dualPrefs.getInt("mode",
+                dualPrefs.getBoolean("enabled", false) ? 1 : 0);
+        applyDualPane();
     }
 
     @Override

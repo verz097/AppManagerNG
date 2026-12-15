@@ -111,18 +111,25 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
             ThreadUtils.postOnBackgroundThread(() -> {
                 List<Node> built = new ArrayList<>();
                 try {
-                    Path root = volumeRoot(current);
-                    List<Path> chain = new ArrayList<>();
-                    for (Path p = current; p != null; p = p.getParent()) {
-                        chain.add(p);
-                        if (p.equals(root)) break;
+                    // One tree, every source (Twig-style): all storage locations are roots,
+                    // the branch containing the viewed folder starts expanded, the rest
+                    // expand lazily on their chevron.
+                    for (RootEntry rootEntry : collectRoots(current)) {
+                        Path root = rootEntry.path;
+                        Node rootNode = new Node(root, rootEntry.label, 0, root.equals(current));
+                        if (contains(root, current)) {
+                            List<Path> chain = new ArrayList<>();
+                            for (Path p = current; p != null; p = p.getParent()) {
+                                chain.add(p);
+                                if (p.equals(root)) break;
+                            }
+                            Collections.reverse(chain);
+                            buildChildren(rootNode, chain, 1);
+                            rootNode.expanded = true;
+                            rootNode.loaded = true;
+                        }
+                        flatten(rootNode, built);
                     }
-                    Collections.reverse(chain);
-                    Node rootNode = new Node(root, displayName(root), 0, root.equals(current));
-                    buildChildren(rootNode, chain, 1);
-                    rootNode.expanded = true;
-                    rootNode.loaded = true;
-                    flatten(rootNode, built);
                 } catch (Exception e) {
                     Log.w(TAG, "Could not build folder tree", e);
                 }
@@ -132,6 +139,67 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
                     notifyDataSetChanged();
                 });
             });
+        }
+
+        private static final class RootEntry {
+            @NonNull final Path path;
+            @NonNull final String label;
+
+            RootEntry(@NonNull Path path, @NonNull String label) {
+                this.path = path;
+                this.label = label;
+            }
+        }
+
+        @NonNull
+        private List<RootEntry> collectRoots(@NonNull Path current) {
+            List<RootEntry> roots = new ArrayList<>();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            android.content.Context ctx = getContext();
+            if (ctx != null) {
+                try {
+                    androidx.collection.ArrayMap<String, Uri> locations =
+                            io.github.muntashirakon.AppManager.utils.StorageUtils.getAllStorageLocations(ctx);
+                    for (int i = 0; i < locations.size(); i++) {
+                        Uri uri = locations.valueAt(i);
+                        if (uri == null) continue;
+                        String key = uri.toString();
+                        if (!seen.add(key)) continue;
+                        try {
+                            roots.add(new RootEntry(Paths.get(uri), String.valueOf(locations.keyAt(i))));
+                        } catch (Exception ignored) {
+                            // unreadable location: skip it, other roots still show
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not list storage locations for tree", e);
+                }
+                // Trash root (primary volume), Twig-style, when it exists
+                try {
+                    java.io.File trashDir = io.github.muntashirakon.AppManager.fm.FmTrash.primaryTrashDir();
+                    if (trashDir.isDirectory() && seen.add(trashDir.getAbsolutePath())) {
+                        roots.add(new RootEntry(Paths.get(trashDir.toURI()),
+                                ctx.getString(R.string.fm_trash)));
+                    }
+                } catch (Exception ignored) {
+                    // trash root is optional
+                }
+            }
+            if (roots.isEmpty()) {
+                roots.add(new RootEntry(volumeRoot(current), displayName(volumeRoot(current))));
+            }
+            return roots;
+        }
+
+        private static boolean contains(@NonNull Path root, @NonNull Path current) {
+            String rootPath = root.getFilePath();
+            String currentPath = current.getFilePath();
+            if (rootPath != null && currentPath != null) {
+                return currentPath.equals(rootPath) || currentPath.startsWith(rootPath + "/");
+            }
+            String rootUri = root.getUri().toString();
+            String currentUri = current.getUri().toString();
+            return currentUri.equals(rootUri) || currentUri.startsWith(rootUri);
         }
 
         private void flatten(@NonNull Node node, @NonNull List<Node> out) {

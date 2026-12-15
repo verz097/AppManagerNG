@@ -644,7 +644,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         } else if (id == R.id.action_dual_pane) {
             if (mActivity instanceof FmActivity) {
                 FmActivity fmActivity = (FmActivity) mActivity;
-                fmActivity.setDualPane(!fmActivity.isDualPane());
+                fmActivity.cycleDualPaneMode();
                 item.setChecked(fmActivity.isDualPane());
             }
             return true;
