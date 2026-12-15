@@ -264,7 +264,11 @@ public class FmActivity extends BaseActivity {
         button.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         int pad = Math.round(6 * getResources().getDisplayMetrics().density);
         button.setPadding(pad, pad, pad, pad);
-        button.setBackgroundResource(android.R.attr.selectableItemBackground);
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+                && ripple.resourceId != 0) {
+            button.setBackgroundResource(ripple.resourceId);
+        }
         android.widget.ImageView icon = new android.widget.ImageView(this);
         icon.setImageResource(iconRes);
         icon.setColorFilter(com.google.android.material.color.MaterialColors.getColor(
