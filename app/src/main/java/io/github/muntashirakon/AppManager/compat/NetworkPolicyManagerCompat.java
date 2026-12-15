@@ -93,6 +93,12 @@ public final class NetworkPolicyManagerCompat {
     public static int getUidPolicy(int uid) {
         try {
             return getNetPolicyManager().getUidPolicy(uid);
+        } catch (SecurityException e) {
+            // #179: in Shizuku mode the privileged caller may lack MANAGE_NETWORK_POLICY for this
+            // uid and the system server answers with a SecurityException. Every caller treats "no
+            // policy" as a safe answer, while an uncaught one crashed the calling screen.
+            Log.w(TAG, "getUidPolicy denied for uid " + uid, e);
+            return 0;
         } catch (RemoteException e) {
             return ExUtils.rethrowFromSystemServer(e);
         }
@@ -103,6 +109,8 @@ public final class NetworkPolicyManagerCompat {
         if (UserHandleHidden.isApp(uid)) {
             try {
                 getNetPolicyManager().setUidPolicy(uid, policies);
+            } catch (SecurityException e) {
+                Log.w(TAG, "setUidPolicy denied for uid " + uid, e);
             } catch (RemoteException e) {
                 ExUtils.rethrowFromSystemServer(e);
             }
