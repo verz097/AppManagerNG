@@ -16,6 +16,12 @@ import io.github.muntashirakon.io.Path;
 public final class FmFavoritesManager {
 
     private static final MutableLiveData<FmFavorite> sFavoriteAddedLiveData = new MutableLiveData<>();
+    private static final MutableLiveData<Boolean> sFavoriteDuplicateLiveData = new MutableLiveData<>();
+
+    /** Fires with true when adding a favorite was refused because it already exists (#170). */
+    public static LiveData<Boolean> getFavoriteDuplicateLiveData() {
+        return sFavoriteDuplicateLiveData;
+    }
 
     public static LiveData<FmFavorite> getFavoriteAddedLiveData() {
         return sFavoriteAddedLiveData;
@@ -28,6 +34,10 @@ public final class FmFavoritesManager {
         fmFavorite.uri = options.isVfs() ? options.uri.toString() : path.getUri().toString();
         fmFavorite.initUri = options.isVfs() ? path.getUri().toString() : null;
         fmFavorite.options = options.options;
+        if (AppsDb.getInstance().fmFavoriteDao().countByUriAndOptions(fmFavorite.uri, fmFavorite.options) > 0) {
+            sFavoriteDuplicateLiveData.postValue(true);
+            return -1;
+        }
         long id = AppsDb.getInstance().fmFavoriteDao().insert(fmFavorite);
         sFavoriteAddedLiveData.postValue(fmFavorite);
         return id;

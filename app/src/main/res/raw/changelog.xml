@@ -8,6 +8,14 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.12"
+        code="46"
+        date="15 December 2026">
+        <fix title="Shizuku crash">A SecurityException from the network-policy service in Shizuku mode no longer crashes screens that read it; it now reads as "no policy".</fix>
+        <fix title="Debloater in Russian">Built-in Russian descriptions now also cover Xiaomi/MIUI packages, and the file manager refuses duplicate Favorites with a toast instead of inserting copies.</fix>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.11"
         code="45"
         date="15 December 2026">

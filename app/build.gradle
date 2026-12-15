@@ -21,8 +21,8 @@ android {
         applicationId = 'io.github.verz097.AppManagerNG'
         minSdk = min_sdk
         targetSdk = target_sdk
-        versionCode = 45
-        versionName = "0.10.0-verz097.11"
+        versionCode = 46
+        versionName = "0.10.0-verz097.12"
         // AndroidX JUnit4 instrumentation runner so AndroidJUnit4-annotated tests
         // (e.g. AppsDbMigrationTest) are discovered. Default is the legacy
         // android.test.InstrumentationTestRunner which would silently skip them.

@@ -22,6 +22,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -214,6 +215,11 @@ public class FmActivity extends BaseActivity {
         FmFavoritesManager.getFavoriteAddedLiveData().observe(this, fmFavorite -> {
             // Reload drawer
             mViewModel.loadDrawerItems();
+        });
+        FmFavoritesManager.getFavoriteDuplicateLiveData().observe(this, duplicate -> {
+            if (Boolean.TRUE.equals(duplicate)) {
+                Toast.makeText(this, R.string.fm_favorite_already_exists, Toast.LENGTH_SHORT).show();
+            }
         });
         mViewModel.loadDrawerItems();
         Uri uri = getIntent().getData();

@@ -5770,4 +5770,5 @@ Components removed: %8$s</string>
     <string name="internet_access_reason_platform">the device\'s firewall didn\'t keep the rule</string>
     <string name="internet_access_reason_platform_error">the device\'s firewall refused it (%1$s)</string>
     <string name="internet_access_reason_shared_uid">%1$s shares this app\'s UID and is still blocked</string>
+    <string name="fm_favorite_already_exists">Already in Favorites</string>
 </resources>
