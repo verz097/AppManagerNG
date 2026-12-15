@@ -5992,4 +5992,7 @@
     <string name="fm_delete_android_data">Внимание: это папка данных приложения. Удаление сотрёт данные и настройки этого приложения; само приложение может перестать работать, пока его данные не создадутся заново.</string>
     <string name="fm_tree_view">Дерево папок</string>
     <string name="fm_dual_pane">Две панели</string>
+    <string name="fm_bar_up">Вверх</string>
+    <string name="fm_bar_move">Переместить</string>
+    <string name="fm_tree_select_first">Сначала отметьте файлы (☑ справа)</string>
 </resources>

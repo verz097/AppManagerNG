@@ -47,6 +47,22 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
+            <ScrollView
+                android:id="@+id/fm_dual_actions_wrap"
+                android:layout_width="76dp"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/fm_dual_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="4dp"
+                    android:paddingVertical="8dp" />
+
+            </ScrollView>
+
             <androidx.fragment.app.FragmentContainerView
                 android:id="@+id/main_layout_second"
                 android:layout_width="0dp"

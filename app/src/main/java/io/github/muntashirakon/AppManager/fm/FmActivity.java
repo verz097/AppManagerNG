@@ -221,13 +221,79 @@ public class FmActivity extends BaseActivity {
         applyDualPane();
     }
 
+    private int mActivePane;
+    private boolean mDualBarBuilt;
+
+    public void setActivePane(int pane) {
+        mActivePane = pane;
+    }
+
+    @Nullable
+    private FmFragment activePaneFragment() {
+        int containerId = mActivePane == 1 ? R.id.main_layout_second : R.id.main_layout;
+        Fragment fragment = getSupportFragmentManager().findFragmentById(containerId);
+        return fragment instanceof FmFragment ? (FmFragment) fragment : null;
+    }
+
+    private void buildDualBar() {
+        if (mDualBarBuilt) return;
+        mDualBarBuilt = true;
+        LinearLayout bar = findViewById(R.id.fm_dual_actions);
+        if (bar == null) return;
+        addDualBarButton(bar, R.drawable.ic_expand_less, R.string.fm_bar_up,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barGoUp(); });
+        addDualBarButton(bar, R.drawable.ic_refresh, R.string.refresh,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barRefresh(); });
+        addDualBarButton(bar, R.drawable.ic_add, R.string.create_new_folder,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barNewFolder(); });
+        addDualBarButton(bar, R.drawable.ic_content_copy, R.string.copy,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barCopy(false); });
+        addDualBarButton(bar, R.drawable.ic_content_cut, R.string.fm_bar_move,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barCopy(true); });
+        addDualBarButton(bar, R.drawable.ic_trash_can, R.string.delete,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barDeleteChecked(); });
+        addDualBarButton(bar, R.drawable.ic_share, R.string.share,
+                () -> { FmFragment f = activePaneFragment(); if (f != null) f.barShareChecked(); });
+    }
+
+    private void addDualBarButton(@NonNull LinearLayout bar, int iconRes, int labelRes,
+                                  @NonNull Runnable action) {
+        LinearLayout button = new LinearLayout(this);
+        button.setOrientation(LinearLayout.VERTICAL);
+        button.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        int pad = Math.round(6 * getResources().getDisplayMetrics().density);
+        button.setPadding(pad, pad, pad, pad);
+        button.setBackgroundResource(android.R.attr.selectableItemBackground);
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(com.google.android.material.color.MaterialColors.getColor(
+                this, androidx.appcompat.R.attr.colorPrimary, android.graphics.Color.GRAY));
+        int iconSize = Math.round(24 * getResources().getDisplayMetrics().density);
+        button.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
+        android.widget.TextView label = new android.widget.TextView(this);
+        label.setText(labelRes);
+        label.setTextSize(9);
+        label.setGravity(android.view.Gravity.CENTER);
+        label.setMaxLines(1);
+        button.addView(label, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        button.setOnClickListener(v -> action.run());
+        bar.addView(button, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
     private void applyDualPane() {
         boolean enable = isDualPane();
         View second = findViewById(R.id.main_layout_second);
         if (second != null) {
             second.setVisibility(enable ? View.VISIBLE : View.GONE);
         }
+        View barWrap = findViewById(R.id.fm_dual_actions_wrap);
+        if (barWrap != null) {
+            barWrap.setVisibility(enable ? View.VISIBLE : View.GONE);
+        }
         if (enable) {
+            buildDualBar();
             if (getSupportFragmentManager().findFragmentById(R.id.main_layout_second) == null) {
                 loadSecondPane(defaultSecondPaneOptions());
             }

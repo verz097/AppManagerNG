@@ -3,11 +3,14 @@
 package io.github.muntashirakon.AppManager.fm;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -18,10 +21,15 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.color.MaterialColors;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import io.github.muntashirakon.AppManager.R;
@@ -33,10 +41,10 @@ import io.github.muntashirakon.io.Paths;
 
 /**
  * Twig-style main-pane tree browsing: every storage source is a root that expands in place,
- * folders and files of an expanded branch are shown inline, and the last tapped folder is the
- * current directory (highlighted). Branches stay open while other branches are explored.
- * Row tap on a folder makes it current (and expands it); the chevron pins/unpins a branch;
- * tapping a file opens it; long-pressing a file asks for its properties.
+ * folders and files of an expanded branch are shown inline connected by guide lines
+ * (│ ├ └), the last tapped folder is the current directory (pill-highlighted) and branches
+ * stay open while other branches are explored. Rows carry type icons, child counts or file
+ * sizes, modification dates and Twig-style check marks for batch actions.
  */
 public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     public interface Listener {
@@ -46,31 +54,85 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     }
 
     private static final String TAG = "FmTreeAdapter";
+    private static final int MAX_GUIDES = 8;
+    private static final SimpleDateFormat DATE_FORMAT =
+            new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
 
     private static final class Node {
         @NonNull final Path path;
         @NonNull final String name;
         final int depth;
         final boolean isDir;
+        final boolean isLast;
+        @NonNull final String guides;
+        final long lastModified;
         boolean expanded;
         boolean loaded;
         boolean current;
+        int childFolders = -1;
+        int childFiles = -1;
         @NonNull final List<Node> children = new ArrayList<>();
 
-        Node(@NonNull Path path, @NonNull String name, int depth, boolean isDir) {
+        Node(@NonNull Path path, @NonNull String name, int depth, boolean isDir, boolean isLast,
+             @NonNull String guides) {
             this.path = path;
             this.name = name;
             this.depth = depth;
             this.isDir = isDir;
+            this.isLast = isLast;
+            this.guides = guides;
+            long lm = 0;
+            try {
+                lm = path.lastModified();
+            } catch (Exception ignored) {
+                // date stays blank for unreadable entries
+            }
+            this.lastModified = lm;
         }
+    }
+
+    @NonNull
+    private static Node makeNode(@Nullable Node parent, @NonNull Path path, boolean isLast) {
+        boolean isDir;
+        try {
+            isDir = path.isDirectory();
+        } catch (Exception e) {
+            isDir = false;
+        }
+        String guides;
+        if (parent == null) {
+            guides = "";
+        } else if (parent.depth == 0) {
+            guides = isLast ? "└" : "├";
+        } else {
+            String prefix = parent.guides.length() > 0
+                    ? parent.guides.substring(0, parent.guides.length() - 1)
+                            + (parent.isLast ? " " : "│")
+                    : "";
+            guides = prefix + (isLast ? "└" : "├");
+        }
+        int depth = parent == null ? 0 : parent.depth + 1;
+        return new Node(path, displayName(path), depth, isDir, isLast, guides);
     }
 
     @NonNull private final List<Node> mNodes = new ArrayList<>();
     @Nullable private final Listener mListener;
     @Nullable private Node mCurrentNode;
+    @NonNull private final Map<String, Path> mChecked = new LinkedHashMap<>();
 
     public FmTreeAdapter(@Nullable Listener listener) {
         mListener = listener;
+    }
+
+    @NonNull
+    public List<Path> getCheckedPaths() {
+        return new ArrayList<>(mChecked.values());
+    }
+
+    public void clearChecked() {
+        if (mChecked.isEmpty()) return;
+        mChecked.clear();
+        notifyDataSetChanged();
     }
 
     public void loadInitial(@NonNull Context context, @NonNull Path current) {
@@ -79,7 +141,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             Node currentNode = null;
             try {
                 for (RootEntry rootEntry : collectRoots(context, current)) {
-                    Node rootNode = new Node(rootEntry.path, rootEntry.label, 0, true);
+                    Node rootNode = new Node(rootEntry.path, rootEntry.label, 0, true,
+                            rootEntry.isLast, "");
                     if (contains(rootEntry.path, current) || rootEntry.path.equals(current)) {
                         List<Path> chain = new ArrayList<>();
                         for (Path p = current; p != null; p = p.getParent()) {
@@ -109,75 +172,49 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
 
     /** Marks the given folder current, expanding ancestors and scrolling it into view. */
     public void revealCurrent(@NonNull Path current) {
-        int index = -1;
-        Node target = null;
-        for (int i = 0; i < mNodes.size(); i++) {
-            if (mNodes.get(i).path.equals(current)) {
-                index = i;
-                target = mNodes.get(i);
-                break;
-            }
-        }
-        if (target == null) {
-            // Ancestors may be collapsed: expand the chain from the roots and rebuild.
-            ThreadUtils.postOnBackgroundThread(() -> {
-                for (Node node : mNodes) {
-                    if (node.isDir && contains(node.path, current)) {
-                        node.expanded = true;
-                        if (!node.loaded) loadChildren(node);
-                    }
-                }
-                // Expand deeper levels along the path as well.
-                expandChainTo(current);
-                List<Node> rebuilt = new ArrayList<>();
-                for (Node node : mNodes) {
-                    if (node.depth == 0) flatten(node, rebuilt);
-                }
-                ThreadUtils.postOnMainThread(() -> {
-                    int prev = mCurrentNode == null ? -1 : mNodes.indexOf(mCurrentNode);
-                    if (mCurrentNode != null) mCurrentNode.current = false;
-                    mNodes.clear();
-                    mNodes.addAll(rebuilt);
-                    mCurrentNode = findByPath(current);
-                    if (mCurrentNode != null) mCurrentNode.current = true;
-                    notifyDataSetChanged();
-                    int at = mCurrentNode == null ? -1 : mNodes.indexOf(mCurrentNode);
-                    if (at >= 0) notifyItemChanged(at);
-                });
-            });
+        Node target = findByPath(current);
+        if (target != null) {
+            markCurrent(target);
             return;
         }
-        if (mCurrentNode != null && mCurrentNode != target) {
-            mCurrentNode.current = false;
-            int prevIndex = mNodes.indexOf(mCurrentNode);
-            if (prevIndex >= 0) notifyItemChanged(prevIndex);
-        }
-        target.current = true;
-        mCurrentNode = target;
-        notifyItemChanged(index);
+        ThreadUtils.postOnBackgroundThread(() -> {
+            for (Node node : new ArrayList<>(mNodes)) {
+                if (node.depth == 0 && node.isDir && contains(node.path, current)) {
+                    expandChain(node, current);
+                }
+            }
+            List<Node> rebuilt = new ArrayList<>();
+            for (Node node : mNodes) {
+                if (node.depth == 0) flatten(node, rebuilt);
+            }
+            ThreadUtils.postOnMainThread(() -> {
+                if (mCurrentNode != null) mCurrentNode.current = false;
+                mNodes.clear();
+                mNodes.addAll(rebuilt);
+                mCurrentNode = findByPath(current);
+                if (mCurrentNode != null) mCurrentNode.current = true;
+                notifyDataSetChanged();
+            });
+        });
     }
 
-    private void expandChainTo(@NonNull Path current) {
-        // Walk the flattened roots' children recursively while collapsed branches hide the target.
-        List<Node> stack = new ArrayList<>();
-        for (Node node : mNodes) {
-            if (node.depth == 0) stack.add(node);
-        }
-        while (!stack.isEmpty()) {
-            Node node = stack.remove(stack.size() - 1);
-            if (!node.isDir) continue;
-            if (contains(node.path, current)) {
-                node.expanded = true;
-                if (!node.loaded) loadChildren(node);
-                stack.addAll(node.children);
-            }
+    private void expandChain(@NonNull Node node, @NonNull Path current) {
+        if (!node.isDir || !contains(node.path, current)) return;
+        node.expanded = true;
+        if (!node.loaded) loadChildren(node);
+        for (Node child : node.children) {
+            expandChain(child, current);
         }
     }
 
     @Nullable
     private Node findCurrent(@NonNull Node node) {
-        // Current is flagged during build; this is only a fallback lookup by stored reference.
-        return node.current ? node : null;
+        if (node.current) return node;
+        for (Node child : node.children) {
+            Node found = findCurrent(child);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Nullable
@@ -188,11 +225,29 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         return null;
     }
 
+    private void markCurrent(@NonNull Node target) {
+        int index = mNodes.indexOf(target);
+        if (mCurrentNode != null && mCurrentNode != target) {
+            mCurrentNode.current = false;
+            int prev = mNodes.indexOf(mCurrentNode);
+            if (prev >= 0) notifyItemChanged(prev);
+        }
+        target.current = true;
+        mCurrentNode = target;
+        if (index >= 0) notifyItemChanged(index);
+    }
+
     private void buildChildren(@NonNull Node parent, @NonNull List<Path> chain, int depth) {
         parent.children.clear();
-        for (Path child : listEntries(parent.path)) {
+        List<Path> entries = listEntries(parent.path);
+        int folders = 0;
+        int files = 0;
+        for (int i = 0; i < entries.size(); i++) {
+            Path child = entries.get(i);
+            boolean last = i == entries.size() - 1;
+            Node node = makeNode(parent, child, last);
+            if (node.isDir) folders++; else files++;
             boolean onChain = depth < chain.size() && chain.get(depth).equals(child);
-            Node node = new Node(child, displayName(child), depth, child.isDirectory());
             node.current = onChain && depth == chain.size() - 1;
             parent.children.add(node);
             if (onChain && node.isDir) {
@@ -201,13 +256,22 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 buildChildren(node, chain, depth + 1);
             }
         }
+        parent.childFolders = folders;
+        parent.childFiles = files;
     }
 
     private void loadChildren(@NonNull Node parent) {
         parent.children.clear();
-        for (Path child : listEntries(parent.path)) {
-            parent.children.add(new Node(child, displayName(child), parent.depth + 1, child.isDirectory()));
+        List<Path> entries = listEntries(parent.path);
+        int folders = 0;
+        int files = 0;
+        for (int i = 0; i < entries.size(); i++) {
+            Node node = makeNode(parent, entries.get(i), i == entries.size() - 1);
+            if (node.isDir) folders++; else files++;
+            parent.children.add(node);
         }
+        parent.childFolders = folders;
+        parent.childFiles = files;
         parent.loaded = true;
     }
 
@@ -227,13 +291,22 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             notifyItemChanged(position);
             ThreadUtils.postOnBackgroundThread(() -> {
                 List<Node> kids = new ArrayList<>();
-                for (Path child : listEntries(node.path)) {
-                    kids.add(new Node(child, displayName(child), node.depth + 1, child.isDirectory()));
+                List<Path> entries = listEntries(node.path);
+                int folders = 0;
+                int files = 0;
+                for (int i = 0; i < entries.size(); i++) {
+                    Node kid = makeNode(node, entries.get(i), i == entries.size() - 1);
+                    if (kid.isDir) folders++; else files++;
+                    kids.add(kid);
                 }
+                final int folderCount = folders;
+                final int fileCount = files;
                 ThreadUtils.postOnMainThread(() -> {
                     if (!node.expanded) return;
                     node.children.clear();
                     node.children.addAll(kids);
+                    node.childFolders = folderCount;
+                    node.childFiles = fileCount;
                     int at = mNodes.indexOf(node);
                     if (at < 0) return;
                     mNodes.addAll(at + 1, kids);
@@ -272,21 +345,46 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Node node = mNodes.get(position);
         boolean leaf = !node.isDir || (node.loaded && node.children.isEmpty());
+        // Guide lines: one segment per ancestor level, │/├/└ connectors.
+        for (int i = 0; i < MAX_GUIDES; i++) {
+            TextView guide = holder.guides[i];
+            if (i < node.guides.length()) {
+                guide.setVisibility(View.VISIBLE);
+                guide.setText(String.valueOf(node.guides.charAt(i)));
+            } else {
+                guide.setVisibility(View.GONE);
+            }
+        }
         holder.chevronView.setText(leaf ? "" : (node.expanded ? "▾" : "▸"));
+        bindIcon(holder, node);
         holder.textView.setText(node.name);
-        holder.itemView.setPaddingRelative(
-                node.depth * Math.round(20 * holder.itemView.getResources().getDisplayMetrics().density),
-                0, 0, 0);
         holder.textView.setTypeface(node.current ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         int color = MaterialColors.getColor(holder.textView,
                 node.current ? com.google.android.material.R.attr.colorOnPrimaryContainer
                         : com.google.android.material.R.attr.colorOnSurface);
         holder.textView.setTextColor(color);
         holder.chevronView.setTextColor(color);
-        holder.textView.setBackgroundColor(node.current
-                ? MaterialColors.getColor(holder.textView,
+        holder.itemView.setBackgroundColor(node.current
+                ? MaterialColors.getColor(holder.itemView,
                         com.google.android.material.R.attr.colorPrimaryContainer)
-                : android.graphics.Color.TRANSPARENT);
+                : Color.TRANSPARENT);
+        // Meta line: child counts for loaded folders, file size for files.
+        holder.metaView.setText(metaText(holder.itemView.getContext(), node));
+        holder.dateView.setText(node.lastModified > 0
+                ? DATE_FORMAT.format(new Date(node.lastModified)) : "");
+        boolean checked = mChecked.containsKey(node.path.getUri().toString());
+        holder.checkView.setText(checked ? "☑" : "☐");
+        holder.checkView.setTextColor(MaterialColors.getColor(holder.checkView,
+                checked ? androidx.appcompat.R.attr.colorPrimary
+                        : com.google.android.material.R.attr.colorOnSurfaceVariant));
+        holder.checkView.setOnClickListener(v -> {
+            int at = holder.getBindingAdapterPosition();
+            if (at < 0) return;
+            String key = node.path.getUri().toString();
+            if (mChecked.containsKey(key)) mChecked.remove(key);
+            else mChecked.put(key, node.path);
+            notifyItemChanged(at);
+        });
         holder.chevronView.setOnClickListener(v -> {
             int at = holder.getBindingAdapterPosition();
             if (at >= 0 && !leaf) toggle(node, at);
@@ -295,10 +393,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             if (mListener == null) return;
             if (node.isDir) {
                 mListener.onFolderSelected(node.path.getUri(), node.path);
-                if (!leaf && !node.expanded) {
-                    int at = holder.getBindingAdapterPosition();
-                    if (at >= 0) toggle(node, at);
-                }
+                markCurrent(node);
+                int at = holder.getBindingAdapterPosition();
+                if (at >= 0 && !leaf && !node.expanded) toggle(node, at);
             } else {
                 mListener.onFileSelected(node.path);
             }
@@ -314,6 +411,58 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         });
     }
 
+    private void bindIcon(@NonNull Holder holder, @NonNull Node node) {
+        int res;
+        int tint;
+        if (node.isDir) {
+            res = R.drawable.ic_folder;
+            tint = Color.parseColor("#FFB300");
+        } else {
+            String name = node.name.toLowerCase(Locale.ROOT);
+            if (name.endsWith(".zip") || name.endsWith(".7z") || name.endsWith(".rar")
+                    || name.endsWith(".tar") || name.endsWith(".gz") || name.endsWith(".xz")
+                    || name.endsWith(".bz2") || name.endsWith(".zst")
+                    || name.endsWith(".tgz") || name.endsWith(".txz")) {
+                res = R.drawable.ic_archive;
+                tint = Color.parseColor("#FB8C00");
+            } else if (name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png")
+                    || name.endsWith(".gif") || name.endsWith(".webp") || name.endsWith(".bmp")
+                    || name.endsWith(".svg")) {
+                res = R.drawable.ic_image;
+                tint = Color.parseColor("#42A5F5");
+            } else {
+                res = R.drawable.ic_description;
+                tint = Color.parseColor("#90CAF9");
+            }
+        }
+        holder.iconView.setImageResource(res);
+        holder.iconView.setColorFilter(tint);
+    }
+
+    @NonNull
+    private String metaText(@NonNull Context context, @NonNull Node node) {
+        if (node.isDir) {
+            if (node.childFolders < 0) return "";
+            StringBuilder sb = new StringBuilder();
+            if (node.childFolders > 0) {
+                sb.append(context.getResources().getQuantityString(
+                        R.plurals.folder_count, node.childFolders, node.childFolders));
+            }
+            if (node.childFiles > 0) {
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(context.getResources().getQuantityString(
+                        R.plurals.file_count, node.childFiles, node.childFiles));
+            }
+            return sb.toString();
+        }
+        try {
+            long len = node.path.length();
+            return len >= 0 ? android.text.format.Formatter.formatShortFileSize(context, len) : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     @Override
     public int getItemCount() {
         return mNodes.size();
@@ -322,21 +471,47 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     class Holder extends RecyclerView.ViewHolder {
         final TextView textView;
         final TextView chevronView;
+        final TextView metaView;
+        final TextView dateView;
+        final TextView checkView;
+        final ImageView iconView;
+        final TextView[] guides = new TextView[MAX_GUIDES];
 
         Holder(@NonNull View itemView) {
             super(itemView);
             textView = itemView.findViewById(R.id.fm_tree_name);
             chevronView = itemView.findViewById(R.id.fm_tree_chevron);
+            metaView = itemView.findViewById(R.id.fm_tree_meta);
+            dateView = itemView.findViewById(R.id.fm_tree_date);
+            checkView = itemView.findViewById(R.id.fm_tree_check);
+            iconView = itemView.findViewById(R.id.fm_tree_icon);
+            LinearLayout guideContainer = itemView.findViewById(R.id.fm_tree_guides);
+            int guideColor = MaterialColors.getColor(itemView,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
+            for (int i = 0; i < MAX_GUIDES; i++) {
+                TextView guide = new TextView(itemView.getContext());
+                guide.setLayoutParams(new LinearLayout.LayoutParams(
+                        Math.round(16 * itemView.getResources().getDisplayMetrics().density),
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+                guide.setGravity(android.view.Gravity.CENTER);
+                guide.setTextColor(guideColor);
+                guide.setTypeface(Typeface.MONOSPACE);
+                guide.setVisibility(View.GONE);
+                guideContainer.addView(guide);
+                guides[i] = guide;
+            }
         }
     }
 
     private static final class RootEntry {
         @NonNull final Path path;
         @NonNull final String label;
+        final boolean isLast;
 
-        RootEntry(@NonNull Path path, @NonNull String label) {
+        RootEntry(@NonNull Path path, @NonNull String label, boolean isLast) {
             this.path = path;
             this.label = label;
+            this.isLast = isLast;
         }
     }
 
@@ -350,7 +525,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 Uri uri = locations.valueAt(i);
                 if (uri == null || !seen.add(uri.toString())) continue;
                 try {
-                    roots.add(new RootEntry(Paths.get(uri), String.valueOf(locations.keyAt(i))));
+                    roots.add(new RootEntry(Paths.get(uri), String.valueOf(locations.keyAt(i)), true));
                 } catch (Exception ignored) {
                     // unreadable location: skip it, other roots still show
                 }
@@ -361,14 +536,18 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         try {
             File trashDir = FmTrash.primaryTrashDir();
             if (trashDir.isDirectory() && seen.add(trashDir.getAbsolutePath())) {
-                roots.add(new RootEntry(Paths.get(trashDir), ctx.getString(R.string.fm_trash)));
+                roots.add(new RootEntry(Paths.get(trashDir), ctx.getString(R.string.fm_trash), true));
             }
         } catch (Exception ignored) {
             // trash root is optional
         }
         if (roots.isEmpty()) {
             Path root = volumeRoot(current);
-            roots.add(new RootEntry(root, displayName(root)));
+            roots.add(new RootEntry(root, displayName(root), true));
+        }
+        for (int i = 0; i < roots.size(); i++) {
+            RootEntry r = roots.get(i);
+            roots.set(i, new RootEntry(r.path, r.label, i == roots.size() - 1));
         }
         return roots;
     }
@@ -389,9 +568,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         List<Path> out = new ArrayList<>();
         Path[] children = dir.listFiles();
         if (children == null) return out;
-        for (Path child : children) {
-            out.add(child);
-        }
+        Collections.addAll(out, children);
         out.sort((a, b) -> {
             boolean ad = a.isDirectory();
             boolean bd = b.isDirectory();

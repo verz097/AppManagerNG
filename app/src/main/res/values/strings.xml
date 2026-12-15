@@ -5789,4 +5789,7 @@ Components removed: %8$s</string>
     <string name="fm_delete_android_data">Warning: this is an app data folder. Deleting it erases that app\'s data and settings; the app itself may stop working until its data is recreated.</string>
     <string name="fm_tree_view">Folder tree</string>
     <string name="fm_dual_pane">Two panes</string>
+    <string name="fm_bar_up">Up</string>
+    <string name="fm_bar_move">Move</string>
+    <string name="fm_tree_select_first">Check files first (☑ on the right)</string>
 </resources>

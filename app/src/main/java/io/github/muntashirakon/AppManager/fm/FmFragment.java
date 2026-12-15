@@ -333,6 +333,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         mRecyclerView.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull androidx.recyclerview.widget.RecyclerView recyclerView, int dx, int dy) {
+                if (mActivity instanceof FmActivity) {
+                    ((FmActivity) mActivity).setActivePane(mNoMenu ? 1 : 0);
+                }
                 if (mFolderShortInfo == null) {
                     return;
                 }
@@ -652,6 +655,114 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.getInstance(path);
         fragment.show(getChildFragmentManager(),
                 io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.TAG);
+    }
+
+    public boolean barGoUp() {
+        if (mPathListAdapter != null && mPathListAdapter.getCurrentPosition() > 0) {
+            mModel.loadFiles(mPathListAdapter.calculateUri(mPathListAdapter.getCurrentPosition() - 1));
+            return true;
+        }
+        return false;
+    }
+
+    public void barRefresh() {
+        if (mTreeMode && mTreeAdapter != null && mPathListAdapter != null) {
+            Uri current = mPathListAdapter.getCurrentUri();
+            if (current != null) {
+                try {
+                    mTreeAdapter.loadInitial(requireContext(), io.github.muntashirakon.io.Paths.get(current));
+                } catch (Exception ignored) {
+                    // refresh still happens through the model reload below
+                }
+            }
+        }
+        mModel.reload();
+    }
+
+    public void barNewFolder() {
+        NewFolderDialogFragment dialog = NewFolderDialogFragment.getInstance(this::createNewFolder);
+        dialog.show(getChildFragmentManager(), NewFolderDialogFragment.TAG);
+    }
+
+    @NonNull
+    private java.util.List<io.github.muntashirakon.io.Path> barCheckedPaths() {
+        if (mTreeMode && mTreeAdapter != null) {
+            return mTreeAdapter.getCheckedPaths();
+        }
+        // List mode: no selection plumbing here; the checked set only exists in tree mode.
+        return java.util.Collections.emptyList();
+    }
+
+    public void barCopy(boolean cut) {
+        java.util.List<io.github.muntashirakon.io.Path> checked = barCheckedPaths();
+        if (checked.isEmpty()) {
+            UIUtils.displayShortToast(R.string.fm_tree_select_first);
+            return;
+        }
+        FmTasks.FmTask fmTask = new FmTasks.FmTask(cut ? TYPE_CUT : FmTasks.FmTask.TYPE_COPY, checked);
+        FmTasks.getInstance().enqueue(fmTask);
+        UIUtils.displayShortToast(R.string.copied_to_clipboard);
+        if (mTreeAdapter != null) mTreeAdapter.clearChecked();
+    }
+
+    public void barDeleteChecked() {
+        java.util.List<io.github.muntashirakon.io.Path> checked = barCheckedPaths();
+        if (checked.isEmpty()) {
+            UIUtils.displayShortToast(R.string.fm_tree_select_first);
+            return;
+        }
+        String message = getResources().getQuantityString(R.plurals.file_deletion_confirmation,
+                checked.size(), checked.size());
+        for (io.github.muntashirakon.io.Path path : checked) {
+            int warningRes = FmTrash.systemWarningRes(path);
+            if (warningRes != 0) {
+                message += "\n\n" + getString(warningRes);
+                break;
+            }
+        }
+        final String confirmMessage = message;
+        new MaterialAlertDialogBuilder(mActivity)
+                .setTitle(R.string.title_confirm_deletion)
+                .setMessage(confirmMessage)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm_file_deletion, (dialog, which) ->
+                        ThreadUtils.postOnBackgroundThread(() -> {
+                            boolean anyTrashed = false;
+                            boolean anyDeleted = false;
+                            for (io.github.muntashirakon.io.Path path : checked) {
+                                int result = FmTrash.trashOrDelete(path);
+                                anyTrashed |= result == FmTrash.RESULT_TRASHED;
+                                anyDeleted |= result == FmTrash.RESULT_DELETED;
+                            }
+                            boolean showTrashed = anyTrashed;
+                            ThreadUtils.postOnMainThread(() -> {
+                                UIUtils.displayShortToast(showTrashed ? R.string.moved_to_trash
+                                        : R.string.deleted_successfully);
+                                if (mTreeAdapter != null) mTreeAdapter.clearChecked();
+                                mModel.reload();
+                                if (mTreeMode && mTreeAdapter != null && mPathListAdapter != null) {
+                                    Uri current = mPathListAdapter.getCurrentUri();
+                                    if (current != null) {
+                                        try {
+                                            mTreeAdapter.loadInitial(requireContext(),
+                                                    io.github.muntashirakon.io.Paths.get(current));
+                                        } catch (Exception ignored) {
+                                            // list reload above already refreshes state
+                                        }
+                                    }
+                                }
+                            });
+                        }))
+                .show();
+    }
+
+    public void barShareChecked() {
+        java.util.List<io.github.muntashirakon.io.Path> checked = barCheckedPaths();
+        if (checked.isEmpty()) {
+            UIUtils.displayShortToast(R.string.fm_tree_select_first);
+            return;
+        }
+        mModel.shareFiles(checked);
     }
 
     private void updateSortMenu(@NonNull Menu menu) {
