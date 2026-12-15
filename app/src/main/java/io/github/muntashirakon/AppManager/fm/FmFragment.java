@@ -111,6 +111,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
     private static final String ARG_URI = "uri";
     public static final String ARG_OPTIONS = "opt";
+    private static final String ARG_NO_MENU = "no_menu";
     public static final String ARG_POSITION = "pos";
     private static final long SEARCH_DEBOUNCE_MILLIS = 250;
     private static final int BATCH_RENAME_PREVIEW_LIMIT = 30;
