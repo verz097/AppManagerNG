@@ -8,6 +8,13 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.14"
+        code="48"
+        date="15 December 2026">
+        <new title="Trash">Deleting files in the file manager now moves them to a .AppManagerNGTrash folder on the same volume instead of erasing them: restore them from the Trash drawer entry or empty the trash for good. Virtual (SAF) paths still delete directly.</new>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.13"
         code="47"
         date="15 December 2026">
