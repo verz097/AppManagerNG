@@ -12,7 +12,10 @@
         code="48"
         date="15 December 2026">
         <new title="Trash">Deleting files in the file manager now moves them to a .AppManagerNGTrash folder on the same volume instead of erasing them: restore them from the Trash drawer entry or empty the trash for good. Virtual (SAF) paths still delete directly.</new>
-    </release>
+            <new title="Folder tree">A tree view of the current volume (toolbar menu) with expandable folders and the current folder highlighted; tapping a folder navigates there.</new>
+        <fix title="Delete warnings">Deleting system partitions or system/app data now shows why it is dangerous before confirming.</fix>
+        <fix title="Folder loading">A folder that fails to load now shows a proper error with retry instead of a misleading empty folder.</fix>
+</release>
     <release
         type="stable release"
         version="v0.10.0-verz097.13"

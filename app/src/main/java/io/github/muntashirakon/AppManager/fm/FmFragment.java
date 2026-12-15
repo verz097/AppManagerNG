@@ -589,6 +589,16 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         if (id == R.id.action_refresh) {
             mModel.reload();
             return true;
+        } else if (id == R.id.action_tree_view) {
+            Uri current = mPathListAdapter.getCurrentUri();
+            if (current != null) {
+                io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment dialog =
+                        io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment.getInstance(current);
+                dialog.setOnPathSelectedListener(uri -> mModel.loadFiles(uri));
+                dialog.show(getChildFragmentManager(),
+                        io.github.muntashirakon.AppManager.fm.dialogs.FmTreeDialogFragment.TAG);
+            }
+            return true;
         } else if (id == R.id.action_open_document_tree) {
             if (mActivity instanceof FmActivity) {
                 ((FmActivity) mActivity).launchDocumentTreePicker();
