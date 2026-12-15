@@ -56,8 +56,17 @@ class FmPathListAdapter extends RecyclerView.Adapter<FmPathListAdapter.PathHolde
         // 1. currentPath is a subset of lastPath, update currentPosition
         // 2. Otherwise, alter pathParts and set (length - 1) as the currentPosition
         if (lastPathStr != null && lastPathStr.startsWith(currentPathStr)) {
-            // Case 1
-            setCurrentPosition(paths.size() - 1);
+            // Case 1: moved up into an ancestor. Drop the now-stale deeper segments instead of
+            // leaving them visible after the active one, then mark the ancestor current.
+            int newPosition = paths.size() - 1;
+            synchronized (mPathParts) {
+                if (newPosition < mPathParts.size() - 1) {
+                    int removed = mPathParts.size() - 1 - newPosition;
+                    mPathParts.subList(newPosition + 1, mPathParts.size()).clear();
+                    notifyItemRangeRemoved(newPosition + 1, removed);
+                }
+            }
+            setCurrentPosition(newPosition);
         } else {
             // Case 2
             mCurrentPosition = paths.size() - 1;
@@ -107,13 +116,21 @@ class FmPathListAdapter extends RecyclerView.Adapter<FmPathListAdapter.PathHolde
             pathPart = mAlternativeRootName != null ? getDisplayPathPart(mAlternativeRootName) : displayPathPart;
         } else pathPart = "» " + displayPathPart;
         holder.textView.setText(pathPart);
-        // Highlight the segment for the folder being viewed (#171): bold primary-colour text,
-        // ancestors stay plain so the active directory is scannable at a glance.
+        // Highlight the segment for the folder being viewed (#171): the active directory gets a
+        // filled pill (primary-container background, on-primary-container text, bold) so it stays
+        // obvious after navigating back up; ancestors stay plain.
         boolean isCurrent = position == mCurrentPosition;
         holder.textView.setTypeface(isCurrent ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        holder.textView.setTextColor(MaterialColors.getColor(holder.textView,
-                isCurrent ? androidx.appcompat.R.attr.colorPrimary
-                        : com.google.android.material.R.attr.colorOnSurfaceVariant));
+        if (isCurrent) {
+            holder.textView.setBackgroundColor(MaterialColors.getColor(holder.textView,
+                    com.google.android.material.R.attr.colorPrimaryContainer));
+            holder.textView.setTextColor(MaterialColors.getColor(holder.textView,
+                    com.google.android.material.R.attr.colorOnPrimaryContainer));
+        } else {
+            holder.textView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            holder.textView.setTextColor(MaterialColors.getColor(holder.textView,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant));
+        }
         if (position == 0 && pathPart.equals("/")) {
             holder.itemView.setContentDescription(holder.itemView.getContext().getString(R.string.root));
         } else holder.itemView.setContentDescription(displayPathPart);

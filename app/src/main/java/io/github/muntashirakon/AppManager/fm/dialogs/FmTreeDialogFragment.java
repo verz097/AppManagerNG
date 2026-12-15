@@ -218,6 +218,10 @@ public class FmTreeDialogFragment extends CapsuleBottomSheetDialogFragment {
                     node.current ? androidx.appcompat.R.attr.colorPrimary
                             : com.google.android.material.R.attr.colorOnSurface);
             holder.textView.setTextColor(color);
+            holder.textView.setBackgroundColor(node.current
+                    ? MaterialColors.getColor(holder.textView,
+                            com.google.android.material.R.attr.colorPrimaryContainer)
+                    : android.graphics.Color.TRANSPARENT);
             holder.chevronView.setTextColor(color);
             holder.chevronView.setOnClickListener(v -> {
                 if (!leaf) toggle(node, holder.getBindingAdapterPosition());
