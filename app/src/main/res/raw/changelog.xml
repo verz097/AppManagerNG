@@ -8,6 +8,13 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.11"
+        code="45"
+        date="15 December 2026">
+        <fix title="Start times">Process-start timestamps are converted with correct units now (millisecond/nanosecond mix-up produced years like 6483), and implausible values are dropped instead of shown.</fix>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.10"
         code="44"
         date="15 December 2026">
