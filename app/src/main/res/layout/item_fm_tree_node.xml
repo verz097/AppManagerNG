@@ -63,6 +63,7 @@
 
     <TextView
         android:id="@+id/fm_tree_check"
+        android:textSize="20sp"
         android:layout_width="40dp"
         android:layout_height="match_parent"
         android:gravity="center"

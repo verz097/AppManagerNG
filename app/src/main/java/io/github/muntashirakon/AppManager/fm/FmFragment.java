@@ -333,9 +333,6 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         mRecyclerView.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull androidx.recyclerview.widget.RecyclerView recyclerView, int dx, int dy) {
-                if (mActivity instanceof FmActivity) {
-                    ((FmActivity) mActivity).setActivePane(mNoMenu ? 1 : 0);
-                }
                 if (mFolderShortInfo == null) {
                     return;
                 }
@@ -595,6 +592,21 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     }
 
     private void setTreeMode(boolean enable) {
+        setTreeModeInternal(enable);
+        if (!mNoMenu && mActivity instanceof FmActivity) {
+            // Keep both panes in the same browsing mode (Twig panes share the tree display).
+            FmActivity activity = (FmActivity) mActivity;
+            for (int containerId : new int[]{R.id.main_layout, R.id.main_layout_second}) {
+                androidx.fragment.app.Fragment fragment =
+                        activity.getSupportFragmentManager().findFragmentById(containerId);
+                if (fragment instanceof FmFragment && fragment != this) {
+                    ((FmFragment) fragment).setTreeModeInternal(enable);
+                }
+            }
+        }
+    }
+
+    private void setTreeModeInternal(boolean enable) {
         mTreeMode = enable;
         requireContext().getSharedPreferences("fm_dual_pane", android.content.Context.MODE_PRIVATE)
                 .edit().putBoolean("tree_mode", enable).apply();
@@ -603,6 +615,15 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         }
         if (mFabGroup != null) {
             mFabGroup.setVisibility(enable ? View.GONE : View.VISIBLE);
+        }
+        if (getView() != null) {
+            buildTreeBar();
+            View barWrap = getView().findViewById(R.id.fm_tree_actions_wrap);
+            if (barWrap != null) {
+                // Second pane hides its bar so dual mode shows one centered bar (the main pane's,
+                // at its right edge = between the panes), like Twig.
+                barWrap.setVisibility(enable && !mNoMenu ? View.VISIBLE : View.GONE);
+            }
         }
         if (enable) {
             if (mTreeAdapter == null) {
@@ -661,6 +682,65 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.getInstance(path);
         fragment.show(getChildFragmentManager(),
                 io.github.muntashirakon.AppManager.fm.dialogs.OpenWithDialogFragment.TAG);
+    }
+
+    private boolean mTreeBarBuilt;
+
+    private void buildTreeBar() {
+        if (mTreeBarBuilt) return;
+        mTreeBarBuilt = true;
+        LinearLayout bar = requireView().findViewById(R.id.fm_tree_actions);
+        if (bar == null) return;
+        addTreeBarButton(bar, R.drawable.ic_expand_less, R.string.fm_bar_up, this::barGoUpAction);
+        addTreeBarButton(bar, R.drawable.ic_refresh, R.string.refresh, this::barRefresh);
+        addTreeBarButton(bar, R.drawable.ic_add, R.string.create_new_folder, this::barNewFolder);
+        addTreeBarButton(bar, R.drawable.ic_content_copy, R.string.copy, () -> barCopy(false));
+        addTreeBarButton(bar, R.drawable.ic_content_cut, R.string.fm_bar_move, () -> barCopy(true));
+        addTreeBarButton(bar, R.drawable.ic_trash_can, R.string.delete, this::barDeleteChecked);
+        addTreeBarButton(bar, R.drawable.ic_share, R.string.share, this::barShareChecked);
+    }
+
+    private void barGoUpAction() {
+        barGoUp();
+    }
+
+    private void addTreeBarButton(@NonNull android.widget.LinearLayout bar, int iconRes, int labelRes,
+                                  @NonNull Runnable action) {
+        android.widget.LinearLayout button = new android.widget.LinearLayout(requireContext());
+        button.setOrientation(android.widget.LinearLayout.VERTICAL);
+        button.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        int pad = Math.round(6 * getResources().getDisplayMetrics().density);
+        button.setPadding(pad, pad, pad, pad);
+        try {
+            android.util.TypedValue ripple = new android.util.TypedValue();
+            if (getContext().getTheme().resolveAttribute(
+                    android.R.attr.selectableItemBackground, ripple, true)
+                    && ripple.resourceId != 0
+                    && ripple.resourceId != android.R.attr.selectableItemBackground) {
+                button.setBackgroundResource(ripple.resourceId);
+            }
+        } catch (Exception ignored) {
+            button.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
+        android.widget.ImageView icon = new android.widget.ImageView(requireContext());
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(com.google.android.material.color.MaterialColors.getColor(
+                requireContext(), androidx.appcompat.R.attr.colorPrimary, android.graphics.Color.GRAY));
+        int iconSize = Math.round(24 * getResources().getDisplayMetrics().density);
+        button.addView(icon, new android.widget.LinearLayout.LayoutParams(iconSize, iconSize));
+        android.widget.TextView label = new android.widget.TextView(requireContext());
+        label.setText(labelRes);
+        label.setTextSize(9);
+        label.setGravity(android.view.Gravity.CENTER);
+        label.setMaxLines(1);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        button.addView(label, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        button.setOnClickListener(v -> action.run());
+        bar.addView(button, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     public boolean barGoUp() {

@@ -188,6 +188,24 @@
 
     </FrameLayout>
 
+    <ScrollView
+        android:id="@+id/fm_tree_actions_wrap"
+        android:layout_width="72dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_vertical|end"
+        android:background="?attr/colorSurfaceContainer"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/fm_tree_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="8dp" />
+
+    </ScrollView>
+
     <FrameLayout
         android:id="@+id/fab_holder"
         android:layout_width="match_parent"

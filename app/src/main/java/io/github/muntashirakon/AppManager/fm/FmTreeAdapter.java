@@ -372,6 +372,10 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         holder.metaView.setText(metaText(holder.itemView.getContext(), node));
         holder.dateView.setText(node.lastModified > 0
                 ? DATE_FORMAT.format(new Date(node.lastModified)) : "");
+        // In narrow (dual-pane portrait) widths the date column starves the name; drop it there.
+        int rowWidth = holder.itemView.getWidth();
+        int narrowThreshold = Math.round(500 * holder.itemView.getResources().getDisplayMetrics().density);
+        holder.dateView.setVisibility(rowWidth > 0 && rowWidth < narrowThreshold ? View.GONE : View.VISIBLE);
         boolean checked = mChecked.containsKey(node.path.getUri().toString());
         holder.checkView.setText(checked ? "☑" : "☐");
         holder.checkView.setTextColor(MaterialColors.getColor(holder.checkView,
@@ -411,6 +415,34 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         });
     }
 
+    @NonNull private final java.util.Map<String, android.graphics.drawable.Drawable> mApkIcons =
+            new java.util.LinkedHashMap<>();
+
+    @Nullable
+    private android.graphics.drawable.Drawable apkIconFor(@NonNull Holder holder, @NonNull Node node) {
+        String key = node.path.getUri().toString();
+        if (mApkIcons.containsKey(key)) return mApkIcons.get(key);
+        android.graphics.drawable.Drawable drawable = null;
+        try {
+            String filePath = node.path.getFilePath();
+            if (filePath != null) {
+                android.content.pm.PackageManager pm = holder.itemView.getContext().getPackageManager();
+                android.content.pm.PackageInfo info = pm.getPackageArchiveInfo(filePath, 0);
+                if (info != null && info.applicationInfo != null) {
+                    info.applicationInfo.sourceDir = filePath;
+                    info.applicationInfo.publicSourceDir = filePath;
+                    drawable = info.applicationInfo.loadIcon(pm);
+                }
+            }
+        } catch (Exception ignored) {
+            drawable = null;
+        }
+        if (drawable != null && mApkIcons.size() < 64) {
+            mApkIcons.put(key, drawable);
+        }
+        return drawable;
+    }
+
     private void bindIcon(@NonNull Holder holder, @NonNull Node node) {
         int res;
         int tint;
@@ -430,9 +462,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                     || name.endsWith(".svg")) {
                 res = R.drawable.ic_image;
                 tint = Color.parseColor("#42A5F5");
-            } else {
-                res = R.drawable.ic_description;
-                tint = Color.parseColor("#90CAF9");
+            if (node.name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
+            android.graphics.drawable.Drawable apkIcon = apkIconFor(holder, node);
+            if (apkIcon != null) {
+                holder.iconView.setImageDrawable(apkIcon);
+                holder.iconView.setColorFilter(null);
+                return;
             }
         }
         holder.iconView.setImageResource(res);
