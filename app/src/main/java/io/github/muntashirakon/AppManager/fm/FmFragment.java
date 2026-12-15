@@ -598,6 +598,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         mTreeMode = enable;
         requireContext().getSharedPreferences("fm_dual_pane", android.content.Context.MODE_PRIVATE)
                 .edit().putBoolean("tree_mode", enable).apply();
+        if (mEmptyView != null) {
+            mEmptyView.setVisibility(View.GONE);
+        }
+        if (mFabGroup != null) {
+            mFabGroup.setVisibility(enable ? View.GONE : View.VISIBLE);
+        }
         if (enable) {
             if (mTreeAdapter == null) {
                 mTreeAdapter = new FmTreeAdapter(new FmTreeAdapter.Listener() {
@@ -1309,6 +1315,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
     private void handleEmptyView(@DrawableRes int icon, @Nullable CharSequence title,
                                  @Nullable CharSequence summary, @Nullable Throwable th) {
+        if (mTreeMode) {
+            // The list adapter's empty/error overlay would float over the tree rows; the tree
+            // surfaces its own state inline instead.
+            if (mEmptyView != null) mEmptyView.setVisibility(View.GONE);
+            return;
+        }
         setEmptyViewRefreshAction();
         if (!mEmptyView.isShown()) {
             mEmptyView.setVisibility(View.VISIBLE);
