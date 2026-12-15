@@ -413,6 +413,7 @@ public class FmViewModel extends AndroidViewModel implements ListOptions.ListOpt
             mUriLiveData.postValue(mCurrentUri);
             long s, e;
             boolean isSaf = ContentResolver.SCHEME_CONTENT.equals(mCurrentUri.getScheme());
+            Exception safFailure = null;
             FolderShortInfo folderShortInfo = new FolderShortInfo();
             int folderCount = 0;
             synchronized (mFmItems) {
@@ -427,6 +428,7 @@ public class FmViewModel extends AndroidViewModel implements ListOptions.ListOpt
                     try {
                         c = resolver.query(childrenUri, null, null, null, null);
                         if (c == null) {
+                            safFailure = new IOException("SAF query returned null cursor");
                             // ContentResolver#query can return null when the provider declines
                             // or the URI no longer resolves; without this guard getColumnNames()
                             // NPEs and the catch below logs an opaque "Failed query".
@@ -461,12 +463,17 @@ public class FmViewModel extends AndroidViewModel implements ListOptions.ListOpt
                         }
                     } catch (Exception ex) {
                         Log.w(TAG, "Failed query: %s", ex);
+                        safFailure = ex;
                     } finally {
                         IoUtils.closeQuietly(c);
                     }
                 } else {
                     s = System.currentTimeMillis();
                     Path[] children = path.listFiles();
+                    if (children == null) {
+                        handleError(new IOException(getApplication().getString(R.string.failed)), mCurrentUri);
+                        return;
+                    }
                     e = System.currentTimeMillis();
                     Log.d(TAG, "Time to list files: %d ms", e - s);
                     s = System.currentTimeMillis();
@@ -483,6 +490,13 @@ public class FmViewModel extends AndroidViewModel implements ListOptions.ListOpt
                     e = System.currentTimeMillis();
                     Log.d(TAG, "Time to process file list: %d ms", e - s);
                 }
+            }
+            if (safFailure != null) {
+                // A failed SAF query used to log and fall through to an empty folder, which reads
+                // as "internal storage is empty" while the SD-card location works. Surface it as a
+                // real load error (with retry) instead.
+                handleError(safFailure, mCurrentUri);
+                return;
             }
             folderShortInfo.folderCount = folderCount;
             folderShortInfo.fileCount = mFmItems.size() - folderCount;
