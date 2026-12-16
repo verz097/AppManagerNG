@@ -117,6 +117,16 @@ public final class ForkHighlightOverlay {
         return popups;
     }
 
+    /** Public-API way to find the current PopupWindow: a shown menu takes focus. */
+    @Nullable
+    private ViewGroup currentPopupRoot() {
+        View focused = activity.getCurrentFocus();
+        if (focused == null) return null;
+        View root = focused.getRootView();
+        if (!(root instanceof ViewGroup) || root == activity.getWindow().getDecorView()) return null;
+        return (ViewGroup) root;
+    }
+
     private static final class Mark {
         final RectF rect;
         final String label;
@@ -135,11 +145,13 @@ public final class ForkHighlightOverlay {
         private final List<Mark> marks = new ArrayList<>();
         private final MarksView marksView;
         private final MaterialButton button;
+        private final Activity activity;
         private final float density;
         private boolean enabled;
 
         OverlayRoot(@NonNull Activity activity) {
             super(activity);
+            this.activity = activity;
             density = getResources().getDisplayMetrics().density;
             fill.setColor(Color.parseColor("#33FF8C00"));
             fill.setStyle(Paint.Style.FILL);
@@ -186,7 +198,13 @@ public final class ForkHighlightOverlay {
                 marks.clear();
                 int[] rootLoc = new int[2];
                 getLocationOnScreen(rootLoc);
-                List<ViewGroup> roots = new ArrayList<>(popupRoots());
+                List<ViewGroup> roots = new ArrayList<>();
+                ViewGroup popupRoot = currentPopupRoot();
+                if (popupRoot == null) {
+                    List<ViewGroup> reflected = popupRoots();
+                    if (!reflected.isEmpty()) popupRoot = reflected.get(reflected.size() - 1);
+                }
+                if (popupRoot != null) roots.add(popupRoot);
                 ViewGroup activityRoot = (ViewGroup) getParent();
                 if (activityRoot != null && !roots.contains(activityRoot)) roots.add(activityRoot);
                 for (ViewGroup root : roots) {
@@ -199,8 +217,11 @@ public final class ForkHighlightOverlay {
 
         /** Move the FORK button into an open menu's window so tapping it does not close the menu. */
         private void keepButtonOnTopmostWindow() {
-            List<ViewGroup> popups = popupRoots();
-            ViewGroup popup = popups.isEmpty() ? null : popups.get(popups.size() - 1);
+            ViewGroup popup = currentPopupRoot();
+            if (popup == null) {
+                List<ViewGroup> reflected = popupRoots();
+                if (!reflected.isEmpty()) popup = reflected.get(reflected.size() - 1);
+            }
             ViewGroup target = popup != null ? popup : this;
             if (button.getParent() == target) return;
             if (button.getParent() instanceof ViewGroup) {
