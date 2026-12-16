@@ -326,9 +326,11 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             }
         });
         mRecyclerView.setAdapter(mAdapter);
-        mTreeMode = requireContext().getSharedPreferences("fm_dual_pane",
+        boolean restoreTree = requireContext().getSharedPreferences("fm_dual_pane",
                 android.content.Context.MODE_PRIVATE).getBoolean("tree_mode", false);
-        if (mTreeMode) {
+        if (restoreTree) {
+            // Apply synchronously now that the view exists. setTreeMode() would also try to
+            // sync the other pane — which may not have a view yet (guarded inside it, too).
             setTreeMode(true);
         }
         mRecyclerView.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
@@ -622,6 +624,15 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     }
 
     private void setTreeModeInternal(boolean enable) {
+        // May run before onViewCreated initialises the view hierarchy (restored tree_mode,
+        // a pane's setTreeMode sync from LiveData during onStart): everything below needs
+        // the view, so remember the intent only and let onViewCreated apply it.
+        if (mRecyclerView == null || getView() == null) {
+            mTreeMode = enable;
+            requireContext().getSharedPreferences("fm_dual_pane", android.content.Context.MODE_PRIVATE)
+                    .edit().putBoolean("tree_mode", enable).apply();
+            return;
+        }
         mTreeMode = enable;
         requireContext().getSharedPreferences("fm_dual_pane", android.content.Context.MODE_PRIVATE)
                 .edit().putBoolean("tree_mode", enable).apply();
