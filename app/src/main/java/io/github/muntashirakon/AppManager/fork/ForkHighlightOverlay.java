@@ -31,21 +31,26 @@ import io.github.muntashirakon.AppManager.BuildConfig;
  * opened menus are marked too. Compiled to a no-op when -PforkHighlight is not set.
  */
 public final class ForkHighlightOverlay {
-    private static final Map<String, String> FEATURES = new LinkedHashMap<String, String>() {{
+    // Exact labels: a view's text must equal one of these (short words like "Trash" otherwise
+    // match every folder named .AppManagerNGTrash in the tree).
+    private static final Map<String, String> EXACT_TEXT_FEATURES = new LinkedHashMap<String, String>() {{
+        put("trash", "Корзина");
+        put("корзина", "Корзина");
+        put("two panes", "Две панели");
+        put("две панели", "Две панели");
+        put("folder tree", "Дерево папок");
+        put("дерево папок", "Дерево папок");
+        put("changelog", "Changelog форка");
+        put("история изменений", "Changelog форка");
+        put("debloater", "Деблоатер RU");
+        put("деблоатер", "Деблоатер RU");
+    }};
+    // Longer phrases can be matched as a substring (menu items, hints, labels).
+    private static final Map<String, String> CONTAINS_TEXT_FEATURES = new LinkedHashMap<String, String>() {{
         put("связ", "Связи компонентов");
         put("relations", "Component relations");
         put("дерево компонент", "Дерево компонентов");
         put("component tree", "Component tree");
-        put("дерево папок", "Дерево папок");
-        put("folder tree", "Folder tree");
-        put("две панели", "Две панели");
-        put("two panes", "Two panes");
-        put("корзин", "Корзина");
-        put("trash", "Trash");
-        put("деблоат", "Деблоатер RU");
-        put("debloat", "Debloater RU");
-        put("changelog", "Changelog форка");
-        put("история изменений", "Changelog форка");
         put("почему запускал", "Причины запуска");
         put("why it started", "Start reasons");
         put("selinux", "PPID / SELinux");
@@ -54,17 +59,13 @@ public final class ForkHighlightOverlay {
         put("верз097", "AppManagerNG Форк");
         put("verz097", "AppManagerNG Форк");
     }};
-    private static final Map<String, String> ID_FEATURES = new LinkedHashMap<String, String>() {{
-        put("fm_tree", "Панель действий дерева");
+    // Exact resource entry names only: a substring such as "fm_tree" would light up every
+    // row TextView/ImageView (fm_tree_name, fm_tree_icon, ...) instead of just the action bar.
+    private static final Map<String, String> EXACT_ID_FEATURES = new LinkedHashMap<String, String>() {{
+        put("fm_tree_actions_wrap", "Панель действий дерева");
         put("main_layout_second", "Вторая панель FM");
         put("path_container", "Хлебные крошки (подсветка)");
         put("uri_edit", "SAF-пикер папки");
-        put("trash", "Корзина");
-        put("relation", "Связи компонентов");
-        put("component_relation", "Дерево компонентов");
-        put("debloat", "Деблоатер RU");
-        put("changelog", "Changelog форка");
-        put("dual_pane", "Две панели");
     }};
 
     private ForkHighlightOverlay() {
@@ -187,9 +188,8 @@ public final class ForkHighlightOverlay {
                 } catch (Exception ignored) {
                     name = "";
                 }
-                for (Map.Entry<String, String> entry : ID_FEATURES.entrySet()) {
-                    if (name.contains(entry.getKey())) return entry.getValue();
-                }
+                String feature = EXACT_ID_FEATURES.get(name);
+                if (feature != null) return feature;
             }
             CharSequence description = view.getContentDescription();
             if (description != null) {
@@ -205,8 +205,10 @@ public final class ForkHighlightOverlay {
 
         @Nullable
         private static String featureIn(String value) {
-            String lower = value.toLowerCase();
-            for (Map.Entry<String, String> entry : FEATURES.entrySet()) {
+            String lower = value.toLowerCase().trim();
+            String exact = EXACT_TEXT_FEATURES.get(lower);
+            if (exact != null) return exact;
+            for (Map.Entry<String, String> entry : CONTAINS_TEXT_FEATURES.entrySet()) {
                 if (lower.contains(entry.getKey())) return entry.getValue();
             }
             return null;
