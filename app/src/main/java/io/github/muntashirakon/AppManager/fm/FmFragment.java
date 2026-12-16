@@ -604,6 +604,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             pasteMenu.setEnabled(mFolderShortInfo != null && fmTask != null && mFolderShortInfo.canWrite && fmTask.canPaste());
         }
         updateSortMenu(menu);
+        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.markMenu(menu);
     }
 
     private boolean isTreeMode() {

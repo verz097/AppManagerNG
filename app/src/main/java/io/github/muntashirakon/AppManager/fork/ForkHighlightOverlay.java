@@ -7,7 +7,13 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -52,6 +58,8 @@ public final class ForkHighlightOverlay {
         put("relations", "Component relations");
         put("дерево компонент", "Дерево компонентов");
         put("component tree", "Component tree");
+        put("лента изменений", "Лента изменений (форк)");
+        put("change log", "Changelog форка");
         put("почему запускал", "Причины запуска");
         put("why it started", "Start reasons");
         put("selinux", "PPID / SELinux");
@@ -81,6 +89,37 @@ public final class ForkHighlightOverlay {
         root.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         content.addView(root);
+    }
+
+    private static boolean sEnabled;
+
+    /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
+    public static void markMenu(@NonNull Menu menu) {
+        if (!BuildConfig.FORK_HIGHLIGHT || !sEnabled) return;
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            CharSequence title = item.getTitle();
+            String text = title == null ? "" : title.toString();
+            if (text.startsWith("\u2605 ")) continue; // already marked
+            if (featureIn(text) == null) continue;
+            SpannableString marked = new SpannableString("\u2605 " + text);
+            marked.setSpan(new BackgroundColorSpan(Color.parseColor("#FF8C00")), 0,
+                    marked.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            marked.setSpan(new ForegroundColorSpan(Color.BLACK), 0,
+                    marked.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            item.setTitle(marked);
+        }
+    }
+
+    @Nullable
+    private static String featureIn(String value) {
+        String lower = value.toLowerCase().trim();
+        String exact = EXACT_TEXT_FEATURES.get(lower);
+        if (exact != null) return exact;
+        for (Map.Entry<String, String> entry : CONTAINS_TEXT_FEATURES.entrySet()) {
+            if (lower.contains(entry.getKey())) return entry.getValue();
+        }
+        return null;
     }
 
     /** Window types used by PopupWindow/PopupMenu; the activity decor uses TYPE_BASE_APPLICATION. */
@@ -177,8 +216,10 @@ public final class ForkHighlightOverlay {
 
         private void toggle() {
             enabled = !enabled;
+            sEnabled = enabled;
             marksView.setVisibility(enabled ? View.VISIBLE : View.GONE);
             if (!enabled) marksView.invalidate();
+            activity.invalidateOptionsMenu();
         }
 
         /** Public-API way to find the current PopupWindow: a shown menu takes focus. */
@@ -280,17 +321,6 @@ public final class ForkHighlightOverlay {
             if (view instanceof android.widget.TextView) {
                 CharSequence text = ((android.widget.TextView) view).getText();
                 if (text != null) return featureIn(text.toString());
-            }
-            return null;
-        }
-
-        @Nullable
-        private static String featureIn(String value) {
-            String lower = value.toLowerCase().trim();
-            String exact = EXACT_TEXT_FEATURES.get(lower);
-            if (exact != null) return exact;
-            for (Map.Entry<String, String> entry : CONTAINS_TEXT_FEATURES.entrySet()) {
-                if (lower.contains(entry.getKey())) return entry.getValue();
             }
             return null;
         }

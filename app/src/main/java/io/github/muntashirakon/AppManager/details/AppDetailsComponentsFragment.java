@@ -292,6 +292,7 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
         if (status != null) {
             updateBlockMenuItem(status);
         }
+        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.markMenu(menu);
     }
 
     @Override

@@ -7,6 +7,7 @@ import android.app.KeyguardManager;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -107,6 +108,13 @@ public abstract class BaseActivity extends PerProcessActivity {
         super.onPostCreate(savedInstanceState);
         // No-op in release builds: FORK_HIGHLIGHT is false there.
         io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.install(this);
+    }
+
+    @CallSuper
+    @Override
+    public boolean onPrepareOptionsMenu(@NonNull Menu menu) {
+        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.markMenu(menu);
+        return super.onPrepareOptionsMenu(menu);
     }
 
     /**
