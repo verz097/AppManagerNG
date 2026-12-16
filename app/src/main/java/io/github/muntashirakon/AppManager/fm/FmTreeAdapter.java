@@ -4,7 +4,11 @@ package io.github.muntashirakon.AppManager.fm;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -402,12 +406,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Node node = mNodes.get(position);
         boolean leaf = !node.isDir || (node.loaded && node.children.isEmpty());
-        // Guide lines: one segment per ancestor level, │/├/└ connectors.
+        // Guide lines are drawn as real vertical/horizontal strokes that fill the full row
+        // height (see GuideDrawable), not as centred glyphs which break between rows.
         for (int i = 0; i < MAX_GUIDES; i++) {
-            TextView guide = holder.guides[i];
+            ImageView guide = holder.guides[i];
             if (i < node.guides.length()) {
+                char kind = node.guides.charAt(i);
                 guide.setVisibility(View.VISIBLE);
-                guide.setText(String.valueOf(node.guides.charAt(i)));
+                Drawable old = guide.getDrawable();
+                if (!(old instanceof GuideDrawable) || ((GuideDrawable) old).kind != kind) {
+                    guide.setImageDrawable(new GuideDrawable(kind, holder.guideColor));
+                }
             } else {
                 guide.setVisibility(View.GONE);
             }
@@ -572,7 +581,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         final TextView dateView;
         final TextView checkView;
         final ImageView iconView;
-        final TextView[] guides = new TextView[MAX_GUIDES];
+        final ImageView[] guides = new ImageView[MAX_GUIDES];
+        final int guideColor;
 
         Holder(@NonNull View itemView) {
             super(itemView);
@@ -583,16 +593,13 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             checkView = itemView.findViewById(R.id.fm_tree_check);
             iconView = itemView.findViewById(R.id.fm_tree_icon);
             LinearLayout guideContainer = itemView.findViewById(R.id.fm_tree_guides);
-            int guideColor = MaterialColors.getColor(itemView,
+            guideColor = MaterialColors.getColor(itemView,
                     com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
             for (int i = 0; i < MAX_GUIDES; i++) {
-                TextView guide = new TextView(itemView.getContext());
+                ImageView guide = new ImageView(itemView.getContext());
                 guide.setLayoutParams(new LinearLayout.LayoutParams(
                         Math.round(16 * itemView.getResources().getDisplayMetrics().density),
                         ViewGroup.LayoutParams.MATCH_PARENT));
-                guide.setGravity(android.view.Gravity.CENTER);
-                guide.setTextColor(guideColor);
-                guide.setTypeface(Typeface.MONOSPACE);
                 guide.setVisibility(View.GONE);
                 guideContainer.addView(guide);
                 guides[i] = guide;
@@ -693,6 +700,55 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             root = parent;
         }
         return root;
+    }
+
+    /**
+     * Draws one tree guide column over the full row height: a continuous vertical stroke for
+     * ancestor levels (│), and a vertical half-stroke plus a horizontal elbow (├/└) for the
+     * node's own level. Glyph-based guides only paint at the text baseline, so the line broke
+     * between rows; these drawables join across rows into one continuous line.
+     */
+    private static final class GuideDrawable extends Drawable {
+        final char kind;
+        private final Paint paint;
+
+        GuideDrawable(char kind, int color) {
+            this.kind = kind;
+            paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            int w = getBounds().width();
+            int h = getBounds().height();
+            float x = w / 2f;
+            float half = h / 2f;
+            float stroke = Math.max(1f, w / 16f);
+            paint.setStrokeWidth(stroke);
+            if (kind == '│') {
+                canvas.drawLine(x, 0, x, h, paint);
+            } else if (kind == '├' || kind == '└') {
+                canvas.drawLine(x, kind == '├' ? 0 : half, x, h, paint);
+                canvas.drawLine(x, half, w, half, paint);
+            }
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+            paint.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
     }
 
     @NonNull
