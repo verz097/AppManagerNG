@@ -117,16 +117,6 @@ public final class ForkHighlightOverlay {
         return popups;
     }
 
-    /** Public-API way to find the current PopupWindow: a shown menu takes focus. */
-    @Nullable
-    private ViewGroup currentPopupRoot() {
-        View focused = activity.getCurrentFocus();
-        if (focused == null) return null;
-        View root = focused.getRootView();
-        if (!(root instanceof ViewGroup) || root == activity.getWindow().getDecorView()) return null;
-        return (ViewGroup) root;
-    }
-
     private static final class Mark {
         final RectF rect;
         final String label;
@@ -189,6 +179,16 @@ public final class ForkHighlightOverlay {
             enabled = !enabled;
             marksView.setVisibility(enabled ? View.VISIBLE : View.GONE);
             if (!enabled) marksView.invalidate();
+        }
+
+        /** Public-API way to find the current PopupWindow: a shown menu takes focus. */
+        @Nullable
+        private ViewGroup currentPopupRoot() {
+            View focused = activity.getCurrentFocus();
+            if (focused == null) return null;
+            View root = focused.getRootView();
+            if (!(root instanceof ViewGroup) || root == activity.getWindow().getDecorView()) return null;
+            return (ViewGroup) root;
         }
 
         @Override
