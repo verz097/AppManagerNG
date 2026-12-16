@@ -55,8 +55,46 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         void onFolderSelected(@NonNull Uri uri, @NonNull Path path);
         void onFileSelected(@NonNull Path path);
         void onFileLongPress(@NonNull Path path);
-        /** Tap on the branch dot: show details for that folder or file (X-plore style). */
-        void onNodeInfo(@NonNull Path path);
+        /** Tap on the branch dot: show a compact info popup anchored to the dot. */
+        void onNodeInfo(@NonNull NodeInfo info, @NonNull View anchor);
+    }
+
+    /** Compact data for the dot popup, gathered when the node is bound. */
+    public static final class NodeInfo {
+        @NonNull public final Path path;
+        @NonNull public final String name;
+        public final boolean directory;
+        public final int folders;
+        public final int files;
+        public final long size;
+        public final long modified;
+        @NonNull public final List<String> children;
+
+        NodeInfo(@NonNull Node node) {
+            path = node.path;
+            name = node.name;
+            directory = node.isDir;
+            folders = node.childFolders;
+            files = node.childFiles;
+            modified = node.lastModified;
+            long sizeValue = -1;
+            try {
+                sizeValue = node.path.length();
+            } catch (Exception ignored) {
+                // unreadable entry: size stays unknown
+            }
+            size = sizeValue;
+            List<String> names = new ArrayList<>();
+            if (node.loaded) {
+                for (Node child : node.children) names.add(child.name);
+            } else {
+                for (Path child : listEntries(node.path)) {
+                    String n = child.getName();
+                    names.add(n == null || n.isEmpty() ? displayName(child) : n);
+                }
+            }
+            children = names;
+        }
     }
 
     private static final String TAG = "FmTreeAdapter";
@@ -424,7 +462,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 }
                 if (ownBranch) {
                     guide.setOnClickListener(v -> {
-                        if (mListener != null) mListener.onNodeInfo(node.path);
+                        if (mListener != null) mListener.onNodeInfo(new NodeInfo(node), v);
                     });
                 } else {
                     guide.setOnClickListener(null);

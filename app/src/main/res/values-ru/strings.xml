@@ -5995,4 +5995,10 @@
     <string name="fm_bar_up">Вверх</string>
     <string name="fm_bar_move">Переместить</string>
     <string name="fm_tree_select_first">Сначала отметьте файлы (☑ справа)</string>
+    <string name="fm_node_info_folder_tab">Папка</string>
+    <string name="fm_node_info_items_tab">Предметы</string>
+    <string name="fm_node_info_size">Общий размер: %1$s</string>
+    <string name="fm_node_info_unknown">неизвестно</string>
+    <string name="fm_node_info_path">Путь: %1$s</string>
+    <string name="fm_node_info_modified">Изменено: %1$s</string>
 </resources>

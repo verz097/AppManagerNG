@@ -5792,4 +5792,10 @@ Components removed: %8$s</string>
     <string name="fm_bar_up">Up</string>
     <string name="fm_bar_move">Move</string>
     <string name="fm_tree_select_first">Check files first (☑ on the right)</string>
+    <string name="fm_node_info_folder_tab">Folder</string>
+    <string name="fm_node_info_items_tab">Items</string>
+    <string name="fm_node_info_size">Total size: %1$s</string>
+    <string name="fm_node_info_unknown">unknown</string>
+    <string name="fm_node_info_path">Path: %1$s</string>
+    <string name="fm_node_info_modified">Modified: %1$s</string>
 </resources>

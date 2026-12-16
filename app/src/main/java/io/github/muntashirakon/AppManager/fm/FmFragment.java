@@ -6,10 +6,14 @@ import static io.github.muntashirakon.AppManager.fm.FmTasks.FmTask.TYPE_CUT;
 import static io.github.muntashirakon.AppManager.utils.UIUtils.getSmallerText;
 
 import android.content.ContentResolver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -26,6 +30,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -676,8 +681,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     }
 
                     @Override
-                    public void onNodeInfo(@NonNull io.github.muntashirakon.io.Path path) {
-                        showTreeFileProperties(path);
+                    public void onNodeInfo(@NonNull FmTreeAdapter.NodeInfo info,
+                                           @NonNull View anchor) {
+                        showNodeInfoPopup(info, anchor);
                     }
                 });
             }
@@ -751,6 +757,73 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             pathContainer.setPaddingRelative(pathContainer.getPaddingStart(),
                     pathContainer.getPaddingTop(), barWidth, pathContainer.getPaddingBottom());
         }
+    }
+
+    /** Anchored, compact folder/file info card, X-plore style, for a tap on a tree dot. */
+    private void showNodeInfoPopup(@NonNull FmTreeAdapter.NodeInfo info, @NonNull View anchor) {
+        View content = LayoutInflater.from(requireContext())
+                .inflate(R.layout.popup_fm_node_info, null, false);
+        TextView folderCount = content.findViewById(R.id.fm_node_folder_count);
+        TextView fileCount = content.findViewById(R.id.fm_node_file_count);
+        TextView sizeView = content.findViewById(R.id.fm_node_size);
+        TextView pathView = content.findViewById(R.id.fm_node_path);
+        TextView modifiedView = content.findViewById(R.id.fm_node_modified);
+        TextView childrenView = content.findViewById(R.id.fm_node_children);
+        View folderTab = content.findViewById(R.id.fm_node_tab_folder);
+        View itemsTab = content.findViewById(R.id.fm_node_tab_items);
+        View folderContent = content.findViewById(R.id.fm_node_folder_content);
+        View itemsContent = content.findViewById(R.id.fm_node_items_content);
+        folderCount.setText(String.valueOf(Math.max(0, info.folders)));
+        fileCount.setText(String.valueOf(Math.max(0, info.files)));
+        String size = info.size < 0 ? getString(R.string.fm_node_info_unknown)
+                : Formatter.formatShortFileSize(requireContext(), info.size);
+        sizeView.setText(getString(R.string.fm_node_info_size, size));
+        String path = info.path.getFilePath();
+        if (TextUtils.isEmpty(path)) path = String.valueOf(info.path.getUri());
+        pathView.setText(getString(R.string.fm_node_info_path, path));
+        modifiedView.setText(getString(R.string.fm_node_info_modified,
+                info.modified > 0 ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",
+                        java.util.Locale.getDefault()).format(new java.util.Date(info.modified))
+                        : getString(R.string.fm_node_info_unknown)));
+        StringBuilder tree = new StringBuilder(info.name).append("/\n");
+        for (int i = 0; i < info.children.size(); i++) {
+            boolean last = i == info.children.size() - 1;
+            tree.append(last ? "└─ " : "├─ ").append(info.children.get(i));
+            if (i < info.children.size() - 1) tree.append('\n');
+        }
+        childrenView.setText(tree.toString());
+        Runnable showFolder = () -> {
+            folderContent.setVisibility(View.VISIBLE);
+            itemsContent.setVisibility(View.GONE);
+            folderTab.setAlpha(1f);
+            itemsTab.setAlpha(0.5f);
+        };
+        Runnable showItems = () -> {
+            folderContent.setVisibility(View.GONE);
+            itemsContent.setVisibility(View.VISIBLE);
+            folderTab.setAlpha(0.5f);
+            itemsTab.setAlpha(1f);
+        };
+        folderTab.setOnClickListener(v -> showFolder.run());
+        itemsTab.setOnClickListener(v -> showItems.run());
+        showFolder.run();
+        PopupWindow popup = new PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        content.findViewById(R.id.fm_node_close).setOnClickListener(v -> popup.dismiss());
+        content.findViewById(R.id.fm_node_copy_path).setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) requireContext()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(path, path));
+        });
+        int[] location = new int[2];
+        anchor.getLocationOnScreen(location);
+        int x = Math.max(8, Math.min(location[0],
+                requireContext().getResources().getDisplayMetrics().widthPixels
+                        - Math.round(120 * getResources().getDisplayMetrics().density)));
+        popup.showAtLocation(anchor, android.view.Gravity.TOP | android.view.Gravity.START,
+                x, location[1]);
     }
 
     private void showTreeFileProperties(@NonNull io.github.muntashirakon.io.Path path) {
