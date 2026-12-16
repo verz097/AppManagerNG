@@ -778,8 +778,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         String size = info.size < 0 ? getString(R.string.fm_node_info_unknown)
                 : Formatter.formatShortFileSize(requireContext(), info.size);
         sizeView.setText(getString(R.string.fm_node_info_size, size));
-        String path = info.path.getFilePath();
-        if (TextUtils.isEmpty(path)) path = String.valueOf(info.path.getUri());
+        String rawPath = info.path.getFilePath();
+        final String path = TextUtils.isEmpty(rawPath) ? String.valueOf(info.path.getUri()) : rawPath;
         pathView.setText(getString(R.string.fm_node_info_path, path));
         modifiedView.setText(getString(R.string.fm_node_info_modified,
                 info.modified > 0 ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",
