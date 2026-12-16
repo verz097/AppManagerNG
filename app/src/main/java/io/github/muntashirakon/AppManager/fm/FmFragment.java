@@ -334,6 +334,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         mRecyclerView.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull androidx.recyclerview.widget.RecyclerView recyclerView, int dx, int dy) {
+                if (mTreeMode) {
+                    // Tree mode replaces the speed-dial FAB with the action bar; setShown()
+                    // would resurrect the FAB (SpeedDialView.show() resets visibility).
+                    mFabGroup.setVisibility(View.GONE);
+                    return;
+                }
                 if (mFolderShortInfo == null) {
                     return;
                 }
@@ -464,8 +470,13 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 }
             }
             // isShown() stays true while a hide animates, so a writable folder that loaded during one (a scroll, or
-            // the folder before it) kept the create button hidden (#110)
-            mFabGroup.setShown(folderShortInfo.canWrite);
+            // the folder before it) kept the create button hidden (#110). In tree mode the FAB
+            // stays gone: the action bar replaces it, and setShown() would resurrect it.
+            if (mTreeMode) {
+                mFabGroup.setVisibility(View.GONE);
+            } else {
+                mFabGroup.setShown(folderShortInfo.canWrite);
+            }
             Optional.ofNullable(mActivity.getSupportActionBar()).ifPresent(actionBar ->
                     actionBar.setSubtitle(subtitle)
             );
@@ -600,7 +611,10 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             for (int containerId : new int[]{R.id.main_layout, R.id.main_layout_second}) {
                 androidx.fragment.app.Fragment fragment =
                         activity.getSupportFragmentManager().findFragmentById(containerId);
-                if (fragment instanceof FmFragment && fragment != this) {
+                // A pane whose view is not created yet picks the mode up from the
+                // tree_mode pref in its own onViewCreated; forcing it here dereferences
+                // a null RecyclerView and races its initial load.
+                if (fragment instanceof FmFragment && fragment != this && fragment.getView() != null) {
                     ((FmFragment) fragment).setTreeModeInternal(enable);
                 }
             }
@@ -620,11 +634,17 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         if (getView() != null) {
             buildTreeBar();
             View barWrap = getView().findViewById(R.id.fm_tree_actions_wrap);
+            boolean barVisible = enable && !mNoMenu;
             if (barWrap != null) {
                 // Second pane hides its bar so dual mode shows one centered bar (the main pane's,
                 // at its right edge = between the panes), like Twig.
-                barWrap.setVisibility(enable && !mNoMenu ? View.VISIBLE : View.GONE);
+                barWrap.setVisibility(barVisible ? View.VISIBLE : View.GONE);
             }
+            // The bar overlays the pane's right edge; reserve its width so the breadcrumb
+            // edit button and the tree rows' right side (dates/checks) are not covered by it.
+            // Posted: both views get window-insets padding on attach, which would overwrite
+            // an immediate setPaddingRelative when tree mode is restored from prefs.
+            getView().post(() -> applyTreeBarPadding(barVisible));
         }
         if (enable) {
             if (mTreeAdapter == null) {
@@ -649,21 +669,49 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     }
                 });
             }
-            mRecyclerView.setAdapter(mTreeAdapter);
-            Uri current = mPathListAdapter == null ? null : mPathListAdapter.getCurrentUri();
-            if (current == null && mModel != null && mModel.getOptions() != null) {
-                current = mModel.getOptions().uri;
+            if (mRecyclerView != null) {
+                mRecyclerView.setAdapter(mTreeAdapter);
+                // Each pane can reach this via its own onViewCreated and via the other pane's
+                // sync; only the first call actually builds the tree (later current-folder
+                // changes arrive through revealCurrent from the URI observer).
+                if (!mTreeLoadStarted) {
+                    mTreeLoadStarted = true;
+                    Uri current = mPathListAdapter == null ? null : mPathListAdapter.getCurrentUri();
+                    if (current == null && mModel != null && mModel.getOptions() != null) {
+                        current = mModel.getOptions().uri;
+                    }
+                    if (current == null) {
+                        current = Uri.fromFile(android.os.Environment.getExternalStorageDirectory());
+                    }
+                    try {
+                        mTreeAdapter.loadInitial(requireContext(), io.github.muntashirakon.io.Paths.get(current));
+                    } catch (Exception e) {
+                        mTreeLoadStarted = false;
+                        android.util.Log.w("FmFragment", "Could not start tree mode", e);
+                    }
+                }
             }
-            if (current == null) {
-                current = Uri.fromFile(android.os.Environment.getExternalStorageDirectory());
+        } else {
+            mTreeLoadStarted = false;
+            if (mRecyclerView != null) {
+                mRecyclerView.setAdapter(mAdapter);
             }
-            try {
-                mTreeAdapter.loadInitial(requireContext(), io.github.muntashirakon.io.Paths.get(current));
-            } catch (Exception e) {
-                android.util.Log.w("FmFragment", "Could not start tree mode", e);
-            }
-        } else if (mRecyclerView != null) {
-            mRecyclerView.setAdapter(mAdapter);
+        }
+    }
+
+    private void applyTreeBarPadding(boolean barVisible) {
+        if (getView() == null || mTreeMode != barVisible) return; // mode changed since posting
+        int barWidth = barVisible
+                ? Math.round(72 * getResources().getDisplayMetrics().density) : 0;
+        if (mRecyclerView != null) {
+            mRecyclerView.setPaddingRelative(mRecyclerView.getPaddingStart(),
+                    mRecyclerView.getPaddingTop(), barWidth, mRecyclerView.getPaddingBottom());
+            mRecyclerView.setClipToPadding(barVisible);
+        }
+        View pathContainer = getView().findViewById(R.id.path_container);
+        if (pathContainer != null) {
+            pathContainer.setPaddingRelative(pathContainer.getPaddingStart(),
+                    pathContainer.getPaddingTop(), barWidth, pathContainer.getPaddingBottom());
         }
     }
 
@@ -686,6 +734,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
     }
 
     private boolean mTreeBarBuilt;
+    private boolean mTreeLoadStarted;
 
     private void buildTreeBar() {
         if (mTreeBarBuilt) return;

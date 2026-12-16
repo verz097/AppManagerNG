@@ -119,6 +119,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     @Nullable private final Listener mListener;
     @Nullable private Node mCurrentNode;
     @NonNull private final Map<String, Path> mChecked = new LinkedHashMap<>();
+    // Guards against loadInitial/revealCurrent posts racing each other and blanking the tree:
+    // only the newest loadInitial may publish, reveals arriving mid-load are deferred, and a
+    // failed/empty rebuild never replaces an already populated tree with an empty one.
+    private int mLoadGeneration;
+    private boolean mInitialLoading;
+    @Nullable private Path mPendingCurrent;
 
     public FmTreeAdapter(@Nullable Listener listener) {
         mListener = listener;
@@ -136,11 +142,14 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     }
 
     public void loadInitial(@NonNull Context context, @NonNull Path current) {
+        final int generation = ++mLoadGeneration;
+        mInitialLoading = true;
         ThreadUtils.postOnBackgroundThread(() -> {
             List<Node> built = new ArrayList<>();
             Node currentNode = null;
-            try {
-                for (RootEntry rootEntry : collectRoots(context, current)) {
+            for (RootEntry rootEntry : collectRoots(context, current)) {
+                // One unreadable root (e.g. an SD volume) must not abort the whole tree.
+                try {
                     Node rootNode = new Node(rootEntry.path, rootEntry.label, 0, true,
                             rootEntry.isLast, "");
                     if (contains(rootEntry.path, current) || rootEntry.path.equals(current)) {
@@ -156,41 +165,89 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                         currentNode = findCurrent(rootNode);
                     }
                     flatten(rootNode, built);
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not build tree root " + rootEntry.label, e);
                 }
-            } catch (Exception e) {
-                Log.w(TAG, "Could not build main folder tree", e);
+            }
+            if (built.isEmpty()) {
+                // Never publish a completely blank tree: fall back to the current folder's root.
+                try {
+                    Path root = volumeRoot(current);
+                    Node rootNode = new Node(root, displayName(root), 0, true, true, "");
+                    if (contains(root, current)) {
+                        List<Path> chain = new ArrayList<>();
+                        for (Path p = current; p != null; p = p.getParent()) {
+                            chain.add(p);
+                            if (p.equals(root)) break;
+                        }
+                        Collections.reverse(chain);
+                        buildChildren(rootNode, chain, 1);
+                        rootNode.expanded = true;
+                        rootNode.loaded = true;
+                        currentNode = findCurrent(rootNode);
+                    }
+                    flatten(rootNode, built);
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not build fallback tree root", e);
+                }
             }
             final Node found = currentNode;
             ThreadUtils.postOnMainThread(() -> {
-                mNodes.clear();
-                mNodes.addAll(built);
-                mCurrentNode = found;
+                if (generation != mLoadGeneration) return; // superseded by a newer load
+                mInitialLoading = false;
+                boolean populated = !mNodes.isEmpty();
+                if (!built.isEmpty() || !populated) {
+                    synchronized (mNodes) {
+                        mNodes.clear();
+                        mNodes.addAll(built);
+                    }
+                    mCurrentNode = found;
+                }
                 notifyDataSetChanged();
+                Path pending = mPendingCurrent;
+                mPendingCurrent = null;
+                if (pending != null) {
+                    revealCurrent(pending);
+                }
             });
         });
     }
 
     /** Marks the given folder current, expanding ancestors and scrolling it into view. */
     public void revealCurrent(@NonNull Path current) {
+        if (mInitialLoading || mNodes.isEmpty()) {
+            // loadInitial has not published yet (or failed): defer instead of posting an
+            // empty rebuild that would race the load and blank the tree.
+            mPendingCurrent = current;
+            return;
+        }
         Node target = findByPath(current);
         if (target != null) {
             markCurrent(target);
             return;
         }
+        final int generation = mLoadGeneration;
         ThreadUtils.postOnBackgroundThread(() -> {
-            for (Node node : new ArrayList<>(mNodes)) {
+            List<Node> snapshot;
+            synchronized (mNodes) {
+                snapshot = new ArrayList<>(mNodes);
+            }
+            for (Node node : snapshot) {
                 if (node.depth == 0 && node.isDir && contains(node.path, current)) {
                     expandChain(node, current);
                 }
             }
             List<Node> rebuilt = new ArrayList<>();
-            for (Node node : mNodes) {
+            for (Node node : snapshot) {
                 if (node.depth == 0) flatten(node, rebuilt);
             }
             ThreadUtils.postOnMainThread(() -> {
+                if (generation != mLoadGeneration || rebuilt.isEmpty()) return;
                 if (mCurrentNode != null) mCurrentNode.current = false;
-                mNodes.clear();
-                mNodes.addAll(rebuilt);
+                synchronized (mNodes) {
+                    mNodes.clear();
+                    mNodes.addAll(rebuilt);
+                }
                 mCurrentNode = findByPath(current);
                 if (mCurrentNode != null) mCurrentNode.current = true;
                 notifyDataSetChanged();
@@ -606,7 +663,13 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     @NonNull
     private static List<Path> listEntries(@NonNull Path dir) {
         List<Path> out = new ArrayList<>();
-        Path[] children = dir.listFiles();
+        Path[] children;
+        try {
+            children = dir.listFiles();
+        } catch (Exception e) {
+            // Unreadable folder (revoked SAF grant, unmounted SD): treat as empty, keep going.
+            return out;
+        }
         if (children == null) return out;
         Collections.addAll(out, children);
         out.sort((a, b) -> {

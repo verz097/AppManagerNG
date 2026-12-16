@@ -294,6 +294,20 @@ public class FmActivity extends BaseActivity {
 
     @Override
     protected void onAuthenticated(@Nullable Bundle savedInstanceState) {
+        // One-time migration (prefs_version 2): test builds of the file-manager tree/dual-pane
+        // work left many installs stuck with dual-pane=always-on and tree_mode=true persisted,
+        // so every launch looked identical (two blank panes in portrait) no matter which test
+        // APK was installed — only the defaults changed. Reset both to the sane defaults
+        // (follow-orientation panes, plain list) once; the menu can re-enable them.
+        android.content.SharedPreferences dualPrefsEarly = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE);
+        if (dualPrefsEarly.getInt("prefs_version", 0) < 2) {
+            dualPrefsEarly.edit()
+                    .putInt("prefs_version", 2)
+                    .putInt("mode", 0)
+                    .putBoolean("tree_mode", false)
+                    .remove("enabled")
+                    .apply();
+        }
         setContentView(R.layout.activity_fm);
         setSupportActionBar(findViewById(R.id.toolbar));
         findViewById(R.id.progress_linear).setVisibility(View.GONE);
@@ -363,8 +377,7 @@ public class FmActivity extends BaseActivity {
             loadFragment(options, position);
         }
         android.content.SharedPreferences dualPrefs = getSharedPreferences(DUAL_PANE_PREFS, MODE_PRIVATE);
-        mDualPaneMode = dualPrefs.getInt("mode",
-                dualPrefs.getBoolean("enabled", false) ? 1 : 2);
+        mDualPaneMode = dualPrefs.getInt("mode", 0);
         applyDualPane();
     }
 
