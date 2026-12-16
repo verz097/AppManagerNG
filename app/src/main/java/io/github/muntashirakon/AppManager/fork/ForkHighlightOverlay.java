@@ -95,7 +95,9 @@ public final class ForkHighlightOverlay {
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
     public static void markMenu(@NonNull Menu menu) {
-        if (!BuildConfig.FORK_HIGHLIGHT || !sEnabled) return;
+        // Test builds only; badge fork menu entries unconditionally so the marks are visible
+        // even when a MenuProvider prepares the menu without going through the activity.
+        if (!BuildConfig.FORK_HIGHLIGHT) return;
         for (int i = 0; i < menu.size(); i++) {
             MenuItem item = menu.getItem(i);
             CharSequence title = item.getTitle();
