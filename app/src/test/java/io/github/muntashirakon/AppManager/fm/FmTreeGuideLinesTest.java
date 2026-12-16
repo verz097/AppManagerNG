@@ -32,7 +32,7 @@ public class FmTreeGuideLinesTest {
         Method makeNode = FmTreeAdapter.class.getDeclaredMethod("makeNode", nodeClass(),
                 io.github.muntashirakon.io.Path.class, boolean.class);
         makeNode.setAccessible(true);
-        Object child = makeNode.invoke(null, parent, null, childIsLast);
+        Object child = makeNode.invoke(null, parent, io.github.muntashirakon.io.Paths.get("/tmp"), childIsLast);
         Field fGuides = nodeClass().getDeclaredField("guides");
         fGuides.setAccessible(true);
         return (String) fGuides.get(child);
