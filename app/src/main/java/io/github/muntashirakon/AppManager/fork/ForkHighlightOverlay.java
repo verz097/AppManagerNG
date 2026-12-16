@@ -51,6 +51,11 @@ public final class ForkHighlightOverlay {
         put("история изменений", "Changelog форка");
         put("debloater", "Деблоатер RU");
         put("деблоатер", "Деблоатер RU");
+        put("файлы", "ФМ форка: дерево/точки");
+        put("files", "FM fork tree");
+        put("язык", "RU-локализация форка");
+        put("language", "RU translations");
+        put("просмотр логов", "Просмотр логов");
     }};
     // Longer phrases can be matched as a substring (menu items, hints, labels).
     private static final Map<String, String> CONTAINS_TEXT_FEATURES = new LinkedHashMap<String, String>() {{
