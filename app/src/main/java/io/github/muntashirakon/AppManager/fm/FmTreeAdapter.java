@@ -105,11 +105,11 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         } else if (parent.depth == 0) {
             guides = isLast ? "└" : "├";
         } else {
-            String prefix = parent.guides.length() > 0
-                    ? parent.guides.substring(0, parent.guides.length() - 1)
-                            + (parent.isLast ? " " : "│")
-                    : "";
-            guides = prefix + (isLast ? "└" : "├");
+            // The parent's last connector describes how *this* branch hangs off its own
+            // parent; keep it, then add the segment for the current level. Without this the
+            // │ from one level is dropped on entry to the next, so the vertical line breaks
+            // after every row instead of continuing down the branch.
+            guides = parent.guides + (isLast ? "└" : "├");
         }
         int depth = parent == null ? 0 : parent.depth + 1;
         return new Node(path, displayName(path), depth, isDir, isLast, guides);
