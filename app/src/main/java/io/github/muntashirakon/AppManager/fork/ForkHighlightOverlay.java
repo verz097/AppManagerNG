@@ -72,12 +72,17 @@ public final class ForkHighlightOverlay {
     private ForkHighlightOverlay() {
     }
 
-    /**
-     * All live window roots, including PopupWindow/decor views of opened menus: those are
-     * separate windows and are not children of the activity's content view, so scanning only
-     * the content would never mark menu entries (and touching a button outside the popup
-     * would dismiss it).
-     */
+    public static void install(@NonNull Activity activity) {
+        if (!BuildConfig.FORK_HIGHLIGHT) return;
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        if (content == null || content.findViewWithTag("fork_highlight_root") != null) return;
+        OverlayRoot root = new OverlayRoot(activity);
+        root.setTag("fork_highlight_root");
+        root.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        content.addView(root);
+    }
+
     /** Window types used by PopupWindow/PopupMenu; the activity decor uses TYPE_BASE_APPLICATION. */
     @NonNull
     private static List<ViewGroup> popupRoots() {
