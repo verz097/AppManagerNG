@@ -24,8 +24,7 @@ public class FmTreeGuideLinesTest {
         Constructor<?> ctor = c.getDeclaredConstructor(io.github.muntashirakon.io.Path.class,
                 String.class, int.class, boolean.class, boolean.class, String.class);
         ctor.setAccessible(true);
-        Object n = ctor.newInstance(io.github.muntashirakon.io.Paths.get(
-                android.net.Uri.parse("file:///tmp")), "", 1, true, last, guides);
+        Object n = ctor.newInstance(io.github.muntashirakon.io.Paths.get("/tmp"), "", 1, true, last, guides);
         return n;
     }
 
