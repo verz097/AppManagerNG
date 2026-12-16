@@ -101,6 +101,14 @@ public abstract class BaseActivity extends PerProcessActivity {
 
     protected abstract void onAuthenticated(@Nullable Bundle savedInstanceState);
 
+    @CallSuper
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        // No-op in release builds: FORK_HIGHLIGHT is false there.
+        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.install(this);
+    }
+
     /**
      * Whether this activity was created but {@link #onAuthenticated} hasn't run yet, as while the
      * app lock screen or the permission request is up. {@link #onNewIntent} can run meanwhile.
