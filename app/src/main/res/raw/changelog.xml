@@ -18,6 +18,8 @@
         <new title="Two panes">X-plore-style dual-pane mode: a second independent folder pane beside the first (menu: Two panes), so files can be browsed in one place and copied or moved to the other.</new>
         <improve title="One tree">The folder tree now starts from every storage source at once (internal, SD card, added folders, Trash) instead of only the current volume, Twig-style.</improve>
         <improve title="Two panes">Dual-pane mode (menu: Two panes) cycles follow-orientation / always on / always off; single pane stays the default on phones.</improve>
+        <improve title="Folder tree">Tree guide lines are drawn as continuous strokes with branch dots and accent chevrons (X-plore style); tapping a branch dot opens a compact info card for that folder or file with Folder/Items tabs, size, path and date.</improve>
+        <fix title="Folder tree">Tree mode no longer shows blank panes after an update: saved test settings are migrated once, tree loading races are guarded, and the create button stays hidden while the tree action bar is shown.</fix>
 </release>
     <release
         type="stable release"
