@@ -682,6 +682,29 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             }
             if (mRecyclerView != null) {
                 mRecyclerView.setAdapter(mTreeAdapter);
+                if (mTreeDivider == null) {
+                    mTreeDivider = new androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+                        private final android.graphics.Paint paint = new android.graphics.Paint();
+                        {
+                            paint.setColor(com.google.android.material.color.MaterialColors.getColor(
+                                    requireContext(),
+                                    com.google.android.material.R.attr.colorOutline,
+                                    android.graphics.Color.DKGRAY));
+                            paint.setStrokeWidth(Math.max(1f, getResources().getDisplayMetrics().density));
+                        }
+                        @Override
+                        public void onDraw(@NonNull android.graphics.Canvas c,
+                                           @NonNull androidx.recyclerview.widget.RecyclerView parent,
+                                           @NonNull androidx.recyclerview.widget.RecyclerView.State state) {
+                            for (int i = 0; i < parent.getChildCount(); i++) {
+                                android.view.View child = parent.getChildAt(i);
+                                float y = child.getBottom() - 1f;
+                                c.drawLine(child.getLeft(), y, child.getRight(), y, paint);
+                            }
+                        }
+                    };
+                }
+                mRecyclerView.addItemDecoration(mTreeDivider);
                 // Each pane can reach this via its own onViewCreated and via the other pane's
                 // sync; only the first call actually builds the tree (later current-folder
                 // changes arrive through revealCurrent from the URI observer).
@@ -705,6 +728,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         } else {
             mTreeLoadStarted = false;
             if (mRecyclerView != null) {
+                if (mTreeDivider != null) {
+                    mRecyclerView.removeItemDecoration(mTreeDivider);
+                }
                 mRecyclerView.setAdapter(mAdapter);
             }
         }
@@ -746,6 +772,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
     private boolean mTreeBarBuilt;
     private boolean mTreeLoadStarted;
+    @Nullable private androidx.recyclerview.widget.RecyclerView.ItemDecoration mTreeDivider;
 
     private void buildTreeBar() {
         if (mTreeBarBuilt) return;

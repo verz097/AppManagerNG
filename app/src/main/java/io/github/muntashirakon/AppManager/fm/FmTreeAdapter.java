@@ -432,8 +432,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 node.current ? com.google.android.material.R.attr.colorOnPrimaryContainer
                         : com.google.android.material.R.attr.colorOnSurface);
         holder.textView.setTextColor(color);
-        holder.chevronView.setTextColor(MaterialColors.getColor(holder.chevronView,
-                androidx.appcompat.R.attr.colorAccent, Color.GRAY));
+        holder.chevronView.setTextColor(Color.parseColor("#2196F3"));
         holder.itemView.setBackgroundColor(node.current
                 ? MaterialColors.getColor(holder.itemView,
                         com.google.android.material.R.attr.colorPrimaryContainer)
@@ -741,7 +740,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 canvas.drawLine(x, 0, x, half, paint);
             }
             if (ownBranch) {
-                float dot = Math.max(2f, w / 6f);
+                float dot = Math.max(2.5f, w / 5f);
                 paint.setStyle(Paint.Style.FILL);
                 canvas.drawCircle(x, half, dot, paint);
                 paint.setStyle(Paint.Style.STROKE);
