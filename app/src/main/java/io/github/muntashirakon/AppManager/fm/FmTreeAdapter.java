@@ -461,10 +461,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                     guide.setImageDrawable(new GuideDrawable(kind, holder.guideColor, ownBranch));
                 }
                 if (ownBranch) {
+                    guide.setTag("fork_node_info");
                     guide.setOnClickListener(v -> {
                         if (mListener != null) mListener.onNodeInfo(new NodeInfo(node), v);
                     });
                 } else {
+                    guide.setTag(null);
                     guide.setOnClickListener(null);
                 }
             } else {

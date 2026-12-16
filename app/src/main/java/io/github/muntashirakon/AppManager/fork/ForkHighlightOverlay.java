@@ -11,33 +11,61 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
 
 /**
- * Test-build only: a floating FORK button that outlines the UI elements and menu entries added
- * or changed by this fork compared with upstream AppManagerNG. Built with -PforkHighlight=true;
- * release builds compile the whole thing away via {@link BuildConfig#FORK_HIGHLIGHT}.
+ * Test-build only. The floating FORK button marks, in place, the screens and controls that this
+ * fork added or changed compared with upstream: each matching view gets a translucent orange
+ * fill, a border and a label naming the fork feature, refreshed while the mode is on so that
+ * opened menus are marked too. Compiled to a no-op when -PforkHighlight is not set.
  */
 public final class ForkHighlightOverlay {
-    private static final String[] KEYWORDS = {
-            "relations", "связ", "component tree", "дерево компонент",
-            "folder tree", "дерево папок", "two panes", "две панели",
-            "trash", "корзин", "debloat", "деблоат", "changelog",
-            "история изменений", "fork", "форк", "verz097", "silence", "generate rule"
-    };
-    private static final String[] ID_MARKERS = {
-            "fm_tree", "main_layout_second", "trash", "relation", "component_relation",
-            "debloat", "dual_pane", "changelog"
-    };
+    private static final Map<String, String> FEATURES = new LinkedHashMap<String, String>() {{
+        put("связ", "Связи компонентов");
+        put("relations", "Component relations");
+        put("дерево компонент", "Дерево компонентов");
+        put("component tree", "Component tree");
+        put("дерево папок", "Дерево папок");
+        put("folder tree", "Folder tree");
+        put("две панели", "Две панели");
+        put("two panes", "Two panes");
+        put("корзин", "Корзина");
+        put("trash", "Trash");
+        put("деблоат", "Деблоатер RU");
+        put("debloat", "Debloater RU");
+        put("changelog", "Changelog форка");
+        put("история изменений", "Changelog форка");
+        put("почему запускал", "Причины запуска");
+        put("why it started", "Start reasons");
+        put("selinux", "PPID / SELinux");
+        put("ppid", "PPID / SELinux");
+        put("form fork", "AppManagerNG Форк");
+        put("верз097", "AppManagerNG Форк");
+        put("verz097", "AppManagerNG Форк");
+    }};
+    private static final Map<String, String> ID_FEATURES = new LinkedHashMap<String, String>() {{
+        put("fm_tree", "Панель действий дерева");
+        put("main_layout_second", "Вторая панель FM");
+        put("path_container", "Хлебные крошки (подсветка)");
+        put("uri_edit", "SAF-пикер папки");
+        put("trash", "Корзина");
+        put("relation", "Связи компонентов");
+        put("component_relation", "Дерево компонентов");
+        put("debloat", "Деблоатер RU");
+        put("changelog", "Changelog форка");
+        put("dual_pane", "Две панели");
+    }};
 
     private ForkHighlightOverlay() {
     }
@@ -53,52 +81,43 @@ public final class ForkHighlightOverlay {
         content.addView(root);
     }
 
+    private static final class Mark {
+        final RectF rect;
+        final String label;
+
+        Mark(RectF rect, String label) {
+            this.rect = rect;
+            this.label = label;
+        }
+    }
+
     private static final class OverlayRoot extends FrameLayout implements Runnable {
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint badgeText = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final List<RectF> marks = new ArrayList<>();
-        private final TextView legend;
+        private final Paint labelBackground = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelText = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final List<Mark> marks = new ArrayList<>();
         private final MarksView marksView;
+        private final float density;
         private boolean enabled;
-        private final float pad;
 
         OverlayRoot(@NonNull Activity activity) {
             super(activity);
-            float density = getResources().getDisplayMetrics().density;
-            pad = 2 * density;
+            density = getResources().getDisplayMetrics().density;
+            fill.setColor(Color.parseColor("#33FF8C00"));
+            fill.setStyle(Paint.Style.FILL);
             outline.setColor(Color.parseColor("#FF8C00"));
             outline.setStyle(Paint.Style.STROKE);
             outline.setStrokeWidth(2 * density);
-            badge.setColor(Color.parseColor("#FF8C00"));
-            badgeText.setColor(Color.WHITE);
-            badgeText.setTextSize(11 * density);
-            badgeText.setTextAlign(Paint.Align.LEFT);
-
-            legend = new TextView(activity);
-            legend.setTextColor(Color.WHITE);
-            legend.setBackgroundColor(Color.parseColor("#CC212121"));
-            legend.setTextSize(11 * density);
-            legend.setPadding((int) (8 * density), (int) (6 * density),
-                    (int) (8 * density), (int) (6 * density));
-            legend.setText("FORK CHANGES (vs original)\n"
-                    + "• Component relations tree\n"
-                    + "• FM folder tree + dots\n"
-                    + "• Two panes + action bar\n"
-                    + "• Trash / delete warnings\n"
-                    + "• RU debloat + changelog\n"
-                    + "• Dot tap = folder info");
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.START);
-            lp.setMargins((int) (8 * density), (int) (8 * density), 0, 0);
-            legend.setLayoutParams(lp);
-            legend.setVisibility(View.GONE);
-            addView(legend);
+            labelBackground.setColor(Color.parseColor("#E6FF8C00"));
+            labelText.setColor(Color.BLACK);
+            labelText.setTextSize(11 * density);
+            labelText.setTextAlign(Paint.Align.LEFT);
 
             marksView = new MarksView(activity);
             marksView.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            marksView.setVisibility(View.GONE);
             addView(marksView);
 
             MaterialButton button = new MaterialButton(activity);
@@ -109,7 +128,8 @@ public final class ForkHighlightOverlay {
             FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     Gravity.BOTTOM | Gravity.START);
-            blp.setMargins((int) (12 * density), (int) (12 * density), 0, (int) (76 * density));
+            int margin = (int) (12 * density);
+            blp.setMargins(margin, margin, 0, (int) (76 * density));
             button.setLayoutParams(blp);
             button.setOnClickListener(v -> toggle());
             addView(button);
@@ -117,7 +137,6 @@ public final class ForkHighlightOverlay {
 
         private void toggle() {
             enabled = !enabled;
-            legend.setVisibility(enabled ? View.VISIBLE : View.GONE);
             marksView.setVisibility(enabled ? View.VISIBLE : View.GONE);
             removeCallbacks(this);
             if (enabled) postDelayed(this, 100);
@@ -128,47 +147,69 @@ public final class ForkHighlightOverlay {
         public void run() {
             if (!enabled) return;
             marks.clear();
-            markTree(((ViewGroup) getParent()), this);
+            ViewGroup content = (ViewGroup) getParent();
+            int[] rootLoc = new int[2];
+            getLocationOnScreen(rootLoc);
+            scan(content, rootLoc, 0);
             marksView.invalidate();
             postDelayed(this, 500);
         }
 
-        private void markTree(ViewGroup group, OverlayRoot root) {
+        private void scan(ViewGroup group, int[] rootLoc, int depth) {
+            if (depth > 40) return;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
-                if (child == this || child.getVisibility() != View.VISIBLE) continue;
-                if (isForkView(child)) {
+                if (child == this || child == marksView || child.getVisibility() != View.VISIBLE) continue;
+                String feature = forkFeatureOf(child);
+                if (feature != null) {
                     int[] loc = new int[2];
                     child.getLocationOnScreen(loc);
-                    int[] rootLoc = new int[2];
-                    getLocationOnScreen(rootLoc);
-                    marks.add(new RectF(loc[0] - rootLoc[0] - pad, loc[1] - rootLoc[1] - pad,
-                            loc[0] - rootLoc[0] + child.getWidth() + pad,
-                            loc[1] - rootLoc[1] + child.getHeight() + pad));
+                    float left = loc[0] - rootLoc[0];
+                    float top = loc[1] - rootLoc[1];
+                    marks.add(new Mark(new RectF(left - 2 * density, top - 2 * density,
+                            left + child.getWidth() + 2 * density,
+                            top + child.getHeight() + 2 * density), feature));
                 }
-                if (child instanceof ViewGroup) markTree((ViewGroup) child, root);
+                if (child instanceof ViewGroup) scan((ViewGroup) child, rootLoc, depth + 1);
             }
         }
 
-        private static boolean isForkView(View view) {
+        @Nullable
+        private static String forkFeatureOf(View view) {
+            if ("fork_node_info".equals(view.getTag())) return "Точка = свойства";
             int id = view.getId();
             if (id != View.NO_ID) {
-                String name = view.getResources().getResourceEntryName(id).toLowerCase();
-                for (String marker : ID_MARKERS) if (name.contains(marker)) return true;
+                String name;
+                try {
+                    // Some framework/generated views carry ids that are not app resources
+                    // (e.g. 0x1); asking for their entry name throws Resources.NotFoundException.
+                    name = view.getResources().getResourceEntryName(id).toLowerCase();
+                } catch (Exception ignored) {
+                    name = "";
+                }
+                for (Map.Entry<String, String> entry : ID_FEATURES.entrySet()) {
+                    if (name.contains(entry.getKey())) return entry.getValue();
+                }
             }
             CharSequence description = view.getContentDescription();
-            if (description != null && matches(description.toString())) return true;
-            if (view instanceof TextView) {
-                CharSequence text = ((TextView) view).getText();
-                return text != null && matches(text.toString());
+            if (description != null) {
+                String feature = featureIn(description.toString());
+                if (feature != null) return feature;
             }
-            return false;
+            if (view instanceof android.widget.TextView) {
+                CharSequence text = ((android.widget.TextView) view).getText();
+                if (text != null) return featureIn(text.toString());
+            }
+            return null;
         }
 
-        private static boolean matches(String value) {
+        @Nullable
+        private static String featureIn(String value) {
             String lower = value.toLowerCase();
-            for (String keyword : KEYWORDS) if (lower.contains(keyword)) return true;
-            return false;
+            for (Map.Entry<String, String> entry : FEATURES.entrySet()) {
+                if (lower.contains(entry.getKey())) return entry.getValue();
+            }
+            return null;
         }
 
         @Override
@@ -185,13 +226,17 @@ public final class ForkHighlightOverlay {
 
             @Override
             protected void onDraw(@NonNull Canvas canvas) {
-                for (RectF mark : marks) {
-                    canvas.drawRoundRect(mark, pad, pad, outline);
-                    canvas.drawRect(mark.left, mark.top - 14 * getResources().getDisplayMetrics().density,
-                            mark.left + 34 * getResources().getDisplayMetrics().density, mark.top,
-                            badge);
-                    canvas.drawText("FORK", mark.left + 3 * getResources().getDisplayMetrics().density,
-                            mark.top - 4 * getResources().getDisplayMetrics().density, badgeText);
+                for (Mark mark : marks) {
+                    canvas.drawRoundRect(mark.rect, 4 * density, 4 * density, fill);
+                    canvas.drawRoundRect(mark.rect, 4 * density, 4 * density, outline);
+                    float width = labelText.measureText(mark.label) + 10 * density;
+                    float height = 16 * density;
+                    float x = mark.rect.left;
+                    float y = mark.rect.top - height;
+                    if (y < 0) y = mark.rect.bottom;
+                    canvas.drawRoundRect(new RectF(x, y, x + width, y + height),
+                            3 * density, 3 * density, labelBackground);
+                    canvas.drawText(mark.label, x + 5 * density, y + 12 * density, labelText);
                 }
             }
         }
