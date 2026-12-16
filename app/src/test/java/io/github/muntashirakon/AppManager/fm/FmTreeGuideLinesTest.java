@@ -21,18 +21,10 @@ public class FmTreeGuideLinesTest {
 
     private static Object node(boolean last, String guides) throws Exception {
         Class<?> c = nodeClass();
-        Constructor<?> ctor = c.getDeclaredConstructor();
+        Constructor<?> ctor = c.getDeclaredConstructor(io.github.muntashirakon.io.Path.class,
+                String.class, int.class, boolean.class, boolean.class, String.class);
         ctor.setAccessible(true);
-        Object n = ctor.newInstance();
-        Field fLast = c.getDeclaredField("isLast");
-        fLast.setAccessible(true);
-        fLast.setBoolean(n, last);
-        Field fGuides = c.getDeclaredField("guides");
-        fGuides.setAccessible(true);
-        fGuides.set(n, guides);
-        Field fDepth = c.getDeclaredField("depth");
-        fDepth.setAccessible(true);
-        fDepth.setInt(n, 1);
+        Object n = ctor.newInstance(null, "", 1, true, last, guides);
         return n;
     }
 
