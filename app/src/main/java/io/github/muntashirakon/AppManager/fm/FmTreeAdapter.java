@@ -433,8 +433,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                         : com.google.android.material.R.attr.colorOnSurface);
         holder.textView.setTextColor(color);
         holder.chevronView.setTextColor(MaterialColors.getColor(holder.chevronView,
-                androidx.appcompat.R.attr.colorAccent,
-                com.google.android.material.R.attr.colorPrimary, Color.GRAY));
+                androidx.appcompat.R.attr.colorAccent, Color.GRAY));
         holder.itemView.setBackgroundColor(node.current
                 ? MaterialColors.getColor(holder.itemView,
                         com.google.android.material.R.attr.colorPrimaryContainer)
