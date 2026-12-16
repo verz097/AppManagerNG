@@ -78,35 +78,38 @@ public final class ForkHighlightOverlay {
      * the content would never mark menu entries (and touching a button outside the popup
      * would dismiss it).
      */
+    /** Window types used by PopupWindow/PopupMenu; the activity decor uses TYPE_BASE_APPLICATION. */
     @NonNull
-    private static List<ViewGroup> windowRoots() {
-        List<ViewGroup> roots = new ArrayList<>();
+    private static List<ViewGroup> popupRoots() {
+        List<ViewGroup> popups = new ArrayList<>();
         try {
             Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
             Object instance = wmg.getMethod("getInstance").invoke(null);
-            Field field = wmg.getDeclaredField("mViews");
-            field.setAccessible(true);
-            Object value = field.get(instance);
-            if (value instanceof List<?>) {
-                for (Object view : (List<?>) value) {
-                    if (view instanceof ViewGroup) roots.add((ViewGroup) view);
+            Field viewsField = wmg.getDeclaredField("mViews");
+            Field paramsField = wmg.getDeclaredField("mParams");
+            viewsField.setAccessible(true);
+            paramsField.setAccessible(true);
+            Object viewsValue = viewsField.get(instance);
+            Object paramsValue = paramsField.get(instance);
+            if (viewsValue instanceof List<?> && paramsValue instanceof List<?>) {
+                List<?> views = (List<?>) viewsValue;
+                List<?> params = (List<?>) paramsValue;
+                for (int i = 0; i < views.size() && i < params.size(); i++) {
+                    Object view = views.get(i);
+                    Object param = params.get(i);
+                    if (!(view instanceof ViewGroup) || param == null) continue;
+                    Field typeField = param.getClass().getField("type");
+                    int type = typeField.getInt(param);
+                    // TYPE_APPLICATION_PANEL / SUB_PANEL / APPLICATION_ATTACHED_DIALOG
+                    if (type == 1000 || type == 1001 || type == 1010 || type == 1002) {
+                        popups.add((ViewGroup) view);
+                    }
                 }
             }
         } catch (Throwable ignored) {
-            // Fall back to the activity content root only.
+            // No popup detection available; the button stays in the activity window.
         }
-        return roots;
-    }
-
-    public static void install(@NonNull Activity activity) {
-        if (!BuildConfig.FORK_HIGHLIGHT) return;
-        ViewGroup content = activity.findViewById(android.R.id.content);
-        if (content == null || content.findViewWithTag("fork_highlight_root") != null) return;
-        OverlayRoot root = new OverlayRoot(activity);
-        root.setTag("fork_highlight_root");
-        root.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        content.addView(root);
+        return popups;
     }
 
     private static final class Mark {
@@ -178,8 +181,10 @@ public final class ForkHighlightOverlay {
                 marks.clear();
                 int[] rootLoc = new int[2];
                 getLocationOnScreen(rootLoc);
-                for (ViewGroup root : windowRoots()) {
-                    if (root.findViewWithTag("fork_highlight_root") != null) continue;
+                List<ViewGroup> roots = new ArrayList<>(popupRoots());
+                ViewGroup activityRoot = (ViewGroup) getParent();
+                if (activityRoot != null && !roots.contains(activityRoot)) roots.add(activityRoot);
+                for (ViewGroup root : roots) {
                     scan(root, rootLoc, 0);
                 }
                 marksView.invalidate();
@@ -189,10 +194,8 @@ public final class ForkHighlightOverlay {
 
         /** Move the FORK button into an open menu's window so tapping it does not close the menu. */
         private void keepButtonOnTopmostWindow() {
-            ViewGroup popup = null;
-            for (ViewGroup root : windowRoots()) {
-                if (root.findViewWithTag("fork_highlight_root") == null) popup = root;
-            }
+            List<ViewGroup> popups = popupRoots();
+            ViewGroup popup = popups.isEmpty() ? null : popups.get(popups.size() - 1);
             ViewGroup target = popup != null ? popup : this;
             if (button.getParent() == target) return;
             if (button.getParent() instanceof ViewGroup) {
