@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
@@ -71,6 +72,32 @@ public final class ForkHighlightOverlay {
     private ForkHighlightOverlay() {
     }
 
+    /**
+     * All live window roots, including PopupWindow/decor views of opened menus: those are
+     * separate windows and are not children of the activity's content view, so scanning only
+     * the content would never mark menu entries (and touching a button outside the popup
+     * would dismiss it).
+     */
+    @NonNull
+    private static List<ViewGroup> windowRoots() {
+        List<ViewGroup> roots = new ArrayList<>();
+        try {
+            Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
+            Object instance = wmg.getMethod("getInstance").invoke(null);
+            Field field = wmg.getDeclaredField("mViews");
+            field.setAccessible(true);
+            Object value = field.get(instance);
+            if (value instanceof List<?>) {
+                for (Object view : (List<?>) value) {
+                    if (view instanceof ViewGroup) roots.add((ViewGroup) view);
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall back to the activity content root only.
+        }
+        return roots;
+    }
+
     public static void install(@NonNull Activity activity) {
         if (!BuildConfig.FORK_HIGHLIGHT) return;
         ViewGroup content = activity.findViewById(android.R.id.content);
@@ -99,6 +126,7 @@ public final class ForkHighlightOverlay {
         private final Paint labelText = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final List<Mark> marks = new ArrayList<>();
         private final MarksView marksView;
+        private final MaterialButton button;
         private final float density;
         private boolean enabled;
 
@@ -121,7 +149,7 @@ public final class ForkHighlightOverlay {
             marksView.setVisibility(View.GONE);
             addView(marksView);
 
-            MaterialButton button = new MaterialButton(activity);
+            button = new MaterialButton(activity);
             button.setText("★ FORK");
             button.setTextColor(Color.BLACK);
             button.setBackgroundColor(Color.parseColor("#FFB300"));
@@ -134,33 +162,57 @@ public final class ForkHighlightOverlay {
             button.setLayoutParams(blp);
             button.setOnClickListener(v -> toggle());
             addView(button);
+            postDelayed(this, 300);
         }
 
         private void toggle() {
             enabled = !enabled;
             marksView.setVisibility(enabled ? View.VISIBLE : View.GONE);
-            removeCallbacks(this);
-            if (enabled) postDelayed(this, 100);
-            else marksView.invalidate();
+            if (!enabled) marksView.invalidate();
         }
 
         @Override
         public void run() {
-            if (!enabled) return;
-            marks.clear();
-            ViewGroup content = (ViewGroup) getParent();
-            int[] rootLoc = new int[2];
-            getLocationOnScreen(rootLoc);
-            scan(content, rootLoc, 0);
-            marksView.invalidate();
-            postDelayed(this, 500);
+            keepButtonOnTopmostWindow();
+            if (enabled) {
+                marks.clear();
+                int[] rootLoc = new int[2];
+                getLocationOnScreen(rootLoc);
+                for (ViewGroup root : windowRoots()) {
+                    if (root.findViewWithTag("fork_highlight_root") != null) continue;
+                    scan(root, rootLoc, 0);
+                }
+                marksView.invalidate();
+            }
+            postDelayed(this, 300);
+        }
+
+        /** Move the FORK button into an open menu's window so tapping it does not close the menu. */
+        private void keepButtonOnTopmostWindow() {
+            ViewGroup popup = null;
+            for (ViewGroup root : windowRoots()) {
+                if (root.findViewWithTag("fork_highlight_root") == null) popup = root;
+            }
+            ViewGroup target = popup != null ? popup : this;
+            if (button.getParent() == target) return;
+            if (button.getParent() instanceof ViewGroup) {
+                ((ViewGroup) button.getParent()).removeView(button);
+            }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.START);
+            int margin = (int) (12 * density);
+            lp.setMargins(margin, margin, 0, popup != null ? 0 : (int) (76 * density));
+            button.setLayoutParams(lp);
+            target.addView(button);
         }
 
         private void scan(ViewGroup group, int[] rootLoc, int depth) {
             if (depth > 40) return;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
-                if (child == this || child == marksView || child.getVisibility() != View.VISIBLE) continue;
+                if (child == this || child == marksView || child == button
+                        || child.getVisibility() != View.VISIBLE) continue;
                 String feature = forkFeatureOf(child);
                 if (feature != null) {
                     int[] loc = new int[2];
