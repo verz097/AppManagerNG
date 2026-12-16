@@ -672,11 +672,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
 
                     @Override
                     public void onFileLongPress(@NonNull io.github.muntashirakon.io.Path path) {
-                        io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment dialog =
-                                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment
-                                        .getInstance(path.getUri());
-                        dialog.show(getChildFragmentManager(),
-                                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment.TAG);
+                        showTreeFileProperties(path);
+                    }
+
+                    @Override
+                    public void onNodeInfo(@NonNull io.github.muntashirakon.io.Path path) {
+                        showTreeFileProperties(path);
                     }
                 });
             }
@@ -750,6 +751,14 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             pathContainer.setPaddingRelative(pathContainer.getPaddingStart(),
                     pathContainer.getPaddingTop(), barWidth, pathContainer.getPaddingBottom());
         }
+    }
+
+    private void showTreeFileProperties(@NonNull io.github.muntashirakon.io.Path path) {
+        io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment dialog =
+                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment
+                        .getInstance(path.getUri());
+        dialog.show(getChildFragmentManager(),
+                io.github.muntashirakon.AppManager.fm.dialogs.FilePropertiesDialogFragment.TAG);
     }
 
     private void openTreeFile(@NonNull io.github.muntashirakon.io.Path path) {

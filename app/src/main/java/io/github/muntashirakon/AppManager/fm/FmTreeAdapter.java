@@ -55,6 +55,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         void onFolderSelected(@NonNull Uri uri, @NonNull Path path);
         void onFileSelected(@NonNull Path path);
         void onFileLongPress(@NonNull Path path);
+        /** Tap on the branch dot: show details for that folder or file (X-plore style). */
+        void onNodeInfo(@NonNull Path path);
     }
 
     private static final String TAG = "FmTreeAdapter";
@@ -420,8 +422,16 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                         || ((GuideDrawable) old).ownBranch != ownBranch) {
                     guide.setImageDrawable(new GuideDrawable(kind, holder.guideColor, ownBranch));
                 }
+                if (ownBranch) {
+                    guide.setOnClickListener(v -> {
+                        if (mListener != null) mListener.onNodeInfo(node.path);
+                    });
+                } else {
+                    guide.setOnClickListener(null);
+                }
             } else {
                 guide.setVisibility(View.GONE);
+                guide.setOnClickListener(null);
             }
         }
         holder.chevronView.setText(leaf ? "" : (node.expanded ? "▾" : "▸"));
