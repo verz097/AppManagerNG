@@ -408,14 +408,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         boolean leaf = !node.isDir || (node.loaded && node.children.isEmpty());
         // Guide lines are drawn as real vertical/horizontal strokes that fill the full row
         // height (see GuideDrawable), not as centred glyphs which break between rows.
+        int guideLen = node.guides.length();
         for (int i = 0; i < MAX_GUIDES; i++) {
             ImageView guide = holder.guides[i];
-            if (i < node.guides.length()) {
+            if (i < guideLen) {
                 char kind = node.guides.charAt(i);
+                boolean ownBranch = i == guideLen - 1;
                 guide.setVisibility(View.VISIBLE);
                 Drawable old = guide.getDrawable();
-                if (!(old instanceof GuideDrawable) || ((GuideDrawable) old).kind != kind) {
-                    guide.setImageDrawable(new GuideDrawable(kind, holder.guideColor));
+                if (!(old instanceof GuideDrawable) || ((GuideDrawable) old).kind != kind
+                        || ((GuideDrawable) old).ownBranch != ownBranch) {
+                    guide.setImageDrawable(new GuideDrawable(kind, holder.guideColor, ownBranch));
                 }
             } else {
                 guide.setVisibility(View.GONE);
@@ -429,7 +432,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 node.current ? com.google.android.material.R.attr.colorOnPrimaryContainer
                         : com.google.android.material.R.attr.colorOnSurface);
         holder.textView.setTextColor(color);
-        holder.chevronView.setTextColor(color);
+        holder.chevronView.setTextColor(MaterialColors.getColor(holder.chevronView,
+                androidx.appcompat.R.attr.colorAccent,
+                com.google.android.material.R.attr.colorPrimary, Color.GRAY));
         holder.itemView.setBackgroundColor(node.current
                 ? MaterialColors.getColor(holder.itemView,
                         com.google.android.material.R.attr.colorPrimaryContainer)
@@ -703,17 +708,18 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     }
 
     /**
-     * Draws one tree guide column over the full row height: a continuous vertical stroke for
-     * ancestor levels (│), and a vertical half-stroke plus a horizontal elbow (├/└) for the
-     * node's own level. Glyph-based guides only paint at the text baseline, so the line broke
-     * between rows; these drawables join across rows into one continuous line.
+     * X-plore-style guide column: a continuous vertical stroke through the full row height,
+     * a small node dot where this row branches off, an elbow to the chevron, and a rounded
+     * bend for the last child instead of a sharp └ corner.
      */
     private static final class GuideDrawable extends Drawable {
         final char kind;
+        final boolean ownBranch;
         private final Paint paint;
 
-        GuideDrawable(char kind, int color) {
+        GuideDrawable(char kind, int color, boolean ownBranch) {
             this.kind = kind;
+            this.ownBranch = ownBranch;
             paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             paint.setColor(color);
             paint.setStyle(Paint.Style.STROKE);
@@ -727,11 +733,28 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             float half = h / 2f;
             float stroke = Math.max(1f, w / 16f);
             paint.setStrokeWidth(stroke);
-            if (kind == '│') {
+            boolean last = kind == '└';
+            // The vertical line of an ancestor level runs through this row; for the last
+            // child it stops at its dot and bends into the row instead.
+            if (!ownBranch || !last) {
                 canvas.drawLine(x, 0, x, h, paint);
-            } else if (kind == '├' || kind == '└') {
-                canvas.drawLine(x, kind == '├' ? 0 : half, x, h, paint);
-                canvas.drawLine(x, half, w, half, paint);
+            } else {
+                canvas.drawLine(x, 0, x, half, paint);
+            }
+            if (ownBranch) {
+                float dot = Math.max(2f, w / 6f);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(x, half, dot, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawLine(x + dot, half, w, half, paint);
+                if (last) {
+                    // Rounded bend: from the end of the vertical stroke curve down into the
+                    // horizontal branch, the way X-plore closes the last sibling's line.
+                    android.graphics.Path path = new android.graphics.Path();
+                    path.moveTo(x, half);
+                    path.quadTo(x, h - stroke, x + dot, h - stroke);
+                    canvas.drawPath(path, paint);
+                }
             }
         }
 
