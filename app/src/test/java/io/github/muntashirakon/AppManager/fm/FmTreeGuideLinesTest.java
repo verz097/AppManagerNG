@@ -44,9 +44,9 @@ public class FmTreeGuideLinesTest {
         // and append their connector, otherwise the vertical line breaks every row.
         assertEquals("├├", childGuides(node(false, "├"), false));
         assertEquals("├└", childGuides(node(false, "├"), true));
-        // Last parent: its children keep a blank at that level.
-        assertEquals(" └", childGuides(node(true, "└"), false));
-        assertEquals(" └", childGuides(node(true, "└"), true));
+        // Last parent: its children keep the parent's carried connector.
+        assertEquals("└├", childGuides(node(true, "└"), false));
+        assertEquals("└└", childGuides(node(true, "└"), true));
     }
 
     @Test
