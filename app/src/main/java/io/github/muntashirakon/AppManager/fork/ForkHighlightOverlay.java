@@ -2,6 +2,7 @@
 
 package io.github.muntashirakon.AppManager.fork;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -16,6 +17,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -184,6 +186,12 @@ public final class ForkHighlightOverlay {
         private final Activity activity;
         private final float density;
         private boolean enabled;
+        private boolean collapsed;
+        private float dragStartX;
+        private float dragStartY;
+        private int dragStartLeft;
+        private int dragStartTop;
+        private boolean dragging;
 
         OverlayRoot(@NonNull Activity activity) {
             super(activity);
@@ -216,9 +224,95 @@ public final class ForkHighlightOverlay {
             int margin = (int) (12 * density);
             blp.setMargins(margin, margin, 0, (int) (76 * density));
             button.setLayoutParams(blp);
-            button.setOnClickListener(v -> toggle());
+            button.setOnClickListener(v -> {
+                if (collapsed) expandButton();
+                toggle();
+            });
+            button.setOnTouchListener(this::onButtonTouch);
             addView(button);
             postDelayed(this, 300);
+        }
+
+        private boolean onButtonTouch(View v, android.view.MotionEvent event) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    dragStartX = event.getRawX();
+                    dragStartY = event.getRawY();
+                    dragging = false;
+                    ViewGroup parent = (ViewGroup) button.getParent();
+                    if (parent != null && (lp.gravity & Gravity.VERTICAL_GRAVITY_MASK) != Gravity.TOP) {
+                        int[] buttonLoc = new int[2];
+                        int[] parentLoc = new int[2];
+                        button.getLocationOnScreen(buttonLoc);
+                        parent.getLocationOnScreen(parentLoc);
+                        lp.gravity = Gravity.TOP | Gravity.START;
+                        dragStartLeft = buttonLoc[0] - parentLoc[0];
+                        dragStartTop = buttonLoc[1] - parentLoc[1];
+                        lp.leftMargin = dragStartLeft;
+                        lp.topMargin = dragStartTop;
+                        button.setLayoutParams(lp);
+                    } else {
+                        dragStartLeft = lp.leftMargin;
+                        dragStartTop = lp.topMargin;
+                    }
+                    return false; // let the click listener handle a simple tap
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (Math.abs(event.getRawX() - dragStartX) < 6 * density
+                            && Math.abs(event.getRawY() - dragStartY) < 6 * density) {
+                        return false;
+                    }
+                    dragging = true;
+                    parent = (ViewGroup) button.getParent();
+                    if (parent == null) return true;
+                    lp.leftMargin = dragStartLeft + Math.round(event.getRawX() - dragStartX);
+                    lp.topMargin = dragStartTop + Math.round(event.getRawY() - dragStartY);
+                    lp.leftMargin = Math.max(0, Math.min(lp.leftMargin,
+                            parent.getWidth() - button.getWidth()));
+                    lp.topMargin = Math.max(0, Math.min(lp.topMargin,
+                            parent.getHeight() - button.getHeight()));
+                    button.setLayoutParams(lp);
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    if (!dragging) return false;
+                    dragging = false;
+                    snapToEdge();
+                    return true; // consumed: no click after a drag
+                default:
+                    return false;
+            }
+        }
+
+        /** Snap the dragged button to the nearest edge with an overshoot and shrink animation. */
+        private void snapToEdge() {
+            ViewGroup parent = (ViewGroup) button.getParent();
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+            if (parent == null) return;
+            boolean toLeft = lp.leftMargin + button.getWidth() / 2f < parent.getWidth() / 2f;
+            int margin = (int) (12 * density);
+            int target = toLeft ? margin : parent.getWidth() - button.getWidth() - margin;
+            lp.topMargin = Math.max(0, Math.min(lp.topMargin,
+                    parent.getHeight() - button.getHeight()));
+            ValueAnimator animator = ValueAnimator.ofFloat(lp.leftMargin, target);
+            animator.setDuration(360);
+            animator.setInterpolator(new OvershootInterpolator(1.1f));
+            animator.addUpdateListener(animation -> {
+                lp.leftMargin = Math.round((Float) animation.getAnimatedValue());
+                button.setLayoutParams(lp);
+            });
+            animator.start();
+            button.animate().scaleX(0.62f).scaleY(0.62f)
+                    .setDuration(260).setInterpolator(new OvershootInterpolator(1.1f)).start();
+            button.setText("★");
+            collapsed = true;
+        }
+
+        private void expandButton() {
+            collapsed = false;
+            button.setText("★ FORK");
+            button.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                    .setInterpolator(new OvershootInterpolator(1.1f)).start();
         }
 
         private void toggle() {
@@ -277,9 +371,10 @@ public final class ForkHighlightOverlay {
             }
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.START);
+                    Gravity.TOP | Gravity.START);
             int margin = (int) (12 * density);
-            lp.setMargins(margin, margin, 0, popup != null ? 0 : (int) (76 * density));
+            lp.setMargins(margin, popup != null ? margin : getHeight() - (int) (150 * density),
+                    0, 0);
             button.setLayoutParams(lp);
             target.addView(button);
         }
