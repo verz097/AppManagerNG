@@ -128,6 +128,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         }
     }
 
+    private static final String TAG = "FmTreeAdapter";
+    private static final int MAX_GUIDES = 8;
+    private static final SimpleDateFormat DATE_FORMAT =
+            new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
+
+
     private static final class Node {
         @NonNull final Path path;
         @NonNull final String name;
