@@ -128,6 +128,64 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         }
     }
 
+    private static final class Node {
+        @NonNull final Path path;
+        @NonNull final String name;
+        final int depth;
+        final boolean isDir;
+        final boolean isLast;
+        @NonNull final String guides;
+        final long lastModified;
+        boolean expanded;
+        boolean loaded;
+        boolean current;
+        int childFolders = -1;
+        int childFiles = -1;
+        @NonNull final List<Node> children = new ArrayList<>();
+
+        Node(@NonNull Path path, @NonNull String name, int depth, boolean isDir, boolean isLast,
+             @NonNull String guides) {
+            this.path = path;
+            this.name = name;
+            this.depth = depth;
+            this.isDir = isDir;
+            this.isLast = isLast;
+            this.guides = guides;
+            long lm = 0;
+            try {
+                lm = path.lastModified();
+            } catch (Exception ignored) {
+                // date stays blank for unreadable entries
+            }
+            this.lastModified = lm;
+        }
+    }
+
+    @NonNull
+    private static Node makeNode(@Nullable Node parent, @NonNull Path path, boolean isLast) {
+        boolean isDir;
+        try {
+            isDir = path.isDirectory();
+        } catch (Exception e) {
+            isDir = false;
+        }
+        String guides;
+        if (parent == null) {
+            guides = "";
+        } else if (parent.depth == 0) {
+            guides = isLast ? "└" : "├";
+        } else {
+            // The parent's last connector describes how *this* branch hangs off its own
+            // parent; keep it, then add the segment for the current level. Without this the
+            // │ from one level is dropped on entry to the next, so the vertical line breaks
+            // after every row instead of continuing down the branch.
+            guides = parent.guides + (isLast ? "└" : "├");
+        }
+        int depth = parent == null ? 0 : parent.depth + 1;
+        return new Node(path, displayName(path), depth, isDir, isLast, guides);
+    }
+
+
     @NonNull private final List<Node> mNodes = new ArrayList<>();
     @Nullable private final Listener mListener;
     @Nullable private Node mCurrentNode;
