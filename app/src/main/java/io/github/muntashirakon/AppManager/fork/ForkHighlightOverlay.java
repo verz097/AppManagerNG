@@ -99,6 +99,13 @@ public final class ForkHighlightOverlay {
     }
 
     private static boolean sEnabled;
+    @Nullable private static OverlayRoot sCurrent;
+
+    /** Hide the floating button while a modal card is open so it cannot cover its controls. */
+    public static void setFloatingButtonVisible(boolean visible) {
+        if (sCurrent == null) return;
+        sCurrent.button.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
     public static void markMenu(@NonNull Menu menu) {
@@ -196,6 +203,7 @@ public final class ForkHighlightOverlay {
         OverlayRoot(@NonNull Activity activity) {
             super(activity);
             this.activity = activity;
+            sCurrent = this;
             density = getResources().getDisplayMetrics().density;
             fill.setColor(Color.parseColor("#33FF8C00"));
             fill.setStyle(Paint.Style.FILL);
@@ -430,6 +438,7 @@ public final class ForkHighlightOverlay {
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(this);
+            if (sCurrent == this) sCurrent = null;
             super.onDetachedFromWindow();
         }
 
