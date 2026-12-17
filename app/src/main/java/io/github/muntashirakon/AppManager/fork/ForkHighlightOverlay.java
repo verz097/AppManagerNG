@@ -238,6 +238,15 @@ public final class ForkHighlightOverlay {
                 if (collapsed) expandButton();
                 toggle();
             });
+            button.setOnLongClickListener(v -> {
+                java.io.File dump = ForkLogDumper.dumpLogcat(activity);
+                android.widget.Toast.makeText(activity,
+                        activity.getString(dump == null
+                                ? io.github.muntashirakon.AppManager.R.string.fork_log_failed
+                                : io.github.muntashirakon.AppManager.R.string.fork_log_dumped),
+                        android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            });
             button.setOnTouchListener(this::onButtonTouch);
             addView(button);
             postDelayed(this, 300);

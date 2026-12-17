@@ -64,6 +64,15 @@ public class AMExceptionHandler implements Thread.UncaughtExceptionHandler {
     private void report(@NonNull Thread t, @NonNull Throwable e) {
         String report = buildReport(e);
 
+        // Test builds only: put a crash report plus logcat tail where Linux can read it.
+        if (io.github.muntashirakon.AppManager.BuildConfig.FORK_HIGHLIGHT) {
+            try {
+                io.github.muntashirakon.AppManager.fork.ForkLogDumper.dumpCrash(mContext, report);
+            } catch (Throwable ignored) {
+                // Never let the dump interfere with crash reporting.
+            }
+        }
+
         // The local crash sink is opt-in. The notification share remains
         // user-initiated, but private on-disk crash JSON is written only when
         // the user explicitly enables it from Privacy settings.

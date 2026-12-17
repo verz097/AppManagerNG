@@ -5798,4 +5798,6 @@ Components removed: %8$s</string>
     <string name="fm_node_info_unknown">unknown</string>
     <string name="fm_node_info_path">Path: %1$s</string>
     <string name="fm_node_info_modified">Modified: %1$s</string>
+    <string name="fork_log_dumped">Log saved: Download/AppManagerNG-logs</string>
+    <string name="fork_log_failed">Could not save the log</string>
 </resources>
