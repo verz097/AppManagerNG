@@ -144,7 +144,7 @@ public final class ForkHighlightOverlay {
 
     /** Window types used by PopupWindow/PopupMenu; the activity decor uses TYPE_BASE_APPLICATION. */
     @NonNull
-    private static List<ViewGroup> popupRoots() {
+    private static List<ViewGroup> popupRoots(@NonNull Activity activity) {
         List<ViewGroup> popups = new ArrayList<>();
         try {
             Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
@@ -162,11 +162,17 @@ public final class ForkHighlightOverlay {
                     Object view = views.get(i);
                     Object param = params.get(i);
                     if (!(view instanceof ViewGroup) || param == null) continue;
+                    ViewGroup root = (ViewGroup) view;
+                    // Only popups of THIS activity: a stale menu window from another screen
+                    // would steal the button and make it vanish from FM.
+                    Object decorToken = activity.getWindow().getDecorView().getWindowToken();
+                    if (decorToken != null && root.getWindowToken() != decorToken) continue;
+                    if (root.findViewWithTag("fork_highlight_root") != null) continue;
                     Field typeField = param.getClass().getField("type");
                     int type = typeField.getInt(param);
                     // TYPE_APPLICATION_PANEL / SUB_PANEL / APPLICATION_ATTACHED_DIALOG
                     if (type == 1000 || type == 1001 || type == 1010 || type == 1002) {
-                        popups.add((ViewGroup) view);
+                        popups.add(root);
                     }
                 }
             }
@@ -365,7 +371,7 @@ public final class ForkHighlightOverlay {
                 List<ViewGroup> roots = new ArrayList<>();
                 ViewGroup popupRoot = currentPopupRoot();
                 if (popupRoot == null) {
-                    List<ViewGroup> reflected = popupRoots();
+                    List<ViewGroup> reflected = popupRoots(activity);
                     if (!reflected.isEmpty()) popupRoot = reflected.get(reflected.size() - 1);
                 }
                 if (popupRoot != null) roots.add(popupRoot);
@@ -426,11 +432,16 @@ public final class ForkHighlightOverlay {
         private void keepButtonOnTopmostWindow() {
             ViewGroup popup = currentPopupRoot();
             if (popup == null) {
-                List<ViewGroup> reflected = popupRoots();
+                List<ViewGroup> reflected = popupRoots(activity);
                 if (!reflected.isEmpty()) popup = reflected.get(reflected.size() - 1);
             }
             ViewGroup target = popup != null ? popup : this;
             if (button.getParent() == target) return;
+            // If the previous parent was a window that has since gone away, the parent
+            // reference is still non-null: always reattach explicitly.
+            if (popup == null && button.getParent() != null) {
+                ((ViewGroup) button.getParent()).removeView(button);
+            }
             if (button.getParent() instanceof ViewGroup) {
                 ((ViewGroup) button.getParent()).removeView(button);
             }
