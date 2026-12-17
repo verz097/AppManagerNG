@@ -30,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
 
@@ -92,6 +93,7 @@ public final class ForkHighlightOverlay {
         ViewGroup content = activity.findViewById(android.R.id.content);
         if (content == null || content.findViewWithTag("fork_highlight_root") != null) return;
         OverlayRoot root = new OverlayRoot(activity);
+        sOverlays.put(activity, root);
         root.setTag("fork_highlight_root");
         root.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -99,15 +101,12 @@ public final class ForkHighlightOverlay {
     }
 
     private static boolean sEnabled;
-    @Nullable private static OverlayRoot sCurrent;
-    private static boolean sInfoPopupOpen;
+    private static final Map<Activity, OverlayRoot> sOverlays = new WeakHashMap<>();
 
-    /** Hide the floating button while a modal card is open so it cannot cover its controls. */
-    public static void setInfoPopupOpen(boolean open) {
-        sInfoPopupOpen = open;
-        if (sCurrent == null) return;
-        sCurrent.button.setVisibility(open ? View.GONE : View.VISIBLE);
-        if (!open) sCurrent.bringButtonBack();
+    /** Hide the floating button of this activity while its modal card is open. */
+    public static void setInfoPopupOpen(@NonNull Activity activity, boolean open) {
+        OverlayRoot root = sOverlays.get(activity);
+        if (root != null) root.setInfoPopupOpenLocal(open);
     }
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
@@ -196,6 +195,7 @@ public final class ForkHighlightOverlay {
         private final Activity activity;
         private final float density;
         private boolean enabled;
+        private boolean mInfoPopupOpen;
         private boolean collapsed;
         private float dragStartX;
         private float dragStartY;
@@ -206,7 +206,6 @@ public final class ForkHighlightOverlay {
         OverlayRoot(@NonNull Activity activity) {
             super(activity);
             this.activity = activity;
-            sCurrent = this;
             density = getResources().getDisplayMetrics().density;
             fill.setColor(Color.parseColor("#33FF8C00"));
             fill.setStyle(Paint.Style.FILL);
@@ -348,7 +347,7 @@ public final class ForkHighlightOverlay {
         public void run() {
             // Insurance: if a dismiss callback was lost (activity restart, back press), do not
             // leave the floating button invisible after the info card is gone.
-            if (!sInfoPopupOpen && button.getVisibility() != View.VISIBLE) {
+            if (!mInfoPopupOpen && button.getVisibility() != View.VISIBLE) {
                 button.setVisibility(View.VISIBLE);
                 bringButtonBack();
             }
@@ -372,6 +371,12 @@ public final class ForkHighlightOverlay {
                 marksView.invalidate();
             }
             postDelayed(this, 300);
+        }
+
+        private void setInfoPopupOpenLocal(boolean open) {
+            mInfoPopupOpen = open;
+            button.setVisibility(open ? View.GONE : View.VISIBLE);
+            if (!open) bringButtonBack();
         }
 
         private void bringButtonBack() {
@@ -451,7 +456,7 @@ public final class ForkHighlightOverlay {
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(this);
-            if (sCurrent == this) sCurrent = null;
+            sOverlays.remove(activity);
             super.onDetachedFromWindow();
         }
 
