@@ -139,10 +139,12 @@
 
         </LinearLayout>
 
-        <HorizontalScrollView
+        <ScrollView
             android:id="@+id/fm_node_items_content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="320dp"
+            android:fillViewport="false"
+            android:scrollbars="vertical"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -152,9 +154,9 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                tools:text="data/\n├─ sub/\n└─ file" />
+                tools:text="Download/\n├─ sub/\n└─ file" />
 
-        </HorizontalScrollView>
+        </ScrollView>
 
     </LinearLayout>
 

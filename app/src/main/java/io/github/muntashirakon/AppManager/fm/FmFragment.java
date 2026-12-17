@@ -861,11 +861,21 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         });
         int[] location = new int[2];
         anchor.getLocationOnScreen(location);
-        int x = Math.max(8, Math.min(location[0],
-                requireContext().getResources().getDisplayMetrics().widthPixels
-                        - Math.round(120 * getResources().getDisplayMetrics().density)));
-        popup.showAtLocation(anchor, android.view.Gravity.TOP | android.view.Gravity.START,
-                x, location[1]);
+        float density = getResources().getDisplayMetrics().density;
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        int x = Math.max(8, Math.min(location[0], screenWidth - Math.round(120 * density)));
+        // The Items tree can be very long: give the scroll view a bounded height so the popup
+        // never grows past the screen, and lift it above the anchor when there is little room.
+        int available = screenHeight - location[1] - Math.round(24 * density);
+        int itemsHeight = Math.max(Math.round(160 * density),
+                Math.min(Math.round(420 * density), available - Math.round(96 * density)));
+        ViewGroup.LayoutParams itemsParams = itemsContent.getLayoutParams();
+        itemsParams.height = itemsHeight;
+        itemsContent.setLayoutParams(itemsParams);
+        int y = Math.max(Math.round(8 * density),
+                Math.min(location[1], screenHeight - itemsHeight - Math.round(96 * density)));
+        popup.showAtLocation(anchor, android.view.Gravity.TOP | android.view.Gravity.START, x, y);
     }
 
     private void showTreeFileProperties(@NonNull io.github.muntashirakon.io.Path path) {
