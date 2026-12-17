@@ -57,6 +57,7 @@ public final class ForkHighlightOverlay {
         put("файлы", "ФМ форка: дерево/точки");
         put("files", "FM fork tree");
         put("язык", "RU-локализация форка");
+        put("русский", "RU-локализация форка");
         put("language", "RU translations");
         put("просмотр логов", "Просмотр логов");
     }};
@@ -103,19 +104,10 @@ public final class ForkHighlightOverlay {
     private static boolean sEnabled;
     private static final Map<Activity, OverlayRoot> sOverlays = new WeakHashMap<>();
 
-    private static int sInfoPopupTop = -1;
-
     /** Move the floating button above an open info card instead of covering its controls. */
     public static void setInfoPopupOpen(@NonNull Activity activity, boolean open, int popupTop) {
         OverlayRoot root = sOverlays.get(activity);
-        if (root == null) return;
-        if (open) {
-            sInfoPopupTop = popupTop;
-            root.placeButtonAboveCard();
-        } else {
-            sInfoPopupTop = -1;
-            root.restoreButton();
-        }
+        if (root != null) root.setInfoPopupTop(open ? popupTop : -1);
     }
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
@@ -355,7 +347,7 @@ public final class ForkHighlightOverlay {
         public void run() {
             bringButtonBack();
             keepButtonOnTopmostWindow();
-            if (sInfoPopupTop > 0) placeButtonAboveCard();
+            if (mInfoPopupTop > 0) placeButtonAboveCard();
             if (enabled) {
                 marks.clear();
                 int[] rootLoc = new int[2];
@@ -380,6 +372,12 @@ public final class ForkHighlightOverlay {
         private int mSavedLeft;
         private int mSavedTop;
         private boolean mHasSaved;
+        private int mInfoPopupTop = -1;
+
+        private void setInfoPopupTop(int top) {
+            mInfoPopupTop = top;
+            if (top > 0) placeButtonAboveCard(); else restoreButton();
+        }
 
         private void placeButtonAboveCard() {
             if (!mHasSaved) {
@@ -390,7 +388,9 @@ public final class ForkHighlightOverlay {
             }
             button.setVisibility(View.VISIBLE);
             int margin = (int) (12 * density);
-            int y = Math.max(margin, sInfoPopupTop - button.getHeight() - margin);
+            // Never hide the button behind the toolbar: keep it below the app bar.
+            int y = Math.max(Math.round(72 * density),
+                    mInfoPopupTop - button.getHeight() - margin);
             placeButton(margin, y);
         }
 
