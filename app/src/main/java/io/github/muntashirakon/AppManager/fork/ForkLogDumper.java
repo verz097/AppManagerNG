@@ -29,17 +29,19 @@ public final class ForkLogDumper {
 
     @Nullable
     public static File dumpCrash(@NonNull Context context, @NonNull String report) {
-        return write("crash", report + "\n\n---- logcat (tail) ----\n" + readLogcat());
+        return write("crash", report + "\n\n---- logcat (tail) ----\n" + readLogcat(context));
     }
 
     @Nullable
     public static File dumpLogcat(@NonNull Context context) {
-        return write("logcat", readLogcat());
+        return write("logcat", readLogcat(context));
     }
 
-    private static String readLogcat() {
+    private static String readLogcat(@NonNull Context context) {
         StringBuilder out = new StringBuilder();
         Process process = null;
+        java.util.Set<String> pids = ownPids(context);
+        String pkg = io.github.muntashirakon.AppManager.BuildConfig.APPLICATION_ID;
         try {
             // dumpAndExit=true adds logcat -d, so the dump terminates by itself.
             process = io.github.muntashirakon.AppManager.compat.ProcessCompat.exec(
@@ -47,9 +49,11 @@ public final class ForkLogDumper {
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(process.getInputStream()), 8192)) {
                 String line;
-                int lines = 0;
-                while ((line = reader.readLine()) != null && lines++ < 4000) {
+                int kept = 0;
+                while ((line = reader.readLine()) != null && kept < 4000) {
+                    if (!isOurLine(line, pkg, pids)) continue;
                     out.append(line).append('\n');
+                    kept++;
                 }
             }
         } catch (Throwable e) {
@@ -58,6 +62,56 @@ public final class ForkLogDumper {
             if (process != null) process.destroy();
         }
         return out.toString();
+    }
+
+    @NonNull
+    private static java.util.Set<String> ownPids(@NonNull Context context) {
+        java.util.Set<String> pids = new java.util.HashSet<>();
+        pids.add(String.valueOf(android.os.Process.myPid()));
+        try {
+            android.app.ActivityManager manager = (android.app.ActivityManager)
+                    context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (manager != null) {
+                for (android.app.ActivityManager.RunningAppProcessInfo info
+                        : manager.getRunningAppProcesses()) {
+                    if (info.processName.startsWith(
+                            io.github.muntashirakon.AppManager.BuildConfig.APPLICATION_ID)) {
+                        pids.add(String.valueOf(info.pid));
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // The current process is always in the set; that is enough for most dumps.
+        }
+        return pids;
+    }
+
+    private static boolean isOurLine(@NonNull String line, @NonNull String pkg,
+                                     @NonNull java.util.Set<String> pids) {
+        String lower = line.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains(pkg.toLowerCase(java.util.Locale.ROOT))) return true;
+        // threadtime: "MM-DD HH:MM:SS.mmm PID TID LEVEL TAG: message"
+        String[] parts = line.split("\\s+");
+        return parts.length > 2 && pids.contains(parts[2]);
+    }
+
+    /** Remove previously dumped logs when the marker created by the agent is present. */
+    public static void clearIfRequested(@NonNull Context context) {
+        try {
+            File dir = new File(Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS), DIR);
+            File marker = new File(dir, "CLEAR_NOW");
+            if (!marker.exists()) return;
+            File[] files = dir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (file.getName().endsWith(".txt")) file.delete();
+                }
+            }
+            marker.delete();
+        } catch (Throwable ignored) {
+            // Best effort only.
+        }
     }
 
     @Nullable

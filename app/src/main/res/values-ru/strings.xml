@@ -6006,4 +6006,5 @@
     <string name="fm_node_info_modified">Изменено: %1$s</string>
     <string name="fork_log_dumped">Лог сохранён: Download/AppManagerNG-logs</string>
     <string name="fork_log_failed">Не удалось сохранить лог</string>
+    <string name="fm_system_root">Корень системы</string>
 </resources>

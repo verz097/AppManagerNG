@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.StorageUtils;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
@@ -710,6 +711,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     private static List<RootEntry> collectRoots(@NonNull Context ctx, @NonNull Path current) {
         List<RootEntry> roots = new ArrayList<>();
         Set<String> seen = new HashSet<>();
+        // With root/Shizuku/ADB the whole filesystem is reachable: expose / as a tree root so
+        // /data, /system and other closed partitions can be browsed like any other source.
+        if (Ops.hasRoot() || Ops.isShizuku() || Ops.isAdb()) {
+            roots.add(new RootEntry(Paths.get("/"), ctx.getString(R.string.fm_system_root), true));
+            seen.add("/");
+        }
         try {
             ArrayMap<String, Uri> locations = StorageUtils.getAllStorageLocations(ctx);
             for (int i = 0; i < locations.size(); i++) {
@@ -747,6 +754,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         String rootPath = root.getFilePath();
         String currentPath = current.getFilePath();
         if (rootPath != null && currentPath != null) {
+            if ("/".equals(rootPath)) return currentPath.startsWith("/");
             return currentPath.equals(rootPath) || currentPath.startsWith(rootPath + "/");
         }
         String rootUri = root.getUri().toString();
