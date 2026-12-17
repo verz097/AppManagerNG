@@ -440,10 +440,13 @@ private void onGroupClick(@NonNull Context context, @NonNull AppDetailsViewModel
         }
         Intent intent = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.component_relations))
                 .putExtra(Intent.EXTRA_TEXT, text.toString());
-        context.startActivity(Intent.createChooser(intent,
-                context.getString(R.string.component_relations)));
+        Intent chooser = Intent.createChooser(intent,
+                context.getString(R.string.component_relations));
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(chooser);
     }
 
     @Override
