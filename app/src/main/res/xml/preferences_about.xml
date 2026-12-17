@@ -39,6 +39,16 @@
         app:iconSpaceReserved="false" />
 
     <io.github.muntashirakon.preference.HyperlinkPreference
+        app:title="@string/fork_repository"
+        app:summary="@string/fork_repository_links"
+        app:iconSpaceReserved="false" />
+
+    <io.github.muntashirakon.preference.HyperlinkPreference
+        app:title="@string/fork_author"
+        app:summary="@string/fork_author_links"
+        app:iconSpaceReserved="false" />
+
+    <io.github.muntashirakon.preference.HyperlinkPreference
         app:title="@string/community"
         app:summary="@string/community_links"
         app:iconSpaceReserved="false" />

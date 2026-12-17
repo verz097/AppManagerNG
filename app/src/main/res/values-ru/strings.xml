@@ -707,6 +707,8 @@
     </plurals>
     <string name="install">Установить</string>
     <string name="update">Обновить</string>
+    <string name="fork_repository">Репозиторий форка</string>
+    <string name="fork_author">Автор сборки</string>
     <string name="source_code">Исходный код</string>
     <string name="source_code_links"><a href="https://github.com/MuntashirAkon/AppManager">GitHub</a> - <a href="https://gitlab.com/muntashir/AppManager">GitLab</a> - <a href="https://0xacab.org/muntashir/AppManager">Riseup</a> - <a href="https://codeberg.org/muntashir/AppManager">Codeberg</a></string>
     <string name="community">Сообщество</string>

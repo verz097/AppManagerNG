@@ -908,6 +908,10 @@
     <string name="update">Update</string>
     <string name="source_code">Source code</string>
     <string name="source_code_links" translatable="false"><a href="https://github.com/SysAdminDoc/AppManagerNG">GitHub</a></string>
+    <string name="fork_repository">Fork repository</string>
+    <string name="fork_repository_links" translatable="false"><a href="https://github.com/verz097/AppManagerNG">github.com/verz097/AppManagerNG</a></string>
+    <string name="fork_author">Fork author</string>
+    <string name="fork_author_links" translatable="false"><a href="https://github.com/verz097">verz097</a></string>
     <string name="community">Community</string>
     <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> •
         <a href="https://t.me/AppManagerChannel">Telegram</a> •
