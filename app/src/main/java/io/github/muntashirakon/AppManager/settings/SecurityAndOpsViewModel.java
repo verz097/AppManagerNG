@@ -124,7 +124,10 @@ public class SecurityAndOpsViewModel extends AndroidViewModel implements Ops.Adb
     public void setModeOfOps() {
         // Any dialog on screen has been answered by now
         mStatusDialogs.clear();
-        long attemptId = beginStartupInitAttempt();
+        // Optional: do not run the startup mode check UI (45 s timeout and recovery menu).
+        // Ops still initialises in the background, but no blocking state is published.
+        boolean skipCheck = Prefs.PrivilegeMode.isStartupCheckSkipped();
+        long attemptId = skipCheck ? -1 : beginStartupInitAttempt();
         mExecutor.submit(() -> {
             // Migration
             long thisVersion = BuildConfig.VERSION_CODE;
@@ -144,11 +147,15 @@ public class SecurityAndOpsViewModel extends AndroidViewModel implements Ops.Adb
                 Log.d(TAG, "End migration");
             }
             // Ops
-            postStartupInitStage(attemptId, StartupInitState.Stage.OPS_INIT, null);
+            if (attemptId >= 0) {
+                postStartupInitStage(attemptId, StartupInitState.Stage.OPS_INIT, null);
+            }
             Log.d(TAG, "Before Ops::init");
             int status = Ops.init(getApplication(), false);
             Log.d(TAG, "After Ops::init");
-            postStartupInitStatus(attemptId, status, null);
+            if (attemptId >= 0) {
+                postStartupInitStatus(attemptId, status, null);
+            }
         });
     }
 

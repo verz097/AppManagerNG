@@ -253,6 +253,16 @@ public final class Prefs {
         }
     }
 
+    public static final class PrivilegeMode {
+        public static boolean isStartupCheckSkipped() {
+            return AppPref.getBoolean(AppPref.PrefKey.PREF_SKIP_STARTUP_MODE_CHECK_BOOL);
+        }
+
+        public static void setStartupCheckSkipped(boolean skipped) {
+            AppPref.set(AppPref.PrefKey.PREF_SKIP_STARTUP_MODE_CHECK_BOOL, skipped);
+        }
+    }
+
     public static final class Experience {
         public static boolean isGuidedModeEnabled() {
             return AppPref.getBoolean(AppPref.PrefKey.PREF_GUIDED_MODE_BOOL);

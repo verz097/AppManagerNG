@@ -6007,4 +6007,6 @@
     <string name="fork_log_dumped">Лог сохранён: Download/AppManagerNG-logs</string>
     <string name="fork_log_failed">Не удалось сохранить лог</string>
     <string name="fm_system_root">Корень системы</string>
+    <string name="skip_startup_mode_check_title">Не проверять режим при запуске</string>
+    <string name="skip_startup_mode_check_summary">Не показывать проверку привилегий 45 секунд и меню восстановления при старте. Привилегии всё равно инициализируются в фоне.</string>
 </resources>

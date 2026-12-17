@@ -99,6 +99,13 @@
         app:title="@string/advanced_protection"
         app:iconSpaceReserved="false" />
 
+    <androidx.preference.SwitchPreferenceCompat
+        app:key="skip_startup_mode_check"
+        app:title="@string/skip_startup_mode_check_title"
+        app:summary="@string/skip_startup_mode_check_summary"
+        app:defaultValue="false"
+        app:iconSpaceReserved="false" />
+
     <Preference
         android:fragment="io.github.muntashirakon.AppManager.settings.ModeDoctorPreferences"
         app:key="privilege_health_mode_doctor"

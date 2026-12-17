@@ -5807,4 +5807,6 @@ Components removed: %8$s</string>
     <string name="fork_log_dumped">Log saved: Download/AppManagerNG-logs</string>
     <string name="fork_log_failed">Could not save the log</string>
     <string name="fm_system_root">System root</string>
+    <string name="skip_startup_mode_check_title">Skip startup mode check</string>
+    <string name="skip_startup_mode_check_summary">Do not show the 45-second privilege check and recovery menu on startup. Privileges are still initialised in the background.</string>
 </resources>
