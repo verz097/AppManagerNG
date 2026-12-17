@@ -875,9 +875,9 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         itemsContent.setLayoutParams(itemsParams);
         int y = Math.max(Math.round(8 * density),
                 Math.min(location[1], screenHeight - itemsHeight - Math.round(96 * density)));
-        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.setFloatingButtonVisible(false);
+        io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.setInfoPopupOpen(true);
         popup.setOnDismissListener(() ->
-                io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.setFloatingButtonVisible(true));
+                io.github.muntashirakon.AppManager.fork.ForkHighlightOverlay.setInfoPopupOpen(false));
         popup.showAtLocation(anchor, android.view.Gravity.TOP | android.view.Gravity.START, x, y);
     }
 

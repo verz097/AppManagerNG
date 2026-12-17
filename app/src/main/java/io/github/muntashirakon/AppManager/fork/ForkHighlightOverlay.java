@@ -100,11 +100,14 @@ public final class ForkHighlightOverlay {
 
     private static boolean sEnabled;
     @Nullable private static OverlayRoot sCurrent;
+    private static boolean sInfoPopupOpen;
 
     /** Hide the floating button while a modal card is open so it cannot cover its controls. */
-    public static void setFloatingButtonVisible(boolean visible) {
+    public static void setInfoPopupOpen(boolean open) {
+        sInfoPopupOpen = open;
         if (sCurrent == null) return;
-        sCurrent.button.setVisibility(visible ? View.VISIBLE : View.GONE);
+        sCurrent.button.setVisibility(open ? View.GONE : View.VISIBLE);
+        if (!open) sCurrent.bringButtonBack();
     }
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
@@ -343,6 +346,12 @@ public final class ForkHighlightOverlay {
 
         @Override
         public void run() {
+            // Insurance: if a dismiss callback was lost (activity restart, back press), do not
+            // leave the floating button invisible after the info card is gone.
+            if (!sInfoPopupOpen && button.getVisibility() != View.VISIBLE) {
+                button.setVisibility(View.VISIBLE);
+                bringButtonBack();
+            }
             keepButtonOnTopmostWindow();
             if (enabled) {
                 marks.clear();
@@ -363,6 +372,10 @@ public final class ForkHighlightOverlay {
                 marksView.invalidate();
             }
             postDelayed(this, 300);
+        }
+
+        private void bringButtonBack() {
+            if (button.getParent() == null) addView(button);
         }
 
         /** Move the FORK button into an open menu's window so tapping it does not close the menu. */
