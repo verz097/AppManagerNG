@@ -55,7 +55,7 @@
 
     <Preference
         app:key="website"
-        app:title="@string/website"
+        app:title="@string/fork_4pda_profile"
         app:iconSpaceReserved="false" />
 
     <Preference

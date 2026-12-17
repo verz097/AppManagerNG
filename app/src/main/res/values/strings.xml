@@ -912,6 +912,8 @@
     <string name="fork_repository_links" translatable="false"><a href="https://github.com/verz097/AppManagerNG">github.com/verz097/AppManagerNG</a></string>
     <string name="fork_author">Fork author</string>
     <string name="fork_author_links" translatable="false"><a href="https://github.com/verz097">verz097</a></string>
+    <string name="fork_4pda_profile">4PDA profile</string>
+    <string name="fork_4pda_profile_url" translatable="false">https://4pda.to/forum/index.php?showuser=12693731</string>
     <string name="community">Community</string>
     <string name="community_links"><a href="https://matrix.to/#/#appmanager:matrix.org">Matrix</a> •
         <a href="https://t.me/AppManagerChannel">Telegram</a> •

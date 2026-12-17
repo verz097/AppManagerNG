@@ -73,7 +73,7 @@ public class AboutPreferences extends PreferenceFragment {
         // Website
         ((Preference) Objects.requireNonNull(findPreference("website")))
                 .setOnPreferenceClickListener(preference -> {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.website_message)));
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.fork_4pda_profile_url)));
                     startActivity(intent);
                     return true;
                 });
