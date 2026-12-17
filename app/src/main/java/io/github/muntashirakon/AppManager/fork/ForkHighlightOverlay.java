@@ -103,10 +103,19 @@ public final class ForkHighlightOverlay {
     private static boolean sEnabled;
     private static final Map<Activity, OverlayRoot> sOverlays = new WeakHashMap<>();
 
-    /** Hide the floating button of this activity while its modal card is open. */
-    public static void setInfoPopupOpen(@NonNull Activity activity, boolean open) {
+    private static int sInfoPopupTop = -1;
+
+    /** Move the floating button above an open info card instead of covering its controls. */
+    public static void setInfoPopupOpen(@NonNull Activity activity, boolean open, int popupTop) {
         OverlayRoot root = sOverlays.get(activity);
-        if (root != null) root.setInfoPopupOpenLocal(open);
+        if (root == null) return;
+        if (open) {
+            sInfoPopupTop = popupTop;
+            root.placeButtonAboveCard();
+        } else {
+            sInfoPopupTop = -1;
+            root.restoreButton();
+        }
     }
 
     /** Called from menu preparation: badges fork entries directly in the popup menu itself. */
@@ -195,7 +204,6 @@ public final class ForkHighlightOverlay {
         private final Activity activity;
         private final float density;
         private boolean enabled;
-        private boolean mInfoPopupOpen;
         private boolean collapsed;
         private float dragStartX;
         private float dragStartY;
@@ -345,13 +353,9 @@ public final class ForkHighlightOverlay {
 
         @Override
         public void run() {
-            // Insurance: if a dismiss callback was lost (activity restart, back press), do not
-            // leave the floating button invisible after the info card is gone.
-            if (!mInfoPopupOpen && button.getVisibility() != View.VISIBLE) {
-                button.setVisibility(View.VISIBLE);
-                bringButtonBack();
-            }
+            bringButtonBack();
             keepButtonOnTopmostWindow();
+            if (sInfoPopupTop > 0) placeButtonAboveCard();
             if (enabled) {
                 marks.clear();
                 int[] rootLoc = new int[2];
@@ -373,10 +377,35 @@ public final class ForkHighlightOverlay {
             postDelayed(this, 300);
         }
 
-        private void setInfoPopupOpenLocal(boolean open) {
-            mInfoPopupOpen = open;
-            button.setVisibility(open ? View.GONE : View.VISIBLE);
-            if (!open) bringButtonBack();
+        private int mSavedLeft;
+        private int mSavedTop;
+        private boolean mHasSaved;
+
+        private void placeButtonAboveCard() {
+            if (!mHasSaved) {
+                FrameLayout.LayoutParams saved = (FrameLayout.LayoutParams) button.getLayoutParams();
+                mSavedLeft = saved.leftMargin;
+                mSavedTop = saved.topMargin;
+                mHasSaved = true;
+            }
+            button.setVisibility(View.VISIBLE);
+            int margin = (int) (12 * density);
+            int y = Math.max(margin, sInfoPopupTop - button.getHeight() - margin);
+            placeButton(margin, y);
+        }
+
+        private void restoreButton() {
+            button.setVisibility(View.VISIBLE);
+            if (mHasSaved) placeButton(mSavedLeft, mSavedTop);
+            mHasSaved = false;
+        }
+
+        private void placeButton(int left, int top) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.leftMargin = left;
+            lp.topMargin = top;
+            button.setLayoutParams(lp);
         }
 
         private void bringButtonBack() {
