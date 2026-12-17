@@ -30,6 +30,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.PopupWindow;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -686,6 +687,12 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                                            @NonNull View anchor) {
                         showNodeInfoPopup(info, anchor);
                     }
+
+                    @Override
+                    public void onNodeContextMenu(@NonNull io.github.muntashirakon.io.Path path,
+                                                  @NonNull View anchor) {
+                        showNodeContextMenu(path, anchor);
+                    }
                 });
             }
             if (mRecyclerView != null) {
@@ -760,6 +767,46 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         }
     }
 
+    /** X-plore-style context menu on a long press: Properties opens the full properties card. */
+    private void showNodeContextMenu(@NonNull io.github.muntashirakon.io.Path path,
+                                     @NonNull View anchor) {
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
+        menu.inflate(R.menu.fm_tree_node_actions);
+        menu.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_tree_properties) {
+                showTreeFileProperties(path);
+            } else if (id == R.id.action_tree_open) {
+                if (path.isDirectory()) {
+                    mModel.loadFiles(path.getUri());
+                } else {
+                    openTreeFile(path);
+                }
+            } else if (id == R.id.action_tree_rename) {
+                RenameDialogFragment dialog = RenameDialogFragment.getInstance(path.getName(),
+                        (prefix, extension) -> showBatchRenamePreview(
+                                java.util.Collections.singletonList(path), prefix, extension));
+                dialog.show(getChildFragmentManager(), RenameDialogFragment.TAG);
+            } else if (id == R.id.action_tree_copy) {
+                mTreeAdapter.setCheckedSole(path);
+                barCopy(false);
+            } else if (id == R.id.action_tree_move) {
+                mTreeAdapter.setCheckedSole(path);
+                barCopy(true);
+            } else if (id == R.id.action_tree_delete) {
+                mTreeAdapter.setCheckedSole(path);
+                barDeleteChecked();
+            } else if (id == R.id.action_tree_share) {
+                mTreeAdapter.setCheckedSole(path);
+                barShareChecked();
+            } else {
+                return false;
+            }
+            return true;
+        });
+        menu.show();
+    }
+
     /** Anchored, compact folder/file info card, X-plore style, for a tap on a tree dot. */
     private void showNodeInfoPopup(@NonNull FmTreeAdapter.NodeInfo info, @NonNull View anchor) {
         View content = LayoutInflater.from(requireContext())
@@ -774,8 +821,8 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
         View itemsTab = content.findViewById(R.id.fm_node_tab_items);
         View folderContent = content.findViewById(R.id.fm_node_folder_content);
         View itemsContent = content.findViewById(R.id.fm_node_items_content);
-        folderCount.setText(String.valueOf(Math.max(0, info.folders)));
-        fileCount.setText(String.valueOf(Math.max(0, info.files)));
+        folderCount.setText(String.valueOf(info.folders));
+        fileCount.setText(String.valueOf(info.files));
         String size = info.size < 0 ? getString(R.string.fm_node_info_unknown)
                 : Formatter.formatShortFileSize(requireContext(), info.size);
         sizeView.setText(getString(R.string.fm_node_info_size, size));
@@ -786,13 +833,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                 info.modified > 0 ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",
                         java.util.Locale.getDefault()).format(new java.util.Date(info.modified))
                         : getString(R.string.fm_node_info_unknown)));
-        StringBuilder tree = new StringBuilder(info.name).append("/\n");
-        for (int i = 0; i < info.children.size(); i++) {
-            boolean last = i == info.children.size() - 1;
-            tree.append(last ? "└─ " : "├─ ").append(info.children.get(i));
-            if (i < info.children.size() - 1) tree.append('\n');
-        }
-        childrenView.setText(tree.toString());
+        childrenView.setText(info.treeText);
         Runnable showFolder = () -> {
             folderContent.setVisibility(View.VISIBLE);
             itemsContent.setVisibility(View.GONE);

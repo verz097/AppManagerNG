@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_tree_properties"
+        android:title="@string/file_properties" />
+    <item
+        android:id="@+id/action_tree_open"
+        android:title="@string/open" />
+    <item
+        android:id="@+id/action_tree_rename"
+        android:title="@string/rename" />
+    <item
+        android:id="@+id/action_tree_copy"
+        android:title="@string/copy" />
+    <item
+        android:id="@+id/action_tree_move"
+        android:title="@string/fm_bar_move" />
+    <item
+        android:id="@+id/action_tree_delete"
+        android:title="@string/delete" />
+    <item
+        android:id="@+id/action_tree_share"
+        android:title="@string/share" />
+</menu>

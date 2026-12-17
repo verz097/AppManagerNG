@@ -57,9 +57,11 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         void onFileLongPress(@NonNull Path path);
         /** Tap on the branch dot: show a compact info popup anchored to the dot. */
         void onNodeInfo(@NonNull NodeInfo info, @NonNull View anchor);
+        /** Long press on a tree row: X-plore-style context menu. */
+        void onNodeContextMenu(@NonNull Path path, @NonNull View anchor);
     }
 
-    /** Compact data for the dot popup, gathered when the node is bound. */
+    /** Compact data for the dot popup: a recursively expanded tree with total counts. */
     public static final class NodeInfo {
         @NonNull public final Path path;
         @NonNull public final String name;
@@ -68,14 +70,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         public final int files;
         public final long size;
         public final long modified;
-        @NonNull public final List<String> children;
+        @NonNull public final String treeText;
+
+        private static final int MAX_DEPTH = 6;
+        private static final int MAX_ENTRIES = 300;
 
         NodeInfo(@NonNull Node node) {
             path = node.path;
             name = node.name;
             directory = node.isDir;
-            folders = node.childFolders;
-            files = node.childFiles;
+            final int[] counts = new int[2]; // recursive folders, files
+            final boolean[] truncated = new boolean[1];
             modified = node.lastModified;
             long sizeValue = -1;
             try {
@@ -84,79 +89,43 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 // unreadable entry: size stays unknown
             }
             size = sizeValue;
-            List<String> names = new ArrayList<>();
-            if (node.loaded) {
-                for (Node child : node.children) names.add(child.name);
-            } else {
-                for (Path child : listEntries(node.path)) {
-                    String n = child.getName();
-                    names.add(n == null || n.isEmpty() ? displayName(child) : n);
+            StringBuilder text = new StringBuilder(name).append(directory ? "/" : "");
+            if (directory) {
+                appendTree(node.path, "", 0, text, counts, truncated);
+                if (truncated[0]) text.append("\n… (дальше не показано)");
+            }
+            treeText = text.toString();
+            folders = counts[0];
+            files = counts[1];
+        }
+
+        private static void appendTree(@NonNull Path dir, @NonNull String prefix, int depth,
+                                       @NonNull StringBuilder out, @NonNull int[] counts,
+                                       @NonNull boolean[] truncated) {
+            List<Path> entries = listEntries(dir);
+            for (int i = 0; i < entries.size(); i++) {
+                if (counts[0] + counts[1] >= MAX_ENTRIES) {
+                    truncated[0] = true;
+                    return;
+                }
+                Path child = entries.get(i);
+                boolean last = i == entries.size() - 1;
+                String name = displayName(child);
+                boolean isDir = false;
+                try {
+                    isDir = child.isDirectory();
+                } catch (Exception ignored) {
+                    // unreadable entry is shown as a file
+                }
+                if (isDir) counts[0]++; else counts[1]++;
+                out.append('\n').append(prefix).append(last ? "└─ " : "├─ ").append(name)
+                        .append(isDir ? "/" : "");
+                if (isDir && depth < MAX_DEPTH) {
+                    appendTree(child, prefix + (last ? "   " : "│  "), depth + 1,
+                            out, counts, truncated);
                 }
             }
-            children = names;
         }
-    }
-
-    private static final String TAG = "FmTreeAdapter";
-    private static final int MAX_GUIDES = 8;
-    private static final SimpleDateFormat DATE_FORMAT =
-            new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
-
-    private static final class Node {
-        @NonNull final Path path;
-        @NonNull final String name;
-        final int depth;
-        final boolean isDir;
-        final boolean isLast;
-        @NonNull final String guides;
-        final long lastModified;
-        boolean expanded;
-        boolean loaded;
-        boolean current;
-        int childFolders = -1;
-        int childFiles = -1;
-        @NonNull final List<Node> children = new ArrayList<>();
-
-        Node(@NonNull Path path, @NonNull String name, int depth, boolean isDir, boolean isLast,
-             @NonNull String guides) {
-            this.path = path;
-            this.name = name;
-            this.depth = depth;
-            this.isDir = isDir;
-            this.isLast = isLast;
-            this.guides = guides;
-            long lm = 0;
-            try {
-                lm = path.lastModified();
-            } catch (Exception ignored) {
-                // date stays blank for unreadable entries
-            }
-            this.lastModified = lm;
-        }
-    }
-
-    @NonNull
-    private static Node makeNode(@Nullable Node parent, @NonNull Path path, boolean isLast) {
-        boolean isDir;
-        try {
-            isDir = path.isDirectory();
-        } catch (Exception e) {
-            isDir = false;
-        }
-        String guides;
-        if (parent == null) {
-            guides = "";
-        } else if (parent.depth == 0) {
-            guides = isLast ? "└" : "├";
-        } else {
-            // The parent's last connector describes how *this* branch hangs off its own
-            // parent; keep it, then add the segment for the current level. Without this the
-            // │ from one level is dropped on entry to the next, so the vertical line breaks
-            // after every row instead of continuing down the branch.
-            guides = parent.guides + (isLast ? "└" : "├");
-        }
-        int depth = parent == null ? 0 : parent.depth + 1;
-        return new Node(path, displayName(path), depth, isDir, isLast, guides);
     }
 
     @NonNull private final List<Node> mNodes = new ArrayList<>();
@@ -177,6 +146,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     @NonNull
     public List<Path> getCheckedPaths() {
         return new ArrayList<>(mChecked.values());
+    }
+
+    public void setCheckedSole(@NonNull Path path) {
+        mChecked.clear();
+        mChecked.put(path.getUri().toString(), path);
+        notifyDataSetChanged();
     }
 
     public void clearChecked() {
@@ -524,12 +499,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             }
         });
         holder.itemView.setOnLongClickListener(v -> {
-            if (node.isDir) {
-                int at = holder.getBindingAdapterPosition();
-                if (at >= 0 && !leaf) toggle(node, at);
-            } else if (mListener != null) {
-                mListener.onFileLongPress(node.path);
-            }
+            if (mListener != null) mListener.onNodeContextMenu(node.path, v);
             return true;
         });
     }
