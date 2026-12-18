@@ -151,7 +151,28 @@ public class SecurityAndOpsViewModel extends AndroidViewModel implements Ops.Adb
                 postStartupInitStage(attemptId, StartupInitState.Stage.OPS_INIT, null);
             }
             Log.d(TAG, "Before Ops::init");
-            int status = Ops.init(getApplication(), false);
+            java.util.concurrent.Future<Integer> initFuture = mExecutor.submit(
+                    () -> Ops.init(getApplication(), false));
+            if (skipCheck) {
+                // The splash screen waits for an authentication status. When the privileged
+                // server cannot answer (e.g. a stale ADB/wireless-debugging mode), Ops.init may
+                // never return: unblock the UI after a short grace period.
+                int status;
+                try {
+                    status = initFuture.get(12, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    status = Ops.STATUS_FAILURE_SERVER_UNRESPONSIVE;
+                }
+                Log.d(TAG, "After Ops::init (" + status + ")");
+                publishAuthenticationStatus(status);
+                return;
+            }
+            int status;
+            try {
+                status = initFuture.get();
+            } catch (Exception e) {
+                status = Ops.STATUS_FAILURE_SERVER_UNRESPONSIVE;
+            }
             Log.d(TAG, "After Ops::init");
             if (attemptId >= 0) {
                 postStartupInitStatus(attemptId, status, null);
