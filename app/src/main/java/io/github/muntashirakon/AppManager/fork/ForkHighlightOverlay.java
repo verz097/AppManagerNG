@@ -92,6 +92,7 @@ public final class ForkHighlightOverlay {
     public static void install(@NonNull Activity activity) {
         if (!BuildConfig.FORK_HIGHLIGHT) return;
         ForkLogDumper.clearIfRequested(activity);
+        ForkSelfTest.runOnceAfterUpdate(activity.getApplicationContext());
         ViewGroup content = activity.findViewById(android.R.id.content);
         if (content == null || content.findViewWithTag("fork_highlight_root") != null) return;
         OverlayRoot root = new OverlayRoot(activity);

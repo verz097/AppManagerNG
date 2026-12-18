@@ -767,6 +767,7 @@ public class AppPref {
             case PREF_BACKUP_SCHEDULE_LAST_SKIPPED_STR:
             case PREF_BACKUP_SCHEDULE_LAST_ORIGIN_STR:
             case PREF_FM_FOLDER_OPTIONS_STR:
+            case PREF_FORK_SELFTEST_VERSION_STR:
                 return "";
             case PREF_FM_SMALI_COMMENT_LEVEL_STR:
                 return SmaliDecodeOptions.DEFAULT_COMMENT_LEVEL;

@@ -29,12 +29,19 @@ public final class ForkLogDumper {
 
     @Nullable
     public static File dumpCrash(@NonNull Context context, @NonNull String report) {
-        return write("crash", report + "\n\n---- logcat (tail) ----\n" + readLogcat(context));
+        // Write the stack trace FIRST: reading logcat during a crash can hang in the
+        // privileged shell, and the process is killed a moment later — that would leave no file.
+        File file = write("crash", report);
+        return file;
     }
 
     @Nullable
     public static File dumpLogcat(@NonNull Context context) {
         return write("logcat", readLogcat(context));
+    }
+
+    public static String dumpToString(@NonNull Context context) {
+        return readLogcat(context);
     }
 
     private static String readLogcat(@NonNull Context context) {
@@ -115,6 +122,10 @@ public final class ForkLogDumper {
     }
 
     @Nullable
+    public static File writeReport(@NonNull String prefix, @NonNull String text) {
+        return write(prefix, text);
+    }
+
     private static File write(@NonNull String prefix, @NonNull String text) {
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.getDefault()).format(new Date());
         File dir = new File(Environment.getExternalStoragePublicDirectory(
