@@ -104,8 +104,8 @@ public class ModeDoctorPreferences extends PreferenceFragment {
 
         for (PrivilegeModeDoctor.Probe probe : report.probes) {
             Preference preference = newPreference(context,
-                    probe.status + " - " + probe.name,
-                    getProbeSummary(probe),
+                    localizeDisplay(probe.status + " - " + probe.name),
+                    localizeDisplay(getProbeSummary(probe)),
                     probe.fixTarget != null);
             if (probe.fixTarget != null) {
                 preference.setOnPreferenceClickListener(pref -> {
@@ -129,6 +129,59 @@ public class ModeDoctorPreferences extends PreferenceFragment {
         preference.setSelectable(selectable);
         preference.setIconSpaceReserved(false);
         return preference;
+    }
+
+    /** The doctor report is also used for GitHub issues, so its raw text stays English. */
+    @NonNull
+    private String localizeDisplay(@NonNull String text) {
+        if (!java.util.Locale.getDefault().getLanguage().startsWith("ru")) return text;
+        String out = text;
+        String[][] pairs = {
+                {"Change Settings > Operating mode", "Измените Настройки > Режим работы"},
+                {"if the inferred mode is not what you intended", "если определённый режим не совпадает с нужным"},
+                {"Authorize AppManagerNG in Shizuku, then rerun the doctor.",
+                        "Разрешите AppManagerNG в Shizuku и повторите проверку."},
+                {"Start Shizuku/Sui, then rerun the doctor.",
+                        "Запустите Shizuku/Sui и повторите проверку."},
+                {"No action needed unless this device should be using Sui.",
+                        "Действий не требуется, если устройство не должно использовать Sui."},
+                {"No action needed unless pairing has expired.",
+                        "Действий не требуется, если срок сопряжения не истёк."},
+                {"No action needed.", "Действий не требуется."},
+                {"then rerun the doctor", "затем повторите проверку"},
+                {"Mode selection", "Выбор режима"},
+                {"Root grant", "Предоставление root"},
+                {"Root binary", "Бинарник su"},
+                {"Root manager", "Менеджер root"},
+                {"Sui marker", "Метка Sui"},
+                {"Shizuku root-backed", "Shizuku с root"},
+                {"Shizuku OEM compatibility", "Совместимость Shizuku с OEM"},
+                {"Shizuku binder", "Связь Shizuku"},
+                {"Shizuku UserService", "Shizuku UserService"},
+                {"Shizuku permission", "Разрешение Shizuku"},
+                {"ADB reachability", "Доступность ADB"},
+                {"Restricted Settings", "Ограниченные настройки"},
+                {"Advanced Protection", "Расширенная защита"},
+                {"LocalServer command", "Команда LocalServer"},
+                {"SELinux domain", "Домен SELinux"},
+                {"configured=", "настроено="},
+                {"inferred=", "определено="},
+                {"su granted", "su выдан"},
+                {"installed=", "установлено="},
+                {"permission=", "разрешение="},
+                {"oemRisk=", "риск OEM="},
+                {"elapsed=", "затрачено="},
+                {"not applicable in no-root mode", "неприменимо в режиме без root"},
+                {"no executable su binary detected", "исполняемый su не найден"},
+                {"not detected", "не обнаружено"},
+                {"Fix: ", "Рекомендация: "},
+                {"PASS", "ПРОЙДЕНО"},
+                {"WARN", "ВНИМАНИЕ"},
+                {"SKIP", "ПРОПУЩЕНО"},
+                {"FAIL", "ОШИБКА"},
+        };
+        for (String[] pair : pairs) out = out.replace(pair[0], pair[1]);
+        return out;
     }
 
     @NonNull
