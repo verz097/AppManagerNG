@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.compat.ProcessCompat;
-import io.github.muntashirakon.AppManager.settings.AppPref;
+import io.github.muntashirakon.AppManager.utils.AppPref;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 
 /**
