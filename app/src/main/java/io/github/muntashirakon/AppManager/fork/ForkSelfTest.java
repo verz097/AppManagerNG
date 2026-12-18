@@ -39,7 +39,7 @@ public final class ForkSelfTest {
     public static void runOnceAfterUpdate(@NonNull Context context) {
         if (!BuildConfig.FORK_HIGHLIGHT || sRunning) return;
         String version = BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
-        String last = AppPref.get(AppPref.PrefKey.PREF_FORK_SELFTEST_VERSION_STR);
+        String last = String.valueOf(AppPref.get(AppPref.PrefKey.PREF_FORK_SELFTEST_VERSION_STR));
         if (version.equals(last)) return;
         // Mark first so a crash inside the runner cannot make it repeat forever.
         AppPref.set(AppPref.PrefKey.PREF_FORK_SELFTEST_VERSION_STR, version);
