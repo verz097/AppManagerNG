@@ -231,12 +231,22 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         ThreadUtils.postOnBackgroundThread(() -> {
             List<Node> built = new ArrayList<>();
             Node currentNode = null;
-            for (RootEntry rootEntry : collectRoots(context, current)) {
+            List<RootEntry> roots = collectRoots(context, current);
+            // "/" contains every path, so it must not steal the expansion from the concrete
+            // volume that actually holds the current folder. Expand only the most specific root.
+            RootEntry bestRoot = null;
+            for (RootEntry rootEntry : roots) {
+                if (!contains(rootEntry.path, current)) continue;
+                if (bestRoot == null || pathLength(rootEntry.path) > pathLength(bestRoot.path)) {
+                    bestRoot = rootEntry;
+                }
+            }
+            for (RootEntry rootEntry : roots) {
                 // One unreadable root (e.g. an SD volume) must not abort the whole tree.
                 try {
                     Node rootNode = new Node(rootEntry.path, rootEntry.label, 0, true,
                             rootEntry.isLast, "");
-                    if (contains(rootEntry.path, current) || rootEntry.path.equals(current)) {
+                    if (rootEntry == bestRoot || rootEntry.path.equals(current)) {
                         List<Path> chain = new ArrayList<>();
                         for (Path p = current; p != null; p = p.getParent()) {
                             chain.add(p);
@@ -316,11 +326,14 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             synchronized (mNodes) {
                 snapshot = new ArrayList<>(mNodes);
             }
+            Node best = null;
             for (Node node : snapshot) {
-                if (node.depth == 0 && node.isDir && contains(node.path, current)) {
-                    expandChain(node, current);
+                if (node.depth == 0 && node.isDir && contains(node.path, current)
+                        && (best == null || pathLength(node.path) > pathLength(best.path))) {
+                    best = node;
                 }
             }
+            if (best != null) expandChain(best, current);
             List<Node> rebuilt = new ArrayList<>();
             for (Node node : snapshot) {
                 if (node.depth == 0) flatten(node, rebuilt);
@@ -748,6 +761,11 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             roots.set(i, new RootEntry(r.path, r.label, i == roots.size() - 1));
         }
         return roots;
+    }
+
+    private static int pathLength(@NonNull Path path) {
+        String filePath = path.getFilePath();
+        return filePath != null ? filePath.length() : path.getUri().toString().length();
     }
 
     private static boolean contains(@NonNull Path root, @NonNull Path current) {
