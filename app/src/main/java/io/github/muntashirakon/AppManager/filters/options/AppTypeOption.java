@@ -139,11 +139,13 @@ public class AppTypeOption extends FilterOption {
      * Only checks those flags that are set in 'flag' to minimize expensive calls.
      */
     public static boolean withFlagsCheck(IFilterableAppInfo info, int flag) {
-        if ((flag & AppTypeOption.APP_TYPE_SYSTEM) != 0) {
-            if (!info.isSystemApp()) return false;
-        }
-        if ((flag & AppTypeOption.APP_TYPE_USER) != 0) {
-            if (info.isSystemApp()) return false;
+        // "User apps" and "System apps" are complementary: selecting both means "all apps",
+        // not apps that are both. Only one of the two can be true for a given package.
+        boolean wantSystem = (flag & AppTypeOption.APP_TYPE_SYSTEM) != 0;
+        boolean wantUser = (flag & AppTypeOption.APP_TYPE_USER) != 0;
+        if (wantSystem != wantUser) {
+            if (wantSystem && !info.isSystemApp()) return false;
+            if (wantUser && info.isSystemApp()) return false;
         }
         if ((flag & AppTypeOption.APP_TYPE_UPDATED_SYSTEM) != 0) {
             if (!info.isUpdatedSystemApp()) return false;

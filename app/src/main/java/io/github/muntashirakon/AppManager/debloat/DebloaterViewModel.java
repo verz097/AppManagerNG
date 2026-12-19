@@ -486,11 +486,12 @@ public class DebloaterViewModel extends AndroidViewModel {
                 if ((filterFlags & DebloaterListOptions.FILTER_UNINSTALLED_APPS) != 0 && debloatObject.isInstalled()) {
                     continue;
                 }
-                if ((filterFlags & DebloaterListOptions.FILTER_USER_APPS) != 0 && !debloatObject.isUserApp()) {
-                    continue;
-                }
-                if ((filterFlags & DebloaterListOptions.FILTER_SYSTEM_APPS) != 0 && !debloatObject.isSystemApp()) {
-                    continue;
+                // User and system are complementary: both selected means all apps.
+                boolean wantUser = (filterFlags & DebloaterListOptions.FILTER_USER_APPS) != 0;
+                boolean wantSystem = (filterFlags & DebloaterListOptions.FILTER_SYSTEM_APPS) != 0;
+                if (wantUser != wantSystem) {
+                    if (wantUser && !debloatObject.isUserApp()) continue;
+                    if (wantSystem && !debloatObject.isSystemApp()) continue;
                 }
                 if ((filterFlags & DebloaterListOptions.FILTER_FROZEN_APPS) != 0 && !debloatObject.isFrozen()) {
                     continue;

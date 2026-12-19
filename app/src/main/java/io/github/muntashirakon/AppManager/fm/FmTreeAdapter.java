@@ -43,6 +43,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.StorageUtils;
+import io.github.muntashirakon.AppManager.utils.ContextUtils;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.util.AdapterUtils;
@@ -485,6 +486,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
 
     /** Marks the given folder current, expanding ancestors and scrolling it into view. */
     public void revealCurrent(@NonNull Path current) {
+        if (mContext == null) loadSavedExpansion(ContextUtils.getContext());
         if (mInitialLoading || mNodes.isEmpty()) {
             // loadInitial has not published yet (or failed): defer instead of posting an
             // empty rebuild that would race the load and blank the tree.
@@ -537,6 +539,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
 
     private void expandChain(@NonNull Node node, @NonNull Path current) {
         if (!node.isDir || !contains(node.path, current)) return;
+        // A folder the user explicitly collapsed stays collapsed, even if it is on the chain
+        // to the current folder. Otherwise re-entering FM would undo their choice.
+        if (Boolean.FALSE.equals(mSavedExpansion.get(node.path.getUri().toString()))) return;
         node.expanded = true;
         rememberExpansion(node.path.getUri().toString(), true);
         if (!node.loaded) loadChildren(node);
