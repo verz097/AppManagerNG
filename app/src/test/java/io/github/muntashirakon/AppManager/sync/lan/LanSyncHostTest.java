@@ -29,8 +29,6 @@ import org.robolectric.shadows.ShadowNsdManager;
 
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -129,7 +127,7 @@ public class LanSyncHostTest {
         assertNull(mHost.getRegistrationListener());
         assertNull("The service is withdrawn", mShadowNsd.getRegisteredServiceInfo(registration));
         assertTrue(mListener.ended.await(5, TimeUnit.SECONDS));
-        assertRefused(port);
+        LanSyncHostSocketAssertion.assertNotListening(mHost);
         // A second stop is harmless
         mHost.stop();
     }
@@ -140,7 +138,7 @@ public class LanSyncHostTest {
         int port = mHost.start();
         mHost.stop();
         assertFalse(mHost.isRunning());
-        assertRefused(port);
+        LanSyncHostSocketAssertion.assertNotListening(mHost);
         assertThrows(IllegalStateException.class, () -> mHost.start());
 
         // Turned off before it got going: it must not open a socket afterwards
@@ -198,14 +196,6 @@ public class LanSyncHostTest {
     private LanSyncHost newHost(@Nullable NsdManager nsd) {
         return new LanSyncHost(nsd, "Galaxy host", mHostIdentity, new SyncFixtures.MemoryTrust(), mCatalog,
                 new SeededRandom(78), mListener);
-    }
-
-    private static void assertRefused(int port) {
-        assertThrows(IOException.class, () -> {
-            try (Socket socket = new Socket()) {
-                socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 2000);
-            }
-        });
     }
 
     private static final class RecordingListener implements LanSyncHost.Listener {

@@ -139,7 +139,7 @@ public class LanSyncActivityTest {
         assertNull(viewModel.getHost());
         assertNull(host.getRegistrationListener());
         assertNull("The announcement is withdrawn", nsd.getRegisteredServiceInfo(registration));
-        assertRefused(port);
+        LanSyncHostSocketAssertion.assertNotListening(host);
         assertFalse(share.isChecked());
         assertNull(viewModel.getDiscovery());
         assertTrue("The search for devices ends", isEmpty(nsd.getDiscoveryListeners(LanSyncHost.SERVICE_TYPE)));
@@ -928,11 +928,4 @@ public class LanSyncActivityTest {
         return list == null || list.isEmpty();
     }
 
-    private static void assertRefused(int port) {
-        assertThrows(IOException.class, () -> {
-            try (Socket socket = new Socket()) {
-                socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 2000);
-            }
-        });
-    }
 }
