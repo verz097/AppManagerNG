@@ -8,6 +8,20 @@
 <changelog>
     <release
         type="stable release"
+        version="v0.10.0-verz097.15"
+        code="49"
+        date="19 December 2026">
+        <new title="Folder tree">The Items tab of a node card is now a recursive folder tree with counts and sizes. Long press a row for an X-plore-style menu (Properties, Open, Rename, Copy, Move, Delete, Share); Properties opens the full file properties card.</new>
+        <new title="Startup check">Settings &gt; Privilege status has a switch to skip the 45-second startup mode check. Privileges still initialise in the background, and the switch keeps its value.</new>
+        <improve title="About">About now links to the fork repository and its author and opens the 4PDA profile instead of the upstream site.</improve>
+        <improve title="Russian">Mode Doctor results are translated into Russian.</improve>
+        <fix title="Share from component tree">Sharing a component relations tree no longer crashes the app.</fix>
+        <fix title="Breadcrumbs">The active folder's path label stays readable in dark themes.</fix>
+        <fix title="Support info">"Share info for support" now includes the report text, so recipients that ignore the attachment no longer get an empty document.</fix>
+        <fix title="Startup toggle">Tapping the startup-check switch no longer crashes the app, and its state survives leaving and reopening Settings.</fix>
+    </release>
+    <release
+        type="stable release"
         version="v0.10.0-verz097.14"
         code="48"
         date="15 December 2026">
