@@ -106,7 +106,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         private static void appendTree(@NonNull Path dir, @NonNull String prefix, int depth,
                                        @NonNull StringBuilder out, @NonNull int[] counts,
                                        @NonNull boolean[] truncated) {
-            List<Path> entries = listEntries(dir);
+            List<Path> entries = listEntriesUncached(dir);
             for (int i = 0; i < entries.size(); i++) {
                 if (counts[0] + counts[1] >= MAX_ENTRIES) {
                     truncated[0] = true;
@@ -888,23 +888,16 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     }
 
     @NonNull
-    private List<Path> listEntries(@NonNull Path dir) {
-        String key = dir.getUri().toString();
-        List<Path> cached = mDirectoryCache.get(key);
-        if (cached != null) return cached;
+    private static List<Path> listEntriesUncached(@NonNull Path dir) {
         List<Path> out = new ArrayList<>();
         Path[] children;
         try {
             children = dir.listFiles();
         } catch (Exception e) {
             // Unreadable folder (revoked SAF grant, unmounted SD): treat as empty, keep going.
-            mDirectoryCache.put(key, out);
             return out;
         }
-        if (children == null) {
-            mDirectoryCache.put(key, out);
-            return out;
-        }
+        if (children == null) return out;
         // isDirectory() and displayName() can both mean an IPC/stat call. Compute them once per
         // entry instead of once per comparison in the sort below.
         List<EntryInfo> infos = new ArrayList<>(children.length);
@@ -916,8 +909,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             return a.name.compareToIgnoreCase(b.name);
         });
         for (EntryInfo info : infos) out.add(info.path);
-        mDirectoryCache.put(key, out);
         return out;
+    }
+
+    @NonNull
+    private List<Path> listEntries(@NonNull Path dir) {
+        String key = dir.getUri().toString();
+        List<Path> cached = mDirectoryCache.get(key);
+        if (cached != null) return cached;
+        List<Path> entries = listEntriesUncached(dir);
+        mDirectoryCache.put(key, entries);
+        return entries;
     }
 
     @NonNull
