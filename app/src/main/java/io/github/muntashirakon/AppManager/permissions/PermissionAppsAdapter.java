@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
-import io.github.muntashirakon.AppManager.utils.AdapterUtils;
+import io.github.muntashirakon.util.AdapterUtils;
 
 class PermissionAppsAdapter extends RecyclerView.Adapter<PermissionAppsAdapter.VH> {
     interface OnAppToggle {

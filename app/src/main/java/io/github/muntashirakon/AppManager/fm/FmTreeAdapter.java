@@ -42,9 +42,9 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.StorageUtils;
-import io.github.muntashirakon.AppManager.utils.AdapterUtils;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.io.Path;
+import io.github.muntashirakon.util.AdapterUtils;
 import io.github.muntashirakon.io.Paths;
 
 /**
