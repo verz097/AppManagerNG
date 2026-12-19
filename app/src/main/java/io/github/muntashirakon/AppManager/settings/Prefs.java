@@ -571,6 +571,15 @@ public final class Prefs {
             return AppPref.getBoolean(AppPref.PrefKey.PREF_FM_REMEMBER_LAST_PATH_BOOL);
         }
 
+        /**
+         * The tree mode adds "/" as a synthetic root when privileges allow it. It is a browsing
+         * entry, not a folder the user chose: remembering it would make every fresh launch open
+         * the system root instead of the last real folder.
+         */
+        public static boolean isSystemRoot(@Nullable Uri uri) {
+            return uri != null && "file".equals(uri.getScheme()) && "/".equals(uri.getPath());
+        }
+
         @Nullable
         public static Pair<FmActivity.Options, Pair<Uri, Integer>> getLastOpenedPath() {
             String jsonString = AppPref.getString(AppPref.PrefKey.PREF_FM_LAST_PATH_STR);
@@ -580,6 +589,10 @@ public final class Prefs {
                     boolean vfs = object.has("vfs") && object.getBoolean("vfs");
                     FmActivity.Options options = new FmActivity.Options(Uri.parse(object.getString("path")),
                             vfs, false, false);
+                    if (isSystemRoot(options.uri) && !isSystemRoot(getHome())) {
+                        // Old builds could save the synthetic "/" tree root as the last path.
+                        return null;
+                    }
                     if (!Paths.getStrict(options.uri).exists()) {
                         // Do not bother if path does not exist
                         return null;
@@ -599,6 +612,10 @@ public final class Prefs {
 
         public static void setLastOpenedPath(@NonNull FmActivity.Options options, @NonNull Uri initUri, int position) {
             try {
+                if (isSystemRoot(initUri) && !isSystemRoot(getHome())) {
+                    // The synthetic "/" tree root must not replace the last real folder.
+                    return;
+                }
                 if (options.isVfs()) {
                     // Ignore VFS for now
                     return;

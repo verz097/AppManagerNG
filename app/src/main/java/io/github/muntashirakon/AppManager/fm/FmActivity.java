@@ -344,6 +344,11 @@ public class FmActivity extends BaseActivity {
             }
         }
         uri = FmUtils.sanitizeContentInput(uri);
+        if (Prefs.FileManager.isRememberLastOpenedPath() && Prefs.FileManager.isSystemRoot(uri)) {
+            // The system root is a tree browsing entry, not a remembered folder. If a shortcut
+            // or a stale intent carries it, fall through to the last opened path instead.
+            uri = null;
+        }
         if (savedInstanceState == null) {
             Options options = getIntent().getExtras() != null ? BundleCompat.getParcelable(getIntent().getExtras(), EXTRA_OPTIONS, Options.class) : null;
             Integer position = null;
