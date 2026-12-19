@@ -20,6 +20,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.ArrayMap;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
@@ -29,6 +30,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +42,7 @@ import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.settings.Ops;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.StorageUtils;
+import io.github.muntashirakon.AppManager.utils.AdapterUtils;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.io.Paths;
@@ -135,6 +138,61 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
 
 
+    /** Immutable view of a row, so DiffUtil compares state captured before nodes are mutated. */
+    private static final class NodeSnapshot {
+        @NonNull final String key;
+        final boolean expanded;
+        final boolean loaded;
+        final boolean current;
+        final int childFolders;
+        final int childFiles;
+        @NonNull final String guides;
+        final long lastModified;
+
+        NodeSnapshot(@NonNull Node node) {
+            this.key = node.path.getUri().toString() + "|" + node.depth + "|" + node.name;
+            this.expanded = node.expanded;
+            this.loaded = node.loaded;
+            this.current = node.current;
+            this.childFolders = node.childFolders;
+            this.childFiles = node.childFiles;
+            this.guides = node.guides;
+            this.lastModified = node.lastModified;
+        }
+    }
+
+    private static final class TreeDiffCallback extends DiffUtil.Callback {
+        @NonNull private final List<NodeSnapshot> mOld;
+        @NonNull private final List<NodeSnapshot> mNew;
+
+        TreeDiffCallback(@NonNull List<NodeSnapshot> oldList, @NonNull List<NodeSnapshot> newList) {
+            mOld = oldList;
+            mNew = newList;
+        }
+
+        @Override public int getOldListSize() { return mOld.size(); }
+        @Override public int getNewListSize() { return mNew.size(); }
+
+        @Override
+        public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+            return mOld.get(oldItemPosition).key.equals(mNew.get(newItemPosition).key);
+        }
+
+        @Override
+        public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+            NodeSnapshot a = mOld.get(oldItemPosition);
+            NodeSnapshot b = mNew.get(newItemPosition);
+            return a.expanded == b.expanded && a.loaded == b.loaded && a.current == b.current
+                    && a.childFolders == b.childFolders && a.childFiles == b.childFiles
+                    && a.guides.equals(b.guides) && a.lastModified == b.lastModified;
+        }
+
+        @Nullable
+        @Override public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+            return AdapterUtils.STUB;
+        }
+    }
+
     private static final class Node {
         @NonNull final Path path;
         @NonNull final String name;
@@ -197,6 +255,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     @Nullable private final Listener mListener;
     @Nullable private Node mCurrentNode;
     @NonNull private final Map<String, Path> mChecked = new LinkedHashMap<>();
+    // A single directory can be listed several times while building/revealing the tree. Keep one
+    // listing per URI for the lifetime of this adapter (cleared whenever the tree is rebuilt).
+    @NonNull private final Map<String, List<Path>> mDirectoryCache = new HashMap<>();
     // Guards against loadInitial/revealCurrent posts racing each other and blanking the tree:
     // only the newest loadInitial may publish, reveals arriving mid-load are deferred, and a
     // failed/empty rebuild never replaces an already populated tree with an empty one.
@@ -209,25 +270,52 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     }
 
     @NonNull
+    private static List<NodeSnapshot> snapshot(@NonNull List<Node> nodes) {
+        List<NodeSnapshot> out = new ArrayList<>(nodes.size());
+        for (Node node : nodes) out.add(new NodeSnapshot(node));
+        return out;
+    }
+
+    /** Dispatches only the rows whose state actually changed instead of redrawing the whole tree. */
+    private void publishNodes(@NonNull List<NodeSnapshot> oldState, @NonNull List<Node> newNodes) {
+        DiffUtil.calculateDiff(new TreeDiffCallback(oldState, snapshot(newNodes))).dispatchUpdatesTo(this);
+    }
+
+    private void notifyCheckedChanged(@NonNull Set<String> changedKeys) {
+        for (int i = 0; i < mNodes.size(); i++) {
+            if (changedKeys.contains(mNodes.get(i).path.getUri().toString())) {
+                notifyItemChanged(i, AdapterUtils.STUB);
+            }
+        }
+    }
+
+    @NonNull
     public List<Path> getCheckedPaths() {
         return new ArrayList<>(mChecked.values());
     }
 
     public void setCheckedSole(@NonNull Path path) {
+        Set<String> changed = new HashSet<>(mChecked.keySet());
+        String key = path.getUri().toString();
+        changed.add(key);
         mChecked.clear();
-        mChecked.put(path.getUri().toString(), path);
-        notifyDataSetChanged();
+        mChecked.put(key, path);
+        notifyCheckedChanged(changed);
     }
 
     public void clearChecked() {
         if (mChecked.isEmpty()) return;
+        Set<String> changed = new HashSet<>(mChecked.keySet());
         mChecked.clear();
-        notifyDataSetChanged();
+        notifyCheckedChanged(changed);
     }
 
     public void loadInitial(@NonNull Context context, @NonNull Path current) {
         final int generation = ++mLoadGeneration;
         mInitialLoading = true;
+        synchronized (mDirectoryCache) {
+            mDirectoryCache.clear();
+        }
         ThreadUtils.postOnBackgroundThread(() -> {
             List<Node> built = new ArrayList<>();
             Node currentNode = null;
@@ -290,14 +378,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 if (generation != mLoadGeneration) return; // superseded by a newer load
                 mInitialLoading = false;
                 boolean populated = !mNodes.isEmpty();
+                List<NodeSnapshot> oldState = snapshot(mNodes);
                 if (!built.isEmpty() || !populated) {
                     synchronized (mNodes) {
                         mNodes.clear();
                         mNodes.addAll(built);
                     }
                     mCurrentNode = found;
+                    publishNodes(oldState, built);
+                } else {
+                    publishNodes(oldState, new ArrayList<>(mNodes));
                 }
-                notifyDataSetChanged();
                 Path pending = mPendingCurrent;
                 mPendingCurrent = null;
                 if (pending != null) {
@@ -322,6 +413,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         }
         final int generation = mLoadGeneration;
         ThreadUtils.postOnBackgroundThread(() -> {
+            synchronized (mDirectoryCache) {
+                mDirectoryCache.clear();
+            }
             List<Node> snapshot;
             synchronized (mNodes) {
                 snapshot = new ArrayList<>(mNodes);
@@ -340,6 +434,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             }
             ThreadUtils.postOnMainThread(() -> {
                 if (generation != mLoadGeneration || rebuilt.isEmpty()) return;
+                List<NodeSnapshot> oldState = snapshot(mNodes);
                 if (mCurrentNode != null) mCurrentNode.current = false;
                 synchronized (mNodes) {
                     mNodes.clear();
@@ -347,7 +442,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 }
                 mCurrentNode = findByPath(current);
                 if (mCurrentNode != null) mCurrentNode.current = true;
-                notifyDataSetChanged();
+                publishNodes(oldState, rebuilt);
             });
         });
     }
@@ -780,24 +875,48 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         return currentUri.equals(rootUri) || currentUri.startsWith(rootUri);
     }
 
+    private static final class EntryInfo {
+        @NonNull final Path path;
+        final boolean directory;
+        @NonNull final String name;
+
+        EntryInfo(@NonNull Path path) {
+            this.path = path;
+            this.directory = path.isDirectory();
+            this.name = displayName(path);
+        }
+    }
+
     @NonNull
-    private static List<Path> listEntries(@NonNull Path dir) {
+    private List<Path> listEntries(@NonNull Path dir) {
+        String key = dir.getUri().toString();
+        List<Path> cached = mDirectoryCache.get(key);
+        if (cached != null) return cached;
         List<Path> out = new ArrayList<>();
         Path[] children;
         try {
             children = dir.listFiles();
         } catch (Exception e) {
             // Unreadable folder (revoked SAF grant, unmounted SD): treat as empty, keep going.
+            mDirectoryCache.put(key, out);
             return out;
         }
-        if (children == null) return out;
-        Collections.addAll(out, children);
-        out.sort((a, b) -> {
-            boolean ad = a.isDirectory();
-            boolean bd = b.isDirectory();
-            if (ad != bd) return ad ? -1 : 1;
-            return displayName(a).compareToIgnoreCase(displayName(b));
+        if (children == null) {
+            mDirectoryCache.put(key, out);
+            return out;
+        }
+        // isDirectory() and displayName() can both mean an IPC/stat call. Compute them once per
+        // entry instead of once per comparison in the sort below.
+        List<EntryInfo> infos = new ArrayList<>(children.length);
+        for (Path child : children) {
+            if (child != null) infos.add(new EntryInfo(child));
+        }
+        infos.sort((a, b) -> {
+            if (a.directory != b.directory) return a.directory ? -1 : 1;
+            return a.name.compareToIgnoreCase(b.name);
         });
+        for (EntryInfo info : infos) out.add(info.path);
+        mDirectoryCache.put(key, out);
         return out;
     }
 

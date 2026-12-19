@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.AdapterUtils;
 
 class PermissionAppsAdapter extends RecyclerView.Adapter<PermissionAppsAdapter.VH> {
     interface OnAppToggle {
@@ -52,9 +53,10 @@ class PermissionAppsAdapter extends RecyclerView.Adapter<PermissionAppsAdapter.V
     }
 
     void submit(List<PermissionAppsViewModel.AppRow> rows) {
+        List<PermissionAppsViewModel.AppRow> previous = new ArrayList<>(mRows);
         mRows.clear();
         if (rows != null) mRows.addAll(rows);
-        notifyDataSetChanged();
+        AdapterUtils.notifyDataSetChanged(this, previous, mRows);
     }
 
     /** What the badge says for an app that has, or doesn't have, the access. */
@@ -75,7 +77,7 @@ class PermissionAppsAdapter extends RecyclerView.Adapter<PermissionAppsAdapter.V
     void setInteractionsEnabled(boolean enabled) {
         if (mInteractionsEnabled == enabled) return;
         mInteractionsEnabled = enabled;
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, mRows.size(), AdapterUtils.STUB);
     }
 
     @NonNull
