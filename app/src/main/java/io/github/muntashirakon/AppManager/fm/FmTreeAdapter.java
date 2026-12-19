@@ -3,6 +3,7 @@
 package io.github.muntashirakon.AppManager.fm;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -258,6 +259,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     // A single directory can be listed several times while building/revealing the tree. Keep one
     // listing per URI for the lifetime of this adapter (cleared whenever the tree is rebuilt).
     @NonNull private final Map<String, List<Path>> mDirectoryCache = new HashMap<>();
+    // Remember manual expand/collapse of tree rows across launches. Keys are path URIs.
+    private static final String TREE_STATE_PREFS = "fm_tree_state";
+    private static final String KEY_EXPANDED = "expanded_uris";
+    private static final String KEY_COLLAPSED = "collapsed_uris";
+    @Nullable private Context mContext;
+    @NonNull private final Map<String, Boolean> mSavedExpansion = new HashMap<>();
     // Guards against loadInitial/revealCurrent posts racing each other and blanking the tree:
     // only the newest loadInitial may publish, reveals arriving mid-load are deferred, and a
     // failed/empty rebuild never replaces an already populated tree with an empty one.
@@ -274,6 +281,44 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         List<NodeSnapshot> out = new ArrayList<>(nodes.size());
         for (Node node : nodes) out.add(new NodeSnapshot(node));
         return out;
+    }
+
+    private void loadSavedExpansion(@NonNull Context context) {
+        mContext = context.getApplicationContext();
+        mSavedExpansion.clear();
+        SharedPreferences prefs = mContext.getSharedPreferences(TREE_STATE_PREFS, Context.MODE_PRIVATE);
+        for (String uri : prefs.getStringSet(KEY_EXPANDED, Collections.emptySet())) {
+            mSavedExpansion.put(uri, Boolean.TRUE);
+        }
+        for (String uri : prefs.getStringSet(KEY_COLLAPSED, Collections.emptySet())) {
+            mSavedExpansion.put(uri, Boolean.FALSE);
+        }
+    }
+
+    private void restoreExpansion(@NonNull List<Node> nodes) {
+        for (Node node : nodes) {
+            Boolean expanded = mSavedExpansion.get(node.path.getUri().toString());
+            if (expanded != null) {
+                node.expanded = expanded;
+                if (expanded && (!node.loaded || node.children.isEmpty())) {
+                    loadChildren(node);
+                }
+            }
+            restoreExpansion(node.children);
+        }
+    }
+
+    private void saveExpansion() {
+        if (mContext == null) return;
+        Set<String> expanded = new HashSet<>();
+        Set<String> collapsed = new HashSet<>();
+        for (Map.Entry<String, Boolean> entry : mSavedExpansion.entrySet()) {
+            (Boolean.TRUE.equals(entry.getValue()) ? expanded : collapsed).add(entry.getKey());
+        }
+        mContext.getSharedPreferences(TREE_STATE_PREFS, Context.MODE_PRIVATE).edit()
+                .putStringSet(KEY_EXPANDED, expanded)
+                .putStringSet(KEY_COLLAPSED, collapsed)
+                .apply();
     }
 
     /** Dispatches only the rows whose state actually changed instead of redrawing the whole tree. */
@@ -313,11 +358,13 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     public void loadInitial(@NonNull Context context, @NonNull Path current) {
         final int generation = ++mLoadGeneration;
         mInitialLoading = true;
+        loadSavedExpansion(context);
         synchronized (mDirectoryCache) {
             mDirectoryCache.clear();
         }
         ThreadUtils.postOnBackgroundThread(() -> {
             List<Node> built = new ArrayList<>();
+            List<Node> rootNodes = new ArrayList<>();
             Node currentNode = null;
             List<RootEntry> roots = collectRoots(context, current);
             // "/" contains every path, so it must not steal the expansion from the concrete
@@ -346,7 +393,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                         rootNode.loaded = true;
                         currentNode = findCurrent(rootNode);
                     }
-                    flatten(rootNode, built);
+                    rootNodes.add(rootNode);
                 } catch (Exception e) {
                     Log.w(TAG, "Could not build tree root " + rootEntry.label, e);
                 }
@@ -368,11 +415,15 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                         rootNode.loaded = true;
                         currentNode = findCurrent(rootNode);
                     }
-                    flatten(rootNode, built);
+                    rootNodes.add(rootNode);
                 } catch (Exception e) {
                     Log.w(TAG, "Could not build fallback tree root", e);
                 }
             }
+            // Apply saved expand/collapse before flattening: an expanded folder must contribute
+            // its children to the published list.
+            restoreExpansion(rootNodes);
+            for (Node rootNode : rootNodes) flatten(rootNode, built);
             final Node found = currentNode;
             ThreadUtils.postOnMainThread(() -> {
                 if (generation != mLoadGeneration) return; // superseded by a newer load
@@ -427,7 +478,10 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                     best = node;
                 }
             }
-            if (best != null) expandChain(best, current);
+            if (best != null) {
+                expandChain(best, current);
+                saveExpansion();
+            }
             List<Node> rebuilt = new ArrayList<>();
             for (Node node : snapshot) {
                 if (node.depth == 0) flatten(node, rebuilt);
@@ -450,6 +504,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     private void expandChain(@NonNull Node node, @NonNull Path current) {
         if (!node.isDir || !contains(node.path, current)) return;
         node.expanded = true;
+        mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
         if (!node.loaded) loadChildren(node);
         for (Node child : node.children) {
             expandChain(child, current);
@@ -537,6 +592,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         if (!node.loaded) {
             node.loaded = true;
             node.expanded = true;
+            mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
+            saveExpansion();
             notifyItemChanged(position);
             ThreadUtils.postOnBackgroundThread(() -> {
                 List<Node> kids = new ArrayList<>();
@@ -567,6 +624,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         }
         if (node.expanded) {
             node.expanded = false;
+            mSavedExpansion.put(node.path.getUri().toString(), Boolean.FALSE);
+            saveExpansion();
             int end = position + 1;
             while (end < mNodes.size() && mNodes.get(end).depth > node.depth) end++;
             int removed = end - position - 1;
@@ -575,6 +634,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             notifyItemChanged(position);
         } else {
             node.expanded = true;
+            mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
+            saveExpansion();
             int at = position + 1;
             mNodes.addAll(at, node.children);
             if (!node.children.isEmpty()) notifyItemRangeInserted(at, node.children.size());
