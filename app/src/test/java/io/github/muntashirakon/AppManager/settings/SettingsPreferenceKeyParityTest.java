@@ -64,25 +64,26 @@ public class SettingsPreferenceKeyParityTest {
         int checked = 0;
         for (Path file : preferenceFiles) {
             Document document = factory.newDocumentBuilder().parse(file.toFile());
-            for (String type : VALUE_BACKED_TYPES) {
-                // Fully qualified element names (e.g. androidx.preference.SwitchPreferenceCompat)
-                // must be checked by local name too, or an unregistered key slips past this test.
-                NodeList elements = document.getElementsByTagNameNS("*", type);
-                for (int i = 0; i < elements.getLength(); i++) {
-                    Element element = (Element) elements.item(i);
-                    if ("false".equals(attribute(element, "persistent"))) {
-                        continue;
-                    }
-                    String key = attribute(element, "key");
-                    String where = file.getFileName() + ": <" + type + ">";
-                    if (key == null || key.isEmpty()) {
-                        offenders.add(where + " is persistent but has no key");
-                        continue;
-                    }
-                    checked++;
-                    if (AppPref.PrefKey.indexOf(key) == -1) {
-                        offenders.add(where + " persists unregistered key \"" + key + "\"");
-                    }
+            // Check by local name: a fully qualified element such as
+            // androidx.preference.SwitchPreferenceCompat must not slip past this test.
+            NodeList elements = document.getElementsByTagName("*");
+            for (int i = 0; i < elements.getLength(); i++) {
+                Element element = (Element) elements.item(i);
+                String nodeName = element.getNodeName();
+                String type = nodeName.substring(nodeName.indexOf(':') + 1);
+                if (!VALUE_BACKED_TYPES.contains(type)) continue;
+                if ("false".equals(attribute(element, "persistent"))) {
+                    continue;
+                }
+                String key = attribute(element, "key");
+                String where = file.getFileName() + ": <" + type + ">";
+                if (key == null || key.isEmpty()) {
+                    offenders.add(where + " is persistent but has no key");
+                    continue;
+                }
+                checked++;
+                if (AppPref.PrefKey.indexOf(key) == -1) {
+                    offenders.add(where + " persists unregistered key \"" + key + "\"");
                 }
             }
         }
