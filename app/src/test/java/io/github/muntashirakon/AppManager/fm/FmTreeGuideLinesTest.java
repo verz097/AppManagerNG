@@ -22,9 +22,9 @@ public class FmTreeGuideLinesTest {
     private static Object node(boolean last, String guides) throws Exception {
         Class<?> c = nodeClass();
         Constructor<?> ctor = c.getDeclaredConstructor(io.github.muntashirakon.io.Path.class,
-                String.class, int.class, boolean.class, boolean.class, String.class);
+                String.class, int.class, boolean.class, boolean.class, String.class, long.class);
         ctor.setAccessible(true);
-        Object n = ctor.newInstance(io.github.muntashirakon.io.Paths.get("/tmp"), "", 1, true, last, guides);
+        Object n = ctor.newInstance(io.github.muntashirakon.io.Paths.get("/tmp"), "", 1, true, last, guides, 0L);
         return n;
     }
 
@@ -32,7 +32,8 @@ public class FmTreeGuideLinesTest {
         Method makeNode = FmTreeAdapter.class.getDeclaredMethod("makeNode", nodeClass(),
                 io.github.muntashirakon.io.Path.class, boolean.class);
         makeNode.setAccessible(true);
-        Object child = makeNode.invoke(null, parent, io.github.muntashirakon.io.Paths.get("/tmp"), childIsLast);
+        Object child = makeNode.invoke(new FmTreeAdapter(null), parent,
+                io.github.muntashirakon.io.Paths.get("/tmp"), childIsLast);
         Field fGuides = nodeClass().getDeclaredField("guides");
         fGuides.setAccessible(true);
         return (String) fGuides.get(child);

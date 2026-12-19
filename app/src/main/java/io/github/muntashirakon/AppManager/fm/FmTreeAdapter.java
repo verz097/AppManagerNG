@@ -107,21 +107,17 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         private static void appendTree(@NonNull Path dir, @NonNull String prefix, int depth,
                                        @NonNull StringBuilder out, @NonNull int[] counts,
                                        @NonNull boolean[] truncated) {
-            List<Path> entries = listEntriesUncached(dir);
+            List<EntryInfo> entries = listEntriesUncached(dir);
             for (int i = 0; i < entries.size(); i++) {
                 if (counts[0] + counts[1] >= MAX_ENTRIES) {
                     truncated[0] = true;
                     return;
                 }
-                Path child = entries.get(i);
+                EntryInfo info = entries.get(i);
+                Path child = info.path;
                 boolean last = i == entries.size() - 1;
-                String name = displayName(child);
-                boolean isDir = false;
-                try {
-                    isDir = child.isDirectory();
-                } catch (Exception ignored) {
-                    // unreadable entry is shown as a file
-                }
+                String name = info.name;
+                boolean isDir = info.directory;
                 if (isDir) counts[0]++; else counts[1]++;
                 out.append('\n').append(prefix).append(last ? "└─ " : "├─ ").append(name)
                         .append(isDir ? "/" : "");
@@ -210,30 +206,41 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         @NonNull final List<Node> children = new ArrayList<>();
 
         Node(@NonNull Path path, @NonNull String name, int depth, boolean isDir, boolean isLast,
-             @NonNull String guides) {
+             @NonNull String guides, long lastModified) {
             this.path = path;
             this.name = name;
             this.depth = depth;
             this.isDir = isDir;
             this.isLast = isLast;
             this.guides = guides;
-            long lm = 0;
-            try {
-                lm = path.lastModified();
-            } catch (Exception ignored) {
-                // date stays blank for unreadable entries
-            }
-            this.lastModified = lm;
+            this.lastModified = lastModified;
+        }
+    }
+
+    private long lastModifiedOf(@NonNull Path path) {
+        EntryInfo info = mEntryMeta.get(path.getUri().toString());
+        if (info != null) return info.lastModified;
+        try {
+            return path.lastModified();
+        } catch (Exception e) {
+            return 0;
         }
     }
 
     @NonNull
-    private static Node makeNode(@Nullable Node parent, @NonNull Path path, boolean isLast) {
+    private Node makeNode(@Nullable Node parent, @NonNull Path path, boolean isLast) {
+        EntryInfo info = mEntryMeta.get(path.getUri().toString());
         boolean isDir;
-        try {
-            isDir = path.isDirectory();
-        } catch (Exception e) {
-            isDir = false;
+        long lastModified = 0;
+        if (info != null) {
+            isDir = info.directory;
+            lastModified = info.lastModified;
+        } else {
+            try {
+                isDir = path.isDirectory();
+            } catch (Exception e) {
+                isDir = false;
+            }
         }
         String guides;
         if (parent == null) {
@@ -248,7 +255,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             guides = parent.guides + (isLast ? "└" : "├");
         }
         int depth = parent == null ? 0 : parent.depth + 1;
-        return new Node(path, displayName(path), depth, isDir, isLast, guides);
+        String name = info != null ? info.name : displayName(path);
+        return new Node(path, name, depth, isDir, isLast, guides, lastModified);
     }
 
 
@@ -259,12 +267,16 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     // A single directory can be listed several times while building/revealing the tree. Keep one
     // listing per URI for the lifetime of this adapter (cleared whenever the tree is rebuilt).
     @NonNull private final Map<String, List<Path>> mDirectoryCache = new ConcurrentHashMap<>();
+    @NonNull private final Map<String, EntryInfo> mEntryMeta = new ConcurrentHashMap<>();
     // Remember manual expand/collapse of tree rows across launches. Keys are path URIs.
     private static final String TREE_STATE_PREFS = "fm_tree_state";
     private static final String KEY_EXPANDED = "expanded_uris";
     private static final String KEY_COLLAPSED = "collapsed_uris";
     @Nullable private volatile Context mContext;
     @NonNull private final Map<String, Boolean> mSavedExpansion = new ConcurrentHashMap<>();
+    // Insertion order, used to keep the persisted set bounded (most recently touched first).
+    @NonNull private final List<String> mExpansionOrder = Collections.synchronizedList(new ArrayList<>());
+    private static final int MAX_SAVED_EXPANSION = 200;
     // Guards against loadInitial/revealCurrent posts racing each other and blanking the tree:
     // only the newest loadInitial may publish, reveals arriving mid-load are deferred, and a
     // failed/empty rebuild never replaces an already populated tree with an empty one.
@@ -286,13 +298,22 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     private void loadSavedExpansion(@NonNull Context context) {
         mContext = context.getApplicationContext();
         mSavedExpansion.clear();
+        mExpansionOrder.clear();
         SharedPreferences prefs = mContext.getSharedPreferences(TREE_STATE_PREFS, Context.MODE_PRIVATE);
         for (String uri : prefs.getStringSet(KEY_EXPANDED, Collections.emptySet())) {
             mSavedExpansion.put(uri, Boolean.TRUE);
+            mExpansionOrder.add(uri);
         }
         for (String uri : prefs.getStringSet(KEY_COLLAPSED, Collections.emptySet())) {
             mSavedExpansion.put(uri, Boolean.FALSE);
+            mExpansionOrder.add(uri);
         }
+    }
+
+    private void rememberExpansion(@NonNull String uri, boolean expanded) {
+        mSavedExpansion.put(uri, expanded);
+        mExpansionOrder.remove(uri);
+        mExpansionOrder.add(uri);
     }
 
     private void restoreExpansion(@NonNull List<Node> nodes) {
@@ -310,10 +331,19 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
 
     private void saveExpansion() {
         if (mContext == null) return;
+        final List<String> keys;
+        synchronized (mExpansionOrder) {
+            int from = Math.max(0, mExpansionOrder.size() - MAX_SAVED_EXPANSION);
+            keys = new ArrayList<>(mExpansionOrder.subList(from, mExpansionOrder.size()));
+            if (from > 0) mExpansionOrder.subList(0, from).clear();
+        }
+        Set<String> keep = new HashSet<>(keys);
+        mSavedExpansion.keySet().retainAll(keep);
         Set<String> expanded = new HashSet<>();
         Set<String> collapsed = new HashSet<>();
-        for (Map.Entry<String, Boolean> entry : mSavedExpansion.entrySet()) {
-            (Boolean.TRUE.equals(entry.getValue()) ? expanded : collapsed).add(entry.getKey());
+        for (String key : keys) {
+            if (Boolean.TRUE.equals(mSavedExpansion.get(key))) expanded.add(key);
+            else collapsed.add(key);
         }
         mContext.getSharedPreferences(TREE_STATE_PREFS, Context.MODE_PRIVATE).edit()
                 .putStringSet(KEY_EXPANDED, expanded)
@@ -362,6 +392,9 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         synchronized (mDirectoryCache) {
             mDirectoryCache.clear();
         }
+        synchronized (mEntryMeta) {
+            mEntryMeta.clear();
+        }
         ThreadUtils.postOnBackgroundThread(() -> {
             List<Node> built = new ArrayList<>();
             List<Node> rootNodes = new ArrayList<>();
@@ -380,7 +413,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 // One unreadable root (e.g. an SD volume) must not abort the whole tree.
                 try {
                     Node rootNode = new Node(rootEntry.path, rootEntry.label, 0, true,
-                            rootEntry.isLast, "");
+                            rootEntry.isLast, "", lastModifiedOf(rootEntry.path));
                     if (rootEntry == bestRoot || rootEntry.path.equals(current)) {
                         List<Path> chain = new ArrayList<>();
                         for (Path p = current; p != null; p = p.getParent()) {
@@ -402,7 +435,8 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
                 // Never publish a completely blank tree: fall back to the current folder's root.
                 try {
                     Path root = volumeRoot(current);
-                    Node rootNode = new Node(root, displayName(root), 0, true, true, "");
+                    Node rootNode = new Node(root, displayName(root), 0, true, true, "",
+                            lastModifiedOf(root));
                     if (contains(root, current)) {
                         List<Path> chain = new ArrayList<>();
                         for (Path p = current; p != null; p = p.getParent()) {
@@ -504,7 +538,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     private void expandChain(@NonNull Node node, @NonNull Path current) {
         if (!node.isDir || !contains(node.path, current)) return;
         node.expanded = true;
-        mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
+        rememberExpansion(node.path.getUri().toString(), true);
         if (!node.loaded) loadChildren(node);
         for (Node child : node.children) {
             expandChain(child, current);
@@ -592,7 +626,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         if (!node.loaded) {
             node.loaded = true;
             node.expanded = true;
-            mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
+            rememberExpansion(node.path.getUri().toString(), true);
             saveExpansion();
             notifyItemChanged(position);
             ThreadUtils.postOnBackgroundThread(() -> {
@@ -624,7 +658,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         }
         if (node.expanded) {
             node.expanded = false;
-            mSavedExpansion.put(node.path.getUri().toString(), Boolean.FALSE);
+            rememberExpansion(node.path.getUri().toString(), false);
             saveExpansion();
             int end = position + 1;
             while (end < mNodes.size() && mNodes.get(end).depth > node.depth) end++;
@@ -634,7 +668,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             notifyItemChanged(position);
         } else {
             node.expanded = true;
-            mSavedExpansion.put(node.path.getUri().toString(), Boolean.TRUE);
+            rememberExpansion(node.path.getUri().toString(), true);
             saveExpansion();
             int at = position + 1;
             mNodes.addAll(at, node.children);
@@ -940,17 +974,30 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         @NonNull final Path path;
         final boolean directory;
         @NonNull final String name;
+        final long lastModified;
 
         EntryInfo(@NonNull Path path) {
             this.path = path;
-            this.directory = path.isDirectory();
+            boolean dir = false;
+            long lm = 0;
+            try {
+                dir = path.isDirectory();
+            } catch (Exception ignored) {
+            }
+            try {
+                lm = path.lastModified();
+            } catch (Exception ignored) {
+                // date stays blank for unreadable entries
+            }
+            this.directory = dir;
             this.name = displayName(path);
+            this.lastModified = lm;
         }
     }
 
     @NonNull
-    private static List<Path> listEntriesUncached(@NonNull Path dir) {
-        List<Path> out = new ArrayList<>();
+    private static List<EntryInfo> listEntriesUncached(@NonNull Path dir) {
+        List<EntryInfo> out = new ArrayList<>();
         Path[] children;
         try {
             children = dir.listFiles();
@@ -969,7 +1016,7 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
             if (a.directory != b.directory) return a.directory ? -1 : 1;
             return a.name.compareToIgnoreCase(b.name);
         });
-        for (EntryInfo info : infos) out.add(info.path);
+        out.addAll(infos);
         return out;
     }
 
@@ -978,7 +1025,12 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
         String key = dir.getUri().toString();
         List<Path> cached = mDirectoryCache.get(key);
         if (cached != null) return cached;
-        List<Path> entries = listEntriesUncached(dir);
+        List<EntryInfo> infos = listEntriesUncached(dir);
+        List<Path> entries = new ArrayList<>(infos.size());
+        for (EntryInfo info : infos) {
+            mEntryMeta.put(info.path.getUri().toString(), info);
+            entries.add(info.path);
+        }
         mDirectoryCache.put(key, entries);
         return entries;
     }
