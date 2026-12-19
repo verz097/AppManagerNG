@@ -31,13 +31,13 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.settings.Ops;
@@ -258,13 +258,13 @@ public class FmTreeAdapter extends RecyclerView.Adapter<FmTreeAdapter.Holder> {
     @NonNull private final Map<String, Path> mChecked = new LinkedHashMap<>();
     // A single directory can be listed several times while building/revealing the tree. Keep one
     // listing per URI for the lifetime of this adapter (cleared whenever the tree is rebuilt).
-    @NonNull private final Map<String, List<Path>> mDirectoryCache = new HashMap<>();
+    @NonNull private final Map<String, List<Path>> mDirectoryCache = new ConcurrentHashMap<>();
     // Remember manual expand/collapse of tree rows across launches. Keys are path URIs.
     private static final String TREE_STATE_PREFS = "fm_tree_state";
     private static final String KEY_EXPANDED = "expanded_uris";
     private static final String KEY_COLLAPSED = "collapsed_uris";
-    @Nullable private Context mContext;
-    @NonNull private final Map<String, Boolean> mSavedExpansion = new HashMap<>();
+    @Nullable private volatile Context mContext;
+    @NonNull private final Map<String, Boolean> mSavedExpansion = new ConcurrentHashMap<>();
     // Guards against loadInitial/revealCurrent posts racing each other and blanking the tree:
     // only the newest loadInitial may publish, reveals arriving mid-load are deferred, and a
     // failed/empty rebuild never replaces an already populated tree with an empty one.
