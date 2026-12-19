@@ -100,7 +100,7 @@
         app:iconSpaceReserved="false" />
 
     <androidx.preference.SwitchPreferenceCompat
-        app:key="PREF_SKIP_STARTUP_MODE_CHECK_BOOL"
+        app:key="skip_startup_mode_check"
         app:title="@string/skip_startup_mode_check_title"
         app:summary="@string/skip_startup_mode_check_summary"
         app:defaultValue="false"

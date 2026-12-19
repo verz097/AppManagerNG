@@ -43,7 +43,7 @@ public class SettingsPreferenceKeyParityTest {
             "DropDownPreference",
             "EditTextPreference",
             "SeekBarPreference",
-            "io.github.muntashirakon.preference.TopSwitchPreference"));
+            "TopSwitchPreference"));
 
     /**
      * The profile configuration screen persists through its own profile-scoped
@@ -65,7 +65,9 @@ public class SettingsPreferenceKeyParityTest {
         for (Path file : preferenceFiles) {
             Document document = factory.newDocumentBuilder().parse(file.toFile());
             for (String type : VALUE_BACKED_TYPES) {
-                NodeList elements = document.getElementsByTagName(type);
+                // Fully qualified element names (e.g. androidx.preference.SwitchPreferenceCompat)
+                // must be checked by local name too, or an unregistered key slips past this test.
+                NodeList elements = document.getElementsByTagNameNS("*", type);
                 for (int i = 0; i < elements.getLength(); i++) {
                     Element element = (Element) elements.item(i);
                     if ("false".equals(attribute(element, "persistent"))) {
