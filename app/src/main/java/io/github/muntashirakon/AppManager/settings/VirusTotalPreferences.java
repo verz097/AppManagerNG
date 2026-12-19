@@ -29,8 +29,8 @@ public class VirusTotalPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle bundle, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_virus_total, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_virus_total, rootKey);
         mModel = new ViewModelProvider(requireActivity()).get(MainPreferencesViewModel.class);
         boolean optionalNetworkFeaturesAvailable = FeatureController.areOptionalNetworkFeaturesAvailable();
         boolean hasInternet = FeatureController.isInternetEnabled();

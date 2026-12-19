@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Arrays;
@@ -78,8 +79,13 @@ public class PrivilegeHealthPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_privilege_health, rootKey);
+        // The store must be in place before inflation: switches read their persisted state
+        // while the XML is inflated, and the startup-check toggle lives in AppPref's file rather
+        // than the manager's default SharedPreferences.
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_privilege_health, rootKey);
+        SwitchPreferenceCompat skipStartupCheck = requirePreference("skip_startup_mode_check");
+        skipStartupCheck.setChecked(Prefs.PrivilegeMode.isStartupCheckSkipped());
         mUntestedAndroidPref = requirePreference("privilege_health_untested_android");
         mModePref = requirePreference("privilege_health_mode");
         mSelfTestPref = requirePreference("privilege_health_self_test");

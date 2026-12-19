@@ -31,8 +31,8 @@ public class FileManagerPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_file_manager, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_file_manager, rootKey);
         // Display in launcher
         SwitchPreferenceCompat displayInLauncherPref = Objects.requireNonNull(findPreference("fm_display_in_launcher"));
         displayInLauncherPref.setChecked(Prefs.FileManager.displayInLauncher());

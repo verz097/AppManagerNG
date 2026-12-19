@@ -90,7 +90,7 @@ public final class ForkSelfTest {
             }
             report.append("\nCrashes: ").append(crashes)
                     .append(", interactions: ").append(interactions).append('\n');
-            ForkLogDumper.writeReport("selftest", report.toString());
+            ForkLogDumper.writeReport(context, "selftest", report.toString());
             sRunning = false;
         });
     }

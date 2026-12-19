@@ -86,8 +86,8 @@ public class RulesPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_rules);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        addPreferencesFromResource(R.xml.preferences_rules);
         mModel = new ViewModelProvider(requireActivity()).get(MainPreferencesViewModel.class);
         mActivity = (SettingsActivity) requireActivity();
         // Default freezing method

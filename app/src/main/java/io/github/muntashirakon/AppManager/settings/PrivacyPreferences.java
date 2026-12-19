@@ -122,8 +122,8 @@ public class PrivacyPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_privacy, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_privacy, rootKey);
         bindTrackerBlockingIntensity();
         boolean isScreenLockEnabled = Prefs.Privacy.isScreenLockEnabled();
         boolean isPersistentSessionEnabled = Prefs.Privacy.isPersistentSessionAllowed();

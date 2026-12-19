@@ -48,8 +48,8 @@ public class AboutPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_about, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_about, rootKey);
         mModel = new ViewModelProvider(requireActivity()).get(MainPreferencesViewModel.class);
         Preference versionPref = Objects.requireNonNull(findPreference("version"));
         versionPref.setSummary(String.format(Locale.getDefault(), "%s (%d)", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));

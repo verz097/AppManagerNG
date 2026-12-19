@@ -48,8 +48,8 @@ public class LogViewerPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_log_viewer);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        addPreferencesFromResource(R.xml.preferences_log_viewer);
 
         FragmentActivity activity = requireActivity();
         boolean isLogViewerEnabled = FeatureController.isLogViewerEnabled();

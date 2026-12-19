@@ -2,8 +2,13 @@
 
 package io.github.muntashirakon.AppManager.fork;
 
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
+import android.provider.MediaStore;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,9 +17,11 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.nio.charset.StandardCharsets;
 
 import io.github.muntashirakon.AppManager.logcat.helper.LogcatHelper;
 import io.github.muntashirakon.AppManager.logs.Log;
@@ -31,13 +38,13 @@ public final class ForkLogDumper {
     public static File dumpCrash(@NonNull Context context, @NonNull String report) {
         // Write the stack trace FIRST: reading logcat during a crash can hang in the
         // privileged shell, and the process is killed a moment later — that would leave no file.
-        File file = write("crash", report);
+        File file = write(context, "crash", report);
         return file;
     }
 
     @Nullable
     public static File dumpLogcat(@NonNull Context context) {
-        return write("logcat", readLogcat(context));
+        return write(context, "logcat", readLogcat(context));
     }
 
     public static String dumpToString(@NonNull Context context) {
@@ -122,18 +129,51 @@ public final class ForkLogDumper {
     }
 
     @Nullable
-    public static File writeReport(@NonNull String prefix, @NonNull String text) {
-        return write(prefix, text);
+    public static File writeReport(@NonNull Context context, @NonNull String prefix, @NonNull String text) {
+        return write(context, prefix, text);
     }
 
-    private static File write(@NonNull String prefix, @NonNull String text) {
+    @Nullable
+    private static File write(@NonNull Context context, @NonNull String prefix, @NonNull String text) {
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.getDefault()).format(new Date());
+        String name = prefix + "-" + stamp + ".txt";
         File dir = new File(Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_DOWNLOADS), DIR);
+        File file = new File(dir, name);
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // A raw FileOutputStream into public Download is not indexed by MediaStore on
+            // Android 10+: the file exists but SAF (and the launcher's granted folder) cannot
+            // see it. Insert through MediaStore with an explicit relative path instead.
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/" + DIR);
+            ContentResolver resolver = context.getContentResolver();
+            Uri uri = null;
+            try {
+                uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return null;
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    if (out == null) return null;
+                    out.write(bytes);
+                }
+                return file;
+            } catch (Throwable e) {
+                Log.e(TAG, "Unable to write " + uri, e);
+                if (uri != null) {
+                    try {
+                        resolver.delete(uri, null, null);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                return null;
+            }
+        }
         if (!dir.exists() && !dir.mkdirs()) return null;
-        File file = new File(dir, prefix + "-" + stamp + ".txt");
         try (FileOutputStream out = new FileOutputStream(file)) {
-            out.write(text.getBytes("UTF-8"));
+            out.write(bytes);
             return file;
         } catch (Throwable e) {
             Log.e(TAG, "Unable to write " + file, e);

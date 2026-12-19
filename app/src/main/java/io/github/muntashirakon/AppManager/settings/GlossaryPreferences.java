@@ -46,8 +46,8 @@ public class GlossaryPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        setPreferencesFromResource(R.xml.preferences_glossary, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        setPreferencesFromResource(R.xml.preferences_glossary, rootKey);
         PreferenceScreen screen = getPreferenceScreen();
         if (screen == null) return;
         for (String key : ENTRY_KEYS) {

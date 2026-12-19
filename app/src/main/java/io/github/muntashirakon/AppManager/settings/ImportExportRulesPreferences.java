@@ -119,8 +119,8 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_rules_import_export);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        addPreferencesFromResource(R.xml.preferences_rules_import_export);
         mActivity = (SettingsActivity) requireActivity();
         ((Preference) Objects.requireNonNull(findPreference("export")))
                 .setOnPreferenceClickListener(preference -> {

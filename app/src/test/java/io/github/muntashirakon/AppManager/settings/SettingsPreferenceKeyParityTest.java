@@ -11,6 +11,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -107,6 +108,31 @@ public class SettingsPreferenceKeyParityTest {
                         + " everyPersistentPreferenceUsesARegisteredKey",
                 contents.contains("R.xml.preferences_profile_config")
                         && contents.contains("setPreferenceDataStore(new ConfDataStore())"));
+    }
+
+    @Test
+    public void settingsDataStoreIsInstalledBeforeInflation() throws IOException {
+        Path dir = findAppProjectDir().resolve(
+                "src/main/java/io/github/muntashirakon/AppManager/settings");
+        List<String> offenders = new ArrayList<>();
+        String store = "setPreferenceDataStore(new SettingsDataStore())";
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*Preferences.java")) {
+            for (Path file : stream) {
+                String contents = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+                int storeAt = contents.indexOf(store);
+                if (storeAt < 0) continue;
+                int inflateAt = contents.indexOf("setPreferencesFromResource(");
+                int addAt = contents.indexOf("addPreferencesFromResource(");
+                int firstInflate = inflateAt < 0 ? addAt : addAt < 0 ? inflateAt : Math.min(inflateAt, addAt);
+                if (firstInflate < 0 || storeAt > firstInflate) {
+                    offenders.add(file.getFileName().toString());
+                }
+            }
+        }
+        Collections.sort(offenders);
+        assertTrue("A SettingsDataStore must be installed before preferences are inflated, or"
+                + " switches display their default instead of the persisted value:\n"
+                + String.join("\n", offenders), offenders.isEmpty());
     }
 
     private static String attribute(Element element, String name) {

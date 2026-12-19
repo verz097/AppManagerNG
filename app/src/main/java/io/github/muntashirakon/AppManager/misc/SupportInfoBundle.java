@@ -155,7 +155,17 @@ public final class SupportInfoBundle {
     @NonNull
     public static Intent buildShareIntent(@NonNull Context context, @NonNull Path bundlePath) {
         Uri uri = FmProvider.getContentUri(bundlePath);
-        return buildShareIntent(context.getString(R.string.support_info_bundle_subject), uri);
+        Intent intent = buildShareIntent(context.getString(R.string.support_info_bundle_subject), uri);
+        // Some recipients ignore EXTRA_STREAM from our content provider (or cannot open it) and
+        // show an empty document. Put the text itself in the intent as well, capped well below
+        // the binder transaction limit; the full report stays in the attached file.
+        String text = bundlePath.getContentAsString("");
+        final int limit = 100_000;
+        if (text.length() > limit) {
+            text = text.substring(0, limit) + "\n... (truncated; full report is in the attached file)";
+        }
+        intent.putExtra(Intent.EXTRA_TEXT, text);
+        return intent;
     }
 
     @VisibleForTesting
